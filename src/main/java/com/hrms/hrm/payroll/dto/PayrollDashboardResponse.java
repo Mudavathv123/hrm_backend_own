@@ -1,17 +1,18 @@
 package com.hrms.hrm.payroll.dto;
 
-import java.math.BigDecimal;
+import java.util.List;
 
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class PayrollDashboardResponse {
-    private long totalEmployees;
-    private long totalPayrolls;
-    private BigDecimal totalSalaryPaid;
-    private long pendingPayrolls;
+    private DashboardStats stats;
+    private List<SalaryTrendDTO> trends;
+    private List<PieChartDTO> salaryDistribution;
 }
