@@ -14,4 +14,12 @@ public class WeeklySummaryDto {
     private int leave;
     private int weekend;
     private int payableDays;
+
+    public void add(WeeklySummaryDto other) {
+        this.present += other.getPresent();
+        this.halfDay += other.getHalfDay();
+        this.leave += other.getLeave();
+        this.weekend += other.getWeekend();
+        this.payableDays += other.getPayableDays();
+    }
 }
