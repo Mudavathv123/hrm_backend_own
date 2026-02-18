@@ -1,26 +1,34 @@
 package com.hrms.hrm.service.impl;
 
+import com.hrms.hrm.dto.FileAttachmentDto;
 import com.hrms.hrm.dto.NotificationRequestDto;
 import com.hrms.hrm.dto.TaskRequestDto;
 import com.hrms.hrm.dto.TaskResponseDto;
 import com.hrms.hrm.dto.TaskStatusUpdateDto;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.Employee;
+import com.hrms.hrm.model.FileAttachment;
 import com.hrms.hrm.model.Notification;
 import com.hrms.hrm.model.Task;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.EmployeeRepository;
+import com.hrms.hrm.repository.FileAttachmentRepository;
 import com.hrms.hrm.repository.TaskRepository;
 import com.hrms.hrm.repository.UserRepository;
+import com.hrms.hrm.service.FileStorageService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.service.TaskService;
 import com.hrms.hrm.util.DtoMapper;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +43,8 @@ public class TaskServiceImpl implements TaskService {
         private final EmployeeRepository employeeRepository;
         private final UserRepository userRepository;
         private final NotificationService notificationService;
+        private final FileStorageService fileStorageService;
+        private final FileAttachmentRepository fileAttachmentRepository;
 
         private Optional<Employee> getLoggedInEmployee() {
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -63,12 +73,10 @@ public class TaskServiceImpl implements TaskService {
                 UUID senderId = null;
 
                 if (senderOpt.isPresent()) {
-                        // Task created by EMPLOYEE
                         Employee sender = senderOpt.get();
                         senderName = sender.getFirstName();
                         senderId = sender.getId();
                 } else {
-                        // Task created by ADMIN
                         senderName = "Admin";
                 }
 
@@ -83,24 +91,47 @@ public class TaskServiceImpl implements TaskService {
                                 .employeeName(assignedEmployee.getFirstName() + " " + assignedEmployee.getLastName())
                                 .build();
 
-                Task saved = taskRepository.save(task);
+                Task savedTask = taskRepository.save(task);
+
+                // Handle file attachments
+                if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
+                        for (MultipartFile file : request.getAttachments()) {
+                                try {
+                                        String fileUrl = fileStorageService.uploadFile(file);
+
+                                        FileAttachment attachment = FileAttachment.builder()
+                                                        .fileName(file.getOriginalFilename())
+                                                        .fileType(file.getContentType())
+                                                        .fileSize(file.getSize())
+                                                        .fileUrl(fileUrl)
+                                                        .uploadedAt(Instant.now())
+                                                        .task(savedTask)
+                                                        .build();
+
+                                        fileAttachmentRepository.save(attachment);
+
+                                } catch (Exception e) {
+                                        log.error("Failed to upload file {}: {}", file.getOriginalFilename(),
+                                                        e.getMessage());
+                                }
+                        }
+                }
 
                 notificationService.sendNotification(
                                 NotificationRequestDto.builder()
                                                 .type(String.valueOf(Notification.NotificationType.TASK))
                                                 .title("New Task Assigned")
                                                 .date(LocalDate.now())
-                                                .message("A new task '" + task.getTitle() +
-                                                                "' has been assigned to you by " + senderName)
-                                                .senderId(senderId) // null for ADMIN
+                                                .message("A new task '" + task.getTitle()
+                                                                + "' has been assigned to you by " + senderName)
+                                                .senderId(senderId)
                                                 .receiverId(assignedEmployee.getId())
                                                 .targetRole("ROLE_EMPLOYEE")
                                                 .build());
 
-                log.info("Task created by {} and assigned to {}",
-                                senderName, assignedEmployee.getId());
+                log.info("Task created by {} and assigned to {}", senderName, assignedEmployee.getId());
 
-                return DtoMapper.toDto(saved);
+                return DtoMapper.toDto(savedTask, fileStorageService);
         }
 
         @Override
@@ -155,6 +186,30 @@ public class TaskServiceImpl implements TaskService {
                         task.setEmployeeName(employee.getFirstName() + " " + employee.getLastName());
                 }
 
+                // Add new attachments if provided
+                if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
+                        for (MultipartFile file : request.getAttachments()) {
+                                try {
+                                        String fileUrl = fileStorageService.uploadFile(file);
+
+                                        FileAttachment attachment = FileAttachment.builder()
+                                                        .fileName(file.getOriginalFilename())
+                                                        .fileType(file.getContentType())
+                                                        .fileSize(file.getSize())
+                                                        .fileUrl(fileUrl)
+                                                        .uploadedAt(Instant.now())
+                                                        .task(task)
+                                                        .build();
+
+                                        fileAttachmentRepository.save(attachment);
+
+                                } catch (Exception e) {
+                                        log.error("Failed to upload file {}: {}", file.getOriginalFilename(),
+                                                        e.getMessage());
+                                }
+                        }
+                }
+
                 Task updated = taskRepository.save(task);
 
                 notificationService.sendNotification(
@@ -171,7 +226,7 @@ public class TaskServiceImpl implements TaskService {
 
                 log.info("Task updated by {} - TaskID: {}", senderName, updated.getId());
 
-                return DtoMapper.toDto(updated);
+                return DtoMapper.toDto(updated, fileStorageService);
         }
 
         @Override
@@ -246,7 +301,7 @@ public class TaskServiceImpl implements TaskService {
                 log.info("Task status updated by {} - TaskID: {}, Status: {}",
                                 senderName, task.getId(), updated.getStatus());
 
-                return DtoMapper.toDto(updated);
+                return DtoMapper.toDto(updated, fileStorageService);
         }
 
         @Override
@@ -260,17 +315,19 @@ public class TaskServiceImpl implements TaskService {
 
         @Override
         public List<TaskResponseDto> getTasksForEmployee(UUID employeeId) {
-                return taskRepository.findByAssignedToId(employeeId)
+                return taskRepository
+                                .findByAssignedToId(employeeId, Sort.by(Sort.Direction.DESC, "startDate"))
                                 .stream()
-                                .map(DtoMapper::toDto)
+                                .map(task -> DtoMapper.toDto(task, fileStorageService))
                                 .toList();
         }
 
         @Override
         public List<TaskResponseDto> getAllTasks() {
-                return taskRepository.findAll()
+                return taskRepository
+                                .findAll(Sort.by(Sort.Direction.DESC, "startDate"))
                                 .stream()
-                                .map(DtoMapper::toDto)
+                                .map(task -> DtoMapper.toDto(task, fileStorageService))
                                 .toList();
         }
 }

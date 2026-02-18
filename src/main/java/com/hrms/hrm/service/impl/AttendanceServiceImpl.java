@@ -9,9 +9,13 @@ import com.hrms.hrm.dto.WeeklyEmployeeSummaryDto;
 import com.hrms.hrm.dto.WeeklySummaryDto;
 import com.hrms.hrm.dto.WeeklyTimelineDto;
 import com.hrms.hrm.error.AlreadyCheckedInException;
+import com.hrms.hrm.error.AlreadyCheckedOutException;
+import com.hrms.hrm.error.EmployeeResignedException;
+import com.hrms.hrm.error.InactiveEmployeeException;
 import com.hrms.hrm.error.InvalidLocationException;
 import com.hrms.hrm.error.LocationPermissionException;
 import com.hrms.hrm.error.ResourceNotFoundException;
+import com.hrms.hrm.error.UserNotFoundException;
 import com.hrms.hrm.model.AllowedLocation;
 import com.hrms.hrm.model.Attendance;
 import com.hrms.hrm.model.Employee;
@@ -29,6 +33,10 @@ import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -92,12 +100,12 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         if (!employee.getIsActive()) {
-            throw new RuntimeException("Inactive employee cannot check in");
+            throw new InactiveEmployeeException("Inactive employee cannot check in");
         }
 
         if (employee.getResignationDate() != null &&
                 LocalDate.now().isAfter(employee.getResignationDate())) {
-            throw new RuntimeException("Employee has resigned");
+            throw new EmployeeResignedException("Employee has resigned");
         }
 
         Attendance attendance = attendanceRepository
@@ -154,11 +162,11 @@ public class AttendanceServiceImpl implements AttendanceService {
         Employee emp = attendance.getEmployee();
 
         if (!emp.getIsActive()) {
-            throw new RuntimeException("Inactive employee cannot check out");
+            throw new InactiveEmployeeException("Inactive employee cannot check out");
         }
 
         if (attendance.getCheckOutTime() != null) {
-            throw new RuntimeException("Already checked out");
+            throw new AlreadyCheckedOutException("Already checked out");
         }
 
         attendance.setCheckOutTime(Instant.now());
@@ -287,21 +295,47 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public List<AttendanceResponseDto> getAttendanceHistory(UUID employeeId) {
-        Employee emp = employeeRepository.findById(employeeId)
+    public Page<AttendanceResponseDto> getAttendanceHistory(
+            UUID employeeId,
+            Integer year,
+            Integer month,
+            int page,
+            int size) {
+
+        employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
-        return attendanceRepository.findByEmployeeId(employeeId)
-                .stream()
-                .filter(a -> emp.getResignationDate() == null ||
-                        !a.getDate().isAfter(emp.getResignationDate()))
-                .map(DtoMapper::toDto)
-                .toList();
+        LocalDate now = LocalDate.now();
 
+        int targetYear = (year != null) ? year : now.getYear();
+        int targetMonth = (month != null) ? month : now.getMonthValue();
+
+        LocalDate start = LocalDate.of(targetYear, targetMonth, 1);
+        LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+
+        if (start.isAfter(now.withDayOfMonth(1))) {
+            throw new IllegalArgumentException("Future month not allowed");
+        }
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "date"));
+
+        Page<Attendance> attendancePage = attendanceRepository.findByEmployee_IdAndDateBetween(
+                employeeId,
+                start,
+                end,
+                pageable);
+
+        return attendancePage.map(DtoMapper::toDto);
     }
 
     @Override
-    public MonthlySummaryDto getMonthlyAttendance(UUID employeeId, int year, int month) {
+    public MonthlySummaryDto getMonthlyAttendance(
+            UUID employeeId,
+            Integer year,
+            Integer month) {
 
         User currentUser = getLoggedInUser();
         boolean isAdminOrHr = isAdminOrHr(currentUser);
@@ -310,7 +344,18 @@ public class AttendanceServiceImpl implements AttendanceService {
                 ? employeeId
                 : currentUser.getEmployee().getId();
 
-        return calculateMonthlySummary(empId, year, month);
+        LocalDate now = LocalDate.now();
+
+        int targetYear = (year != null) ? year : now.getYear();
+        int targetMonth = (month != null) ? month : now.getMonthValue();
+
+        LocalDate requestedMonth = LocalDate.of(targetYear, targetMonth, 1);
+
+        if (requestedMonth.isAfter(now.withDayOfMonth(1))) {
+            throw new IllegalArgumentException("Future month not allowed");
+        }
+
+        return calculateMonthlySummary(empId, targetYear, targetMonth);
     }
 
     @Override
@@ -462,6 +507,68 @@ public class AttendanceServiceImpl implements AttendanceService {
         }
 
         return result;
+    }
+
+    @Override
+    public List<AttendanceResponseDto> getMyAttendanceByDate(
+            Authentication authentication,
+            LocalDate date) {
+
+        if (date == null) {
+            throw new IllegalArgumentException("Date is required");
+        }
+
+        User user = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        Employee emp = user.getEmployee();
+
+        if (!isEmployeeEligible(emp, date)) {
+            return Collections.emptyList();
+        }
+
+        Optional<Attendance> attendanceOpt = attendanceRepository.findByEmployeeIdAndDate(emp.getId(), date);
+
+        boolean isHoliday = holidayRepository.existsByDate(date);
+        DayOfWeek day = date.getDayOfWeek();
+
+        if (attendanceOpt.isPresent()) {
+
+            Attendance attendance = attendanceOpt.get();
+
+            String status = attendance.getStatus() != null
+                    ? attendance.getStatus().name()
+                    : (attendance.getCheckInTime() != null
+                            ? Attendance.AttendanceStatus.ONLINE.name()
+                            : Attendance.AttendanceStatus.ABSENT.name());
+
+            AttendanceResponseDto dto = DtoMapper.toDto(attendance);
+            dto.setAttendanceStatus(status);
+
+            return List.of(dto);
+        }
+
+        // No attendance record → derive status
+        String status;
+
+        if (isHoliday) {
+            status = Attendance.AttendanceStatus.HOLIDAY.name();
+        } else if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
+            status = Attendance.AttendanceStatus.WEEKEND.name();
+        } else {
+            status = Attendance.AttendanceStatus.ABSENT.name();
+        }
+
+        return List.of(
+                AttendanceResponseDto.builder()
+                        .employeeId(emp.getId())
+                        .firstName(emp.getFirstName())
+                        .lastName(emp.getLastName())
+                        .employeeCode(emp.getEmployeeId())
+                        .date(date)
+                        .attendanceStatus(status)
+                        .workedTime("00:00")
+                        .build());
     }
 
     @Override
@@ -629,7 +736,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     public List<WeeklyTimelineDto> getMyTimeline(Authentication auth, LocalDate weekStart) {
         User user = userRepository.findByEmail(auth.getName())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
 
         return attendanceRepository
                 .findWeeklyAttendance(user.getEmployee().getId(),
@@ -759,9 +866,24 @@ public class AttendanceServiceImpl implements AttendanceService {
                 present++;
             } else {
                 switch (a.getStatus()) {
-                    case PRESENT -> present++;
-                    case HALF_DAY -> halfDay++;
-                    case ON_LEAVE -> leave++;
+                    case PRESENT:
+                        present++;
+                        break;
+                    case HALF_DAY:
+                        halfDay++;
+                        break;
+                    case ON_LEAVE:
+                        leave++;
+                        break;
+                    case ONLINE:
+                        present++;
+                        break;
+                    case LATE:
+                        present++;
+                        break;
+                    case HOLIDAY:
+                        holiday++;
+                        break;
                 }
             }
 
@@ -826,9 +948,24 @@ public class AttendanceServiceImpl implements AttendanceService {
                 present++;
             } else {
                 switch (a.getStatus()) {
-                    case PRESENT -> present++;
-                    case HALF_DAY -> halfDay++;
-                    case ON_LEAVE -> leave++;
+                    case PRESENT:
+                        present++;
+                        break;
+                    case HALF_DAY:
+                        halfDay++;
+                        break;
+                    case ON_LEAVE:
+                        leave++;
+                        break;
+                    case ONLINE:
+                        present++;
+                        break;
+                    case LATE:
+                        present++;
+                        break;
+                    case HOLIDAY:
+                        holiday++;
+                        break;
                 }
             }
 
@@ -845,7 +982,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     private User getLoggedInUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
     }
 
     private boolean isAdminOrHr(User user) {
@@ -884,8 +1021,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 a.getOvertimeMinutes() != null ? a.getOvertimeMinutes().intValue() : 0,
                 isLate(a),
                 a.getWorkMode() != null ? a.getWorkMode().name() : null,
-                emp.getIsActive()
-            );
+                emp.getIsActive());
     }
 
     private boolean isEmployeeEligible(Employee emp, LocalDate date) {

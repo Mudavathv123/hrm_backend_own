@@ -3,6 +3,7 @@ package com.hrms.hrm.service.impl;
 import com.hrms.hrm.dto.ChangePasswordRequestDto;
 import com.hrms.hrm.dto.UpdateProfileRequestDto;
 import com.hrms.hrm.dto.UpdateProfileResponseDto;
+import com.hrms.hrm.error.InactiveUserException;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
@@ -35,7 +36,7 @@ public class UserServiceImpl implements UserService {
         User user = getCurrentUser();
 
         if (!Boolean.TRUE.equals(user.getIsActive())) {
-            throw new RuntimeException("Inactive user cannot update profile");
+            throw new InactiveUserException("Inactive user cannot update profile");
         }
 
         user.setUsername(request.getName());
@@ -54,7 +55,7 @@ public class UserServiceImpl implements UserService {
         User user = getCurrentUser();
 
         if (!Boolean.TRUE.equals(user.getIsActive())) {
-            throw new RuntimeException("Inactive user cannot change password");
+            throw new InactiveUserException("Inactive user cannot change password");
         }
 
         if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPassword())) {

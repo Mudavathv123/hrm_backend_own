@@ -1,6 +1,5 @@
 package com.hrms.hrm.dto;
 
-import com.hrms.hrm.model.User;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

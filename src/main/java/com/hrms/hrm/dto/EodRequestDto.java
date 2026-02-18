@@ -2,6 +2,9 @@ package com.hrms.hrm.dto;
 
 import lombok.*;
 import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @AllArgsConstructor
@@ -14,5 +17,8 @@ public class EodRequestDto {
     private String workSummary;
     private String blockers;
     private String employeeId;
-    private String status;  // PENDING / SUBMITTED / APPROVED / REJECTED
+    private String status;  
+
+    private List<MultipartFile> attachments;
 }
+

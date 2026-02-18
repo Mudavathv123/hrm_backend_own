@@ -3,6 +3,7 @@ package com.hrms.hrm.model;
 import jakarta.persistence.*;
 import lombok.*;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -34,6 +35,10 @@ public class EodReport {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status;
+
+    @Builder.Default
+    @OneToMany(mappedBy = "eodReport", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<FileAttachment> attachments = new java.util.ArrayList<>();
 
     public enum Status {
         PENDING,

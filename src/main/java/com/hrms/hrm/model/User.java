@@ -59,7 +59,6 @@ public class User {
     @Column(name = "reset_token_expiry")
     private LocalDateTime resetTokenExpiry;
 
-
     @Enumerated(EnumType.STRING)
     private Role role;
 
@@ -67,6 +66,8 @@ public class User {
         ROLE_ADMIN,
         ROLE_HR,
         ROLE_EMPLOYEE,
-        ROLE_MANAGER
+        ROLE_MANAGER,
+        ROLE_TEAM_LEADER,
+        ROLE_MANAGEMENT 
     }
 }

@@ -18,6 +18,8 @@ import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -53,7 +55,6 @@ public class LeaveServiceImpl implements LeaveService {
         Leave savedLeave = leaveRepository.save(leave);
         log.info("Leave applied - Employee: {} | Period: {} to {}",
                 employee.getId(), request.getStartDate(), request.getEndDate());
-
 
         List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
         admins.forEach(admin -> {
@@ -138,7 +139,9 @@ public class LeaveServiceImpl implements LeaveService {
 
     @Override
     public List<LeaveResponseDto> getLeavesForEmployee(UUID employeeId) {
-        return leaveRepository.findByEmployeeId(employeeId)
+        return leaveRepository
+                .findByEmployeeId(employeeId,
+                        Sort.by(Sort.Direction.DESC, "appliedOn"))
                 .stream()
                 .map(DtoMapper::toDto)
                 .collect(Collectors.toList());
@@ -146,7 +149,9 @@ public class LeaveServiceImpl implements LeaveService {
 
     @Override
     public List<LeaveResponseDto> getPendingLeaves() {
-        return leaveRepository.findByStatus(LeaveStatus.PENDING)
+        return leaveRepository
+                .findByStatus(LeaveStatus.PENDING,
+                        Sort.by(Sort.Direction.DESC, "appliedOn"))
                 .stream()
                 .map(DtoMapper::toDto)
                 .collect(Collectors.toList());
@@ -154,7 +159,8 @@ public class LeaveServiceImpl implements LeaveService {
 
     @Override
     public List<LeaveResponseDto> getAllLeaves() {
-        return leaveRepository.findAll()
+        return leaveRepository
+                .findAll(Sort.by(Sort.Direction.DESC, "appliedOn"))
                 .stream()
                 .map(DtoMapper::toDto)
                 .collect(Collectors.toList());

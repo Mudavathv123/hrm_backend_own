@@ -1,5 +1,6 @@
 package com.hrms.hrm.payroll.config;
 
+import com.hrms.hrm.error.LogoNotFoundException;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.payroll.model.EmployeeBankDetails;
@@ -230,7 +231,7 @@ public class MonthlyPayslipPdfGenerator {
                 URL url = getClass().getClassLoader()
                                 .getResource("static/logo/company-logo.png");
                 if (url == null)
-                        throw new RuntimeException("Logo not found");
+                        throw new LogoNotFoundException("Logo not found");
                 ImageData data = ImageDataFactory.create(url);
                 return new Image(data).scaleToFit(100, 50);
         }

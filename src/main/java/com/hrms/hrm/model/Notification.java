@@ -14,7 +14,11 @@ import java.util.UUID;
         @Index(name = "idx_notifications_receiver", columnList = "receiver_id"),
         @Index(name = "idx_notifications_date", columnList = "created_date")
 })
-@Getter @Setter @Builder @NoArgsConstructor @AllArgsConstructor
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Notification {
     @Id
     @GeneratedValue
@@ -53,16 +57,17 @@ public class Notification {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
-
-    public enum NotificationType { 
+    public enum NotificationType {
+        TASK,
+        EOD,
+        LEAVE,
+        ATTENDANCE,
         INFO,
         WARNING,
-        ALERT,
-        TASK
+        ALERT
     }
 
-
-    public enum TargetRole { 
+    public enum TargetRole {
         ROLE_ADMIN,
         ROLE_MANAGER,
         ROLE_EMPLOYEE

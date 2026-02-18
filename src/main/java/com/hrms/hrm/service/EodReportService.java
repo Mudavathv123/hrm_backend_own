@@ -6,11 +6,13 @@ import com.hrms.hrm.dto.EodResponseDto;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.web.multipart.MultipartFile;
+
 public interface EodReportService {
 
-    EodResponseDto createEod(EodRequestDto request);
+    EodResponseDto createEod(EodRequestDto request,  List<MultipartFile> attachments);
 
-    EodResponseDto updateEod(UUID id, EodRequestDto request);
+    EodResponseDto updateEod(UUID id, EodRequestDto request,  List<MultipartFile> attachments);
 
     List<EodResponseDto> getEmployeeEods(String employeeId);
 

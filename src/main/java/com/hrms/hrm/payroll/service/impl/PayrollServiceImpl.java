@@ -15,6 +15,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import com.hrms.hrm.error.PayrollException;
+import com.hrms.hrm.error.PayslipGenerationException;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.Leave;
@@ -219,7 +220,7 @@ public class PayrollServiceImpl implements PayrollService {
                         payslipRepository.save(slip);
 
                 } catch (Exception e) {
-                        throw new RuntimeException("Payslip PDF generation failed", e);
+                        throw new PayslipGenerationException("Payslip PDF generation failed", e);
                 }
 
                 return payroll;

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -45,6 +46,9 @@ public class Task {
 
     @Column(name = "employee_name", nullable = false)
     private String employeeName;
+    
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private List<FileAttachment> attachments;
 
     public enum TaskPriority {
         LOW,

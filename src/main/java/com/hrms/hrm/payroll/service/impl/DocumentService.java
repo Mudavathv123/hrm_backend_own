@@ -4,13 +4,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.hrms.hrm.payroll.model.Document;
 import com.hrms.hrm.payroll.repository.DocumentRepository;
-import com.hrms.hrm.payroll.service.FileStorageService;
+import com.hrms.hrm.service.FileStorageService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,10 +24,10 @@ public class DocumentService {
             MultipartFile file,
             String documentType,
             UUID employeeId,
-            UUID uploadedBy) {
+            UUID uploadedBy)  {
 
-        String localPath = fileStorageService.saveToLocal(file);
-        // String s3Url = fileStorageService.uploadToS3(file);
+        // Upload using common service
+        String filePathOrKey = fileStorageService.uploadFile(file);
 
         Document document = Document.builder()
                 .employeeId(employeeId)
@@ -36,18 +35,25 @@ public class DocumentService {
                 .documnetType(documentType)
                 .fileName(file.getOriginalFilename())
                 .fileSize(file.getSize())
-                .localPath(localPath)
-                .s3Url(null)
+                .localPath(filePathOrKey) // works for both local & S3 key
+                .s3Url(null) // optional if you later support presigned URLs
                 .uploadedBy(uploadedBy)
                 .uploadedAt(LocalDateTime.now())
                 .build();
 
         return documentRepository.save(document);
-
     }
 
     public List<Document> getDocuments(UUID employeeId) {
         return documentRepository.findByEmployeeId(employeeId);
     }
 
+    public void deleteDocument(UUID documentId) {
+        Document document = documentRepository.findById(documentId)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+
+        fileStorageService.deleteFile(document.getLocalPath());
+
+        documentRepository.delete(document);
+    }
 }

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.hrms.hrm.error.HolidayAlreadyExistsException;
 import com.hrms.hrm.model.Holiday;
 import com.hrms.hrm.repository.HolidayRepository;
 
@@ -27,7 +28,7 @@ public class HolidayController {
     public ResponseEntity<Holiday> addHoliday(@RequestBody Holiday holiday) {
 
         if (holidayRepository.existsByDate(holiday.getDate())) {
-            throw new RuntimeException("Holiday already exists for this date");
+            throw new HolidayAlreadyExistsException("Holiday already exists for this date");
         }
 
         return ResponseEntity.ok(

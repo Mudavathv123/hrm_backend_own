@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
 import org.springframework.security.core.Authentication;
 
 public interface AttendanceService {
@@ -20,13 +21,17 @@ public interface AttendanceService {
 
     AttendanceResponseDto getTodayAttendanceByEmployee(UUID employeeId);
 
-    List<AttendanceResponseDto> getAttendanceHistory(UUID employeeId);
+    Page<AttendanceResponseDto> getAttendanceHistory(UUID employeeId, Integer year, Integer month, int page, int size);
 
-    MonthlySummaryDto getMonthlyAttendance(UUID employeeId, int year, int month);
+    MonthlySummaryDto getMonthlyAttendance(UUID employeeId, Integer year, Integer month);
 
     List<AttendanceResponseDto> getTodayAttendance();
 
     List<AttendanceResponseDto> getAttendanceByDate(String date);
+
+    List<AttendanceResponseDto> getMyAttendanceByDate(
+            Authentication authentication,
+            LocalDate date);
 
     WeeklyAdminResponseDto getWeeklyAttendance(UUID employeeId, LocalDate weekStart);
 
@@ -48,6 +53,5 @@ public interface AttendanceService {
     MonthlySummaryDto getAllMonthlyAttendance(int year, int month);
 
     WeeklySummaryDto getEmployeeWeeklySummary(UUID employeeId, LocalDate weekStart);
-
 
 }

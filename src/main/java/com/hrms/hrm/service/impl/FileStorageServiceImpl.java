@@ -1,0 +1,119 @@
+package com.hrms.hrm.service.impl;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.hrms.hrm.service.FileStorageService;
+
+import lombok.extern.slf4j.Slf4j;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+
+@Service
+@Slf4j
+public class FileStorageServiceImpl implements FileStorageService {
+
+    @Value("${file.upload.dir}")
+    private String uploadDir;
+
+    // @Value("${aws.use-s3:false}")
+    // private boolean useS3;
+
+    private final boolean useS3 = true;
+
+    @Autowired(required = false)
+    private S3Client s3Client;
+
+    @Value("${aws.s3.bucket:}")
+    private String bucketName;
+
+    @Value("${app.base-url:http://localhost:8080}")
+    private String baseUrl;
+
+    @Override
+    public String uploadFile(MultipartFile file) {
+
+        try {
+            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+
+            // if (useS3) {
+            // return uploadToS3(file, fileName);
+            // } else {
+            // return uploadToLocal(file, fileName);
+            // }
+
+            return uploadToS3(file, fileName);
+
+        } catch (Exception e) {
+            log.error("File upload failed", e);
+            throw new RuntimeException("File upload failed");
+        }
+    }
+
+    private String uploadToLocal(MultipartFile file, String fileName) throws IOException {
+
+        Path uploadPath = Paths.get(uploadDir).toAbsolutePath().normalize();
+        Files.createDirectories(uploadPath);
+
+        Path targetLocation = uploadPath.resolve(fileName);
+        Files.write(targetLocation, file.getBytes());
+
+        return fileName;
+    }
+
+    private String uploadToS3(MultipartFile file, String fileName) throws IOException {
+
+        String key = "tasks/" + fileName;
+
+        PutObjectRequest request = PutObjectRequest.builder()
+                .bucket(bucketName)
+                .key(key)
+                .contentType(file.getContentType())
+                .build();
+
+        s3Client.putObject(request, RequestBody.fromBytes(file.getBytes()));
+
+        return key;
+    }
+
+    @Override
+    public String generatePresinedUrl(String storedValue) {
+
+        // if (useS3) {
+        // // For public bucket:
+        // return "https://" + bucketName + ".s3.amazonaws.com/" + storedValue;
+
+        // // For private bucket → implement presigned URL here later
+        // } else {
+        // return baseUrl + "/api/files/" + storedValue;
+        // }
+
+        return "https://" + bucketName + ".s3.amazonaws.com/" + storedValue;
+    }
+
+    @Override
+    public void deleteFile(String storedValue) {
+
+        try {
+            // if (useS3) {
+            // s3Client.deleteObject(builder ->
+            // builder.bucket(bucketName).key(storedValue));
+            // } else {
+            // Path filePath = Paths.get(uploadDir).resolve(storedValue).normalize();
+            // Files.deleteIfExists(filePath);
+            // }
+
+            s3Client.deleteObject(builder -> builder.bucket(bucketName).key(storedValue));
+        } catch (Exception e) {
+            log.error("Failed to delete file {}", storedValue, e);
+        }
+    }
+}

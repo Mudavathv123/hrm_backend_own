@@ -9,6 +9,7 @@ import com.hrms.hrm.dto.WeeklyTimelineDto;
 import com.hrms.hrm.service.AttendanceService;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -27,7 +28,8 @@ public class AttendanceController {
         private final AttendanceService attendanceService;
 
         @PostMapping("/check-in/{employeeId}")
-        public ResponseEntity<ApiResponse<AttendanceResponseDto>> checkIn(@PathVariable UUID employeeId,
+        public ResponseEntity<ApiResponse<AttendanceResponseDto>> checkIn(
+                        @PathVariable("employeeId") UUID employeeId,
                         @RequestParam Double latitude,
                         @RequestParam Double longitude,
                         @RequestParam String locationName) {
@@ -37,14 +39,15 @@ public class AttendanceController {
         }
 
         @PostMapping("/check-out/{employeeId}")
-        public ResponseEntity<ApiResponse<AttendanceResponseDto>> checkOut(@PathVariable UUID employeeId) {
+        public ResponseEntity<ApiResponse<AttendanceResponseDto>> checkOut(
+                        @PathVariable("employeeId") UUID employeeId) {
                 return ResponseEntity.ok(
                                 ApiResponse.success(attendanceService.checkOut(employeeId), "check out successful"));
         }
 
         @GetMapping("/today/{employeeId}")
         public ResponseEntity<ApiResponse<AttendanceResponseDto>> getTodayAttendanceByEmployee(
-                        @PathVariable UUID employeeId) {
+                        @PathVariable("employeeId") UUID employeeId) {
                 return ResponseEntity.ok(ApiResponse.success(attendanceService.getTodayAttendanceByEmployee(employeeId),
                                 "fetched today employee attendance success"));
         }
@@ -57,30 +60,64 @@ public class AttendanceController {
         }
 
         @GetMapping("/history/{employeeId}")
-        public ResponseEntity<ApiResponse<List<AttendanceResponseDto>>> getHistory(@PathVariable UUID employeeId) {
-                return ResponseEntity.ok(ApiResponse.success(attendanceService.getAttendanceHistory(employeeId),
-                                "attendance history fetched successful"));
+        public ResponseEntity<ApiResponse<Page<AttendanceResponseDto>>> getHistory(
+                        @PathVariable("employeeId") UUID employeeId,
+                        @RequestParam(name = "year", required = false) Integer year,
+                        @RequestParam(name = "month", required = false) Integer month,
+                        @RequestParam(name = "page", defaultValue = "0") int page,
+                        @RequestParam(name = "size", defaultValue = "10") int size) {
+
+                return ResponseEntity.ok(
+                                ApiResponse.success(
+                                                attendanceService.getAttendanceHistory(
+                                                                employeeId,
+                                                                year,
+                                                                month,
+                                                                page,
+                                                                size),
+                                                "Attendance history fetched successfully"));
         }
 
         @GetMapping("/monthly/{employeeId}")
-        public ResponseEntity<ApiResponse<?>> getMonthlyAttendance(@PathVariable UUID employeeId,
-                        @RequestParam int year, @RequestParam int month) {
-                return ResponseEntity
-                                .ok(ApiResponse.success(attendanceService.getMonthlyAttendance(employeeId, year, month),
-                                                "monthly attendance fetched successful.."));
+        public ResponseEntity<ApiResponse<MonthlySummaryDto>> getMonthlyAttendance(
+                        @PathVariable("employeeId") UUID employeeId,
+                        @RequestParam(required = false) Integer year,
+                        @RequestParam(required = false) Integer month) {
 
+                MonthlySummaryDto response = attendanceService
+                                .getMonthlyAttendance(employeeId, year, month);
+
+                return ResponseEntity.ok(
+                                ApiResponse.success(
+                                                response,
+                                                "Monthly attendance fetched successfully"));
         }
 
         @GetMapping("/by-date")
-        public ResponseEntity<ApiResponse<List<AttendanceResponseDto>>> getAttendanceByDate(@RequestParam String date) {
+        public ResponseEntity<ApiResponse<List<AttendanceResponseDto>>> getAttendanceByDate(
+                        @RequestParam("date") String date) {
                 return ResponseEntity.ok(ApiResponse.success(attendanceService.getAttendanceByDate(date),
                                 "selected date attendance fetched success"));
         }
 
+        @GetMapping("/by-date/me")
+        @PreAuthorize("hasRole('EMPLOYEE')")
+        public ResponseEntity<ApiResponse<List<AttendanceResponseDto>>> getMyAttendanceByDate(
+                        @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+
+                        Authentication authentication) {
+
+                return ResponseEntity.ok(
+                                ApiResponse.success(
+                                                attendanceService.getMyAttendanceByDate(authentication, date),
+                                                "My attendance fetched successfully"));
+        }
+
         @GetMapping("/weekly/timeline")
         public ResponseEntity<ApiResponse<List<WeeklyTimelineDto>>> getWeeklyTimeline(
-                        @RequestParam LocalDate weekStart,
-                        @RequestParam(required = false) UUID employeeId,
+                        @RequestParam("weekStart") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart,
+
+                        @RequestParam(value = "employeeId", required = false) UUID employeeId,
                         Authentication authentication) {
 
                 return ResponseEntity.ok(
@@ -92,7 +129,7 @@ public class AttendanceController {
 
         @GetMapping("/weekly")
         public ResponseEntity<ApiResponse<WeeklyAdminResponseDto>> getWeeklyAttendance(
-                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart) {
+                        @RequestParam("weekStart") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart) {
 
                 return ResponseEntity.ok(
                                 ApiResponse.success(
@@ -102,17 +139,17 @@ public class AttendanceController {
 
         @GetMapping("/weekly/{employeeId}")
         public ResponseEntity<?> getWeeklyAttendanceByEmployee(
-                        @PathVariable UUID employeeId,
-                        @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart) {
+                        @PathVariable("employeeId") UUID employeeId,
+                        @RequestParam("weekStart") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart) {
                 return ResponseEntity.ok(
                                 attendanceService.getWeeklyAttendance(employeeId, weekStart));
         }
 
         @GetMapping("/monthly")
         public ResponseEntity<ApiResponse<MonthlySummaryDto>> getMonthlyAttendance(
-                        @RequestParam int year,
-                        @RequestParam int month,
-                        @RequestParam(required = false) UUID employeeId) {
+                        @RequestParam("year") int year,
+                        @RequestParam("month") int month,
+                        @RequestParam(value = "employeeId", required = false) UUID employeeId) {
 
                 if (month < 1 || month > 12) {
                         throw new IllegalArgumentException("Month must be between 1 and 12");
@@ -126,8 +163,8 @@ public class AttendanceController {
 
         @GetMapping("/monthly/all")
         public ResponseEntity<ApiResponse<MonthlySummaryDto>> getAllMonthlyAttendance(
-                        @RequestParam int year,
-                        @RequestParam int month) {
+                        @RequestParam("year") int year,
+                        @RequestParam("month") int month) {
 
                 return ResponseEntity.ok(
                                 ApiResponse.success(
@@ -137,9 +174,10 @@ public class AttendanceController {
 
         @GetMapping("/monthly/employee/{employeeId}")
         public ResponseEntity<?> getMonthlyAttendanceByEmployee(
-                        @PathVariable UUID employeeId,
-                        @RequestParam int year,
-                        @RequestParam int month) {
+                        @PathVariable("employeeId") UUID employeeId,
+
+                        @RequestParam("year") int year,
+                        @RequestParam("month") int month) {
                 return ResponseEntity.ok(
                                 attendanceService.getMonthlyAttendance(employeeId, year, month));
         }
@@ -147,8 +185,8 @@ public class AttendanceController {
         @GetMapping("/summary/me")
         @PreAuthorize("hasAnyRole('ADMIN','HR','EMPLOYEE')")
         public ApiResponse<WeeklySummaryDto> myWeeklySummary(
-                        @RequestParam LocalDate weekStart,
-                        @RequestParam(required = false) UUID employeeId,
+                        @RequestParam("weekStart") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart,
+                        @RequestParam(value = "employeeId", required = false) UUID employeeId,
                         Authentication auth) {
 
                 if (employeeId != null) {
@@ -164,7 +202,7 @@ public class AttendanceController {
 
         @GetMapping("/summary/all")
         public ApiResponse<WeeklyAdminResponseDto> allWeeklySummary(
-                        @RequestParam LocalDate weekStart) {
+                        @RequestParam("weekStart") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart) {
 
                 return ApiResponse.success(
                                 attendanceService.getAllWeeklySummary(weekStart),
@@ -173,7 +211,7 @@ public class AttendanceController {
 
         @GetMapping("/timeline/me")
         public ApiResponse<List<WeeklyTimelineDto>> myTimeline(
-                        @RequestParam LocalDate weekStart,
+                        @RequestParam("weekStart") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart,
                         Authentication auth) {
 
                 return ApiResponse.success(
@@ -183,7 +221,8 @@ public class AttendanceController {
 
         @GetMapping("/timeline/all")
         public ApiResponse<List<WeeklyTimelineDto>> allTimeline(
-                        @RequestParam LocalDate weekStart,
+                        @RequestParam("weekStart") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate weekStart,
+
                         @RequestParam(required = false) UUID employeeId) {
 
                 return ApiResponse.success(

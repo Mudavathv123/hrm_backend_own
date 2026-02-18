@@ -2,6 +2,7 @@ package com.hrms.hrm.service;
 
 import com.hrms.hrm.dto.*;
 import com.hrms.hrm.error.BadCredentialsException;
+import com.hrms.hrm.error.InvalidTokenException;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
@@ -35,7 +36,6 @@ public class AuthService {
     private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final int LOCK_MINUTES = 10;
 
-
     public String generateResetToken(ForgotPasswordKeyRequestDto requestDto) {
         User user = userRepository.findByEmail(requestDto.getEmail())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found exception"));
@@ -49,13 +49,12 @@ public class AuthService {
         return token;
     }
 
-
     public void restPassword(ResetPasswordRequestDto requestDto) {
         User user = userRepository.findByResetToken(requestDto.getResetToken())
-                .orElseThrow(() -> new RuntimeException("Invalid token"));
+                .orElseThrow(() -> new InvalidTokenException("Invalid token"));
 
-        if(user.getResetTokenExpiry().isBefore(LocalDateTime.now()))
-                throw new RuntimeException("Token expired.");
+        if (user.getResetTokenExpiry().isBefore(LocalDateTime.now()))
+            throw new InvalidTokenException("Token expired.");
 
         user.setPassword(passwordEncoder.encode(requestDto.getNewPassword()));
         user.setResetToken(null);
@@ -96,21 +95,31 @@ public class AuthService {
                     .role(user.getRole().name())
                     .build();
 
-        } catch (Exception ex) {
-            int attempts = (user.getFailedLoginAttempts() == null ? 0 : user.getFailedLoginAttempts() + 1);
-            log.warn("Authentication failed for user: {} - Attempt {}/{}", user.getEmail(), attempts, MAX_FAILED_ATTEMPTS);
+        } catch (BadCredentialsException ex) {
+
+            int attempts = (user.getFailedLoginAttempts() == null ? 1 : user.getFailedLoginAttempts() + 1);
+
+            log.warn("Invalid password for user: {} - Attempt {}/{}",
+                    user.getEmail(), attempts, MAX_FAILED_ATTEMPTS);
 
             userRepository.updateFailedLoginAttempts(user.getEmail(), attempts);
 
             if (attempts >= MAX_FAILED_ATTEMPTS) {
                 LocalDateTime lockUntil = LocalDateTime.now().plusMinutes(LOCK_MINUTES);
-                log.warn("Max login attempts reached. Locking account for user: {} until {}", user.getEmail(), lockUntil);
                 userRepository.lockUser(user.getEmail(), lockUntil);
+
+                throw new BadCredentialsException(
+                        "Account locked due to multiple failed attempts. Try again after " + LOCK_MINUTES
+                                + " minutes.");
             }
 
+            throw new BadCredentialsException("Invalid email or password");
+
+        } catch (Exception ex) {
             log.error("Authentication error for user: {} - {}", user.getEmail(), ex.getMessage(), ex);
-            throw ex;
+            throw new RuntimeException("Login failed. Please try again later.");
         }
+
     }
 
     public SignupResponseDto signup(SignupRequestDto request) {
@@ -155,7 +164,7 @@ public class AuthService {
             Employee employee = Employee.builder()
                     .employeeId(empId)
                     .firstName(request.getUsername())
-                    .lastName("") 
+                    .lastName("")
                     .email(request.getEmail())
                     .phone("N/A")
                     .designation(role.name().replace("ROLE_", ""))

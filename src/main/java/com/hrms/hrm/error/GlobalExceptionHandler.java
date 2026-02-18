@@ -2,7 +2,6 @@ package com.hrms.hrm.error;
 
 import com.hrms.hrm.config.ApiResponse;
 
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -81,6 +80,96 @@ public class GlobalExceptionHandler {
 
                 return ResponseEntity
                                 .status(HttpStatus.BAD_REQUEST)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(InactiveEmployeeException.class)
+        public ResponseEntity<ApiResponse<?>> handleInactiveEmployee(
+                        InactiveEmployeeException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.FORBIDDEN)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(EmployeeResignedException.class)
+        public ResponseEntity<ApiResponse<?>> handleEmployeeResigned(
+                        EmployeeResignedException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.FORBIDDEN)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(AlreadyCheckedOutException.class)
+        public ResponseEntity<ApiResponse<?>> handleAlreadyCheckedOut(
+                        AlreadyCheckedOutException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.CONFLICT)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(UserNotFoundException.class)
+        public ResponseEntity<ApiResponse<?>> handleUserNotFound(
+                        UserNotFoundException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(FileUploadException.class)
+        public ResponseEntity<ApiResponse<?>> handleFileUpload(
+                        FileUploadException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(InvalidTokenException.class)
+        public ResponseEntity<ApiResponse<?>> handleInvalidToken(
+                        InvalidTokenException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.BAD_REQUEST)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(InactiveUserException.class)
+        public ResponseEntity<ApiResponse<?>> handleInactiveUser(
+                        InactiveUserException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.FORBIDDEN)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(HolidayAlreadyExistsException.class)
+        public ResponseEntity<ApiResponse<?>> handleHolidayAlreadyExists(
+                        HolidayAlreadyExistsException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.CONFLICT)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(PayslipGenerationException.class)
+        public ResponseEntity<ApiResponse<?>> handlePayslipGeneration(
+                        PayslipGenerationException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                                .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(LogoNotFoundException.class)
+        public ResponseEntity<ApiResponse<?>> handleLogoNotFound(
+                        LogoNotFoundException ex) {
+
+                return ResponseEntity
+                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
                                 .body(ApiResponse.error(ex.getMessage()));
         }
 

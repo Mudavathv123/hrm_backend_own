@@ -4,14 +4,18 @@ import com.hrms.hrm.dto.EmployeeRequestDto;
 import com.hrms.hrm.dto.EmployeeResponseDto;
 import com.hrms.hrm.dto.NotificationRequestDto;
 import com.hrms.hrm.error.EmployeeAlreadyExistException;
+import com.hrms.hrm.error.FileUploadException;
+import com.hrms.hrm.error.InactiveEmployeeException;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.Department;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.DepartmentRepository;
 import com.hrms.hrm.repository.EmployeeRepository;
+import com.hrms.hrm.repository.FileAttachmentRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.EmployeeService;
+import com.hrms.hrm.service.FileStorageService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +33,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
+
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import javax.imageio.ImageIO;
 
 @Service
 @RequiredArgsConstructor
@@ -116,14 +126,18 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         Employee employee = employeeRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id: " + id));
+        User user = userRepository.findByEmployee(employee)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found for employee id: " + id));
 
         if (!employee.getIsActive()) {
-            throw new RuntimeException("Cannot update inactive employee");
+            throw new InactiveEmployeeException("Cannot update inactive employee");
         }
-
-        Department department = departmentRepository.findDepartmentByName(request.getDepartmentName())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Department not found with name: " + request.getDepartmentName()));
+        Department department = null;
+        if (request.getDepartmentName() != null) {
+            department = departmentRepository.findDepartmentByName(request.getDepartmentName())
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Department not found with name: " + request.getDepartmentName()));
+        }
 
         if (request.getEmployeeId() != null)
             employee.setEmployeeId(request.getEmployeeId());
@@ -147,6 +161,31 @@ public class EmployeeServiceImpl implements EmployeeService {
             employee.setAddress(request.getAddress());
         if (request.getDepartmentName() != null)
             employee.setDepartment(department);
+        if (request.getRole() != null && !request.getRole().isBlank()) {
+            try {
+                User.Role role = User.Role.valueOf("ROLE_" + request.getRole().toUpperCase());
+                user.setRole(role);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Invalid role provided: " + request.getRole());
+            }
+        }
+
+        if (request.getEmail() != null) {
+            user.setEmail(request.getEmail());
+        }
+
+        if (request.getPhone() != null) {
+            user.setPhone(request.getPhone());
+        }
+
+        if (request.getFirstName() != null || request.getLastName() != null) {
+            user.setUsername(
+                    (request.getFirstName() != null ? request.getFirstName() : employee.getFirstName())
+                            + " "
+                            + (request.getLastName() != null ? request.getLastName() : employee.getLastName()));
+        }
+
+        userRepository.save(user);
 
         employee = employeeRepository.save(employee);
 
@@ -237,11 +276,11 @@ public class EmployeeServiceImpl implements EmployeeService {
                         "Employee not found with id " + employeeId));
 
         if (!employee.getIsActive()) {
-            throw new RuntimeException("Inactive employee cannot update avatar");
+            throw new InactiveEmployeeException("Inactive employee cannot update avatar");
         }
 
         if (file == null || file.isEmpty()) {
-            throw new RuntimeException("Uploaded file is empty");
+            throw new FileUploadException("Uploaded file is empty");
         }
 
         final String oldKey;
@@ -269,9 +308,22 @@ public class EmployeeServiceImpl implements EmployeeService {
                     .cacheControl("public, max-age=31536000, immutable")
                     .build();
 
+            BufferedImage originalImage = ImageIO.read(file.getInputStream());
+
+            BufferedImage resizedImage = new BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB);
+            Graphics2D g = resizedImage.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g.drawImage(originalImage, 0, 0, 400, 400, null);
+            g.dispose();
+
+            ByteArrayOutputStream os = new ByteArrayOutputStream();
+            ImageIO.write(resizedImage, "jpg", os);
+
+            byte[] imageBytes = os.toByteArray();
+
             s3Client.putObject(
                     putObjectRequest,
-                    RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
+                    RequestBody.fromBytes(imageBytes));
 
             String cloudFrontUrl = "https://d1ujpx8cjlbvx.cloudfront.net/" + key;
             employee.setAvatar(cloudFrontUrl);
@@ -284,7 +336,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             return DtoMapper.toDto(employee);
 
         } catch (Exception e) {
-            throw new RuntimeException("Failed to upload avatar to S3", e);
+            throw new FileUploadException("Failed to upload avatar to S3", e);
         }
     }
 

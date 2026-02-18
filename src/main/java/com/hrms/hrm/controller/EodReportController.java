@@ -5,8 +5,11 @@ import com.hrms.hrm.dto.EodRequestDto;
 import com.hrms.hrm.dto.EodResponseDto;
 import com.hrms.hrm.service.EodReportService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,35 +21,44 @@ public class EodReportController {
 
     private final EodReportService eodReportService;
 
-    @PostMapping
-    public ResponseEntity<ApiResponse<EodResponseDto>> create(@RequestBody EodRequestDto request) {
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<EodResponseDto>> createEod(
+
+            @RequestPart("eod") EodRequestDto request,
+
+            @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments) {
+
         return ResponseEntity.ok(
-                ApiResponse.success(eodReportService.createEod(request), "EOD Created")
-        );
+                ApiResponse.success(
+                        eodReportService.createEod(request, attachments),
+                        "EOD created successfully"));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<EodResponseDto>> update(
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<EodResponseDto>> updateEod(
+
             @PathVariable UUID id,
-            @RequestBody EodRequestDto request) {
+
+            @RequestPart("eod") EodRequestDto request,
+
+            @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments) {
 
         return ResponseEntity.ok(
-                ApiResponse.success(eodReportService.updateEod(id, request), "EOD Updated")
-        );
+                ApiResponse.success(
+                        eodReportService.updateEod(id, request, attachments),
+                        "EOD updated successfully"));
     }
 
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<ApiResponse<List<EodResponseDto>>> getByEmployee(@PathVariable String employeeId) {
         return ResponseEntity.ok(
-                ApiResponse.success(eodReportService.getEmployeeEods(employeeId), "Employee EODs Fetched")
-        );
+                ApiResponse.success(eodReportService.getEmployeeEods(employeeId), "Employee EODs Fetched"));
     }
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<EodResponseDto>>> getAll() {
         return ResponseEntity.ok(
-                ApiResponse.success(eodReportService.getAllEods(), "All EODs fetched")
-        );
+                ApiResponse.success(eodReportService.getAllEods(), "All EODs fetched"));
     }
 
     @DeleteMapping("/{id}")

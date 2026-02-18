@@ -5,12 +5,14 @@ import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.UserRepository;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
+import com.hrms.hrm.error.ResourceNotFoundException;
 
 import java.util.UUID;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Component
@@ -56,7 +58,7 @@ public class AdminBootstrap {
         // LINK EMPLOYEE IF PROVIDED
         if (employeeId != null) {
             Employee employee = employeeRepository.findById(employeeId)
-                    .orElseThrow(() -> new RuntimeException(
+                    .orElseThrow(() -> new ResourceNotFoundException(
                             "Employee not found with ID: " + employeeId));
             admin.setEmployee(employee);
         }

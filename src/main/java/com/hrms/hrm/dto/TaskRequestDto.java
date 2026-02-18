@@ -6,7 +6,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
+
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @AllArgsConstructor
@@ -20,5 +23,7 @@ public class TaskRequestDto {
     private String priority;
     private String assignedToEmployeeId;
     private LocalDate startDate;
+
+    private List<MultipartFile> attachments;
 
 }

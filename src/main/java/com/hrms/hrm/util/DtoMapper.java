@@ -5,6 +5,10 @@ import com.hrms.hrm.model.Attendance;
 import com.hrms.hrm.model.Department;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.Task;
+import com.hrms.hrm.service.FileStorageService;
+
+import lombok.RequiredArgsConstructor;
+
 import com.hrms.hrm.model.Leave;
 import com.hrms.hrm.model.Notification;
 import com.hrms.hrm.model.EodReport;
@@ -138,7 +142,8 @@ public class DtoMapper {
 
         /* ================= TASK ================= */
 
-        public static TaskResponseDto toDto(Task task) {
+        public static TaskResponseDto toDto(Task task, FileStorageService fileStorageService) {
+
                 return TaskResponseDto.builder()
                                 .id(task.getId())
                                 .title(task.getTitle())
@@ -150,6 +155,21 @@ public class DtoMapper {
                                 .assignedToEmployeeId(task.getAssignedTo().getId())
                                 .assignedToEmployeeName(task.getEmployeeName())
                                 .employeeCode(task.getAssignedTo().getEmployeeId())
+                                .attachments(
+                                                task.getAttachments() != null
+                                                                ? task.getAttachments().stream()
+                                                                                .map(file -> FileAttachmentDto.builder()
+                                                                                                .id(file.getId())
+                                                                                                .fileName(file.getFileName())
+                                                                                                .fileType(file.getFileType())
+                                                                                                .fileSize(file.getFileSize())
+                                                                                                .downloadUrl(fileStorageService
+                                                                                                                .generatePresinedUrl(
+                                                                                                                                file.getFileName()))
+                                                                                                .uploadedAt(file.getUploadedAt())
+                                                                                                .build())
+                                                                                .toList()
+                                                                : null)
                                 .build();
         }
 
@@ -190,7 +210,8 @@ public class DtoMapper {
                                 .build();
         }
 
-        public static EodResponseDto toDto(EodReport eod) {
+        public static EodResponseDto toDto(EodReport eod, FileStorageService fileStorageService) {
+
                 return EodResponseDto.builder()
                                 .id(eod.getId())
                                 .employeeName(eod.getEmployeeName())
@@ -200,6 +221,23 @@ public class DtoMapper {
                                 .workSummary(eod.getWorkSummary())
                                 .blockers(eod.getBlockers())
                                 .status(eod.getStatus().name())
+
+                                .attachments(
+                                                eod.getAttachments() != null
+                                                                ? eod.getAttachments().stream()
+                                                                                .map(file -> FileAttachmentDto.builder()
+                                                                                                .id(file.getId())
+                                                                                                .fileName(file.getFileName())
+                                                                                                .fileType(file.getFileType())
+                                                                                                .fileSize(file.getFileSize())
+                                                                                                .downloadUrl(
+                                                                                                                fileStorageService
+                                                                                                                                .generatePresinedUrl(
+                                                                                                                                                file.getFileUrl()))
+                                                                                                .uploadedAt(file.getUploadedAt())
+                                                                                                .build())
+                                                                                .toList()
+                                                                : null)
                                 .build();
         }
 
