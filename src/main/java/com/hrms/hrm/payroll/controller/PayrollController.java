@@ -88,7 +88,7 @@ public class PayrollController {
                 case "PF" -> pf = d.getAmount();
                 case "LOSS_OF_PAY" -> lop = d.getAmount();
             }
-        }
+        } 
 
         PayrollDetailsResponse res = new PayrollDetailsResponse();
 

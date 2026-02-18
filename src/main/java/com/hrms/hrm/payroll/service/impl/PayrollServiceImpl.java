@@ -102,16 +102,19 @@ public class PayrollServiceImpl implements PayrollService {
 
                 int paidDays = presentDays + paidLeaveDays;
 
-                if (paidDays == 0) {
+                if (paidDays <= 0) {
                         throw new PayrollException("Payroll cannot be generated when Paid Days is 0");
                 }
 
                 int totalWorkingDaysInMonth = monthStart.lengthOfMonth();
-                int lopDays = Math.max(unpaidLeaveDays, totalWorkingDaysInMonth - paidDays);
+
+                int lopDays = Math.max(0, totalWorkingDaysInMonth - paidDays);
 
                 if (lopDays < 0) {
                         lopDays = 0;
                 }
+
+                /* ================= SALARY ================= */
 
                 /* ================= SALARY ================= */
 
@@ -124,19 +127,20 @@ public class PayrollServiceImpl implements PayrollService {
                 BigDecimal perDaySalary = monthlyGross
                                 .divide(BigDecimal.valueOf(totalWorkingDaysInMonth), 4, RoundingMode.HALF_UP);
 
-                // 3. LOP
-                BigDecimal lopAmount = perDaySalary.multiply(BigDecimal.valueOf(lopDays));
+                // 3. Earned gross (based on paid days)
+                BigDecimal earnedGross = perDaySalary
+                                .multiply(BigDecimal.valueOf(paidDays))
+                                .setScale(2, RoundingMode.HALF_UP);
 
-                // 4. Earned gross (after LOP)
-                BigDecimal earnedGross = monthlyGross.subtract(lopAmount);
-
-                // 5. Earned BASIC for PF
+                // 4. Earned BASIC for PF
                 BigDecimal perDayBasic = salary.getBasic()
-                                .divide(BigDecimal.valueOf(WORKING_DAYS), 2, RoundingMode.HALF_UP);
+                                .divide(BigDecimal.valueOf(totalWorkingDaysInMonth), 4, RoundingMode.HALF_UP);
 
-                BigDecimal earnedBasic = perDayBasic.multiply(BigDecimal.valueOf(paidDays));
+                BigDecimal earnedBasic = perDayBasic
+                                .multiply(BigDecimal.valueOf(paidDays))
+                                .setScale(2, RoundingMode.HALF_UP);
 
-                // 6. PF
+                // 5. PF
                 BigDecimal pf = BigDecimal.ZERO;
                 if (salary.getPfPercent().compareTo(BigDecimal.ZERO) > 0) {
                         pf = earnedBasic
@@ -144,20 +148,21 @@ public class PayrollServiceImpl implements PayrollService {
                                         .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
                 }
 
-                // 7. Tax
+                // 6. Tax
                 BigDecimal tax = earnedGross
                                 .multiply(salary.getTaxPercent())
                                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
-                // 8. Total deductions (NO LOP here)
-                BigDecimal totalDeductions = pf
-                                .add(tax)
-                                .add(lopAmount);
+                // 7. Total deductions (NO LOP HERE)
+                BigDecimal totalDeductions = pf.add(tax);
 
-                // 9. Net salary
+                // 8. Net salary
                 BigDecimal netSalary = earnedGross
                                 .subtract(totalDeductions)
                                 .setScale(2, RoundingMode.HALF_UP);
+
+                // 9. LOP amount (for display only)
+                BigDecimal lopAmount = monthlyGross.subtract(earnedGross);
 
                 /* ================= PAYROLL ENTITY ================= */
 
@@ -411,7 +416,7 @@ public class PayrollServiceImpl implements PayrollService {
                 payroll.setStatus(PayrollStatus.APPROVED);
                 payrollRepository.save(payroll);
 
-               log.info("Payroll {} approved by {}", payrollId, approver.getEmail());
+                log.info("Payroll {} approved by {}", payrollId, approver.getEmail());
 
         }
 

@@ -299,12 +299,12 @@ public class EmployeeServiceImpl implements EmployeeService {
                 extension = originalName.substring(originalName.lastIndexOf("."));
             }
 
-            String key = "avatars/" + employeeId + "-" + System.currentTimeMillis() + extension;
+            String key = "avatars/" + employeeId + "-" + System.currentTimeMillis() + ".jpg";
 
             PutObjectRequest putObjectRequest = PutObjectRequest.builder()
                     .bucket(bucketName)
                     .key(key)
-                    .contentType(file.getContentType())
+                    .contentType("image/jpeg")
                     .cacheControl("public, max-age=31536000, immutable")
                     .build();
 

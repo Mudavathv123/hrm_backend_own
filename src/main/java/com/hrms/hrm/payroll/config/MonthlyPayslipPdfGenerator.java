@@ -79,35 +79,41 @@ public class MonthlyPayslipPdfGenerator {
         }
 
         // ================= HEADER =================
+
         private void addHeader(Document document, Image logo) {
 
-                Table table = new Table(new float[] { 80, 20 });
+                Table table = new Table(new float[] { 70, 30 });
                 table.setWidth(UnitValue.createPercentValue(100));
 
                 Cell companyCell = new Cell()
                                 .add(new Paragraph("Raynx Systems Private Limited")
                                                 .setBold()
-                                                .setFontSize(14))
-                                .add(new Paragraph("Telangana, India").setFontSize(9))
+                                                .setFontSize(16))
+                                .add(new Paragraph("Telangana, India")
+                                                .setFontSize(10))
                                 .setBorder(Border.NO_BORDER)
-                                .setTextAlignment(TextAlignment.CENTER);
- 
+                                .setVerticalAlignment(VerticalAlignment.MIDDLE);
+
+                logo.scaleToFit(120, 60);
+
                 Cell logoCell = new Cell()
                                 .add(logo)
                                 .setBorder(Border.NO_BORDER)
-                                .setTextAlignment(TextAlignment.RIGHT);
+                                .setTextAlignment(TextAlignment.RIGHT)
+                                .setVerticalAlignment(VerticalAlignment.MIDDLE);
 
                 table.addCell(companyCell);
                 table.addCell(logoCell);
 
                 document.add(table);
 
-                document.add(new Paragraph("MONTHLY PAYSLIP")
+                document.add(new Paragraph("\nMONTHLY PAYSLIP")
                                 .setBold()
-                                .setFontSize(11)
+                                .setFontSize(12)
                                 .setTextAlignment(TextAlignment.CENTER));
 
                 document.add(new LineSeparator(new SolidLine()));
+                document.add(new Paragraph("\n"));
         }
 
         // ================= PAY SUMMARY =================
@@ -179,13 +185,13 @@ public class MonthlyPayslipPdfGenerator {
                 BigDecimal totalDeductions = BigDecimal.ZERO;
 
                 totalEarnings = addEarningRow(table, "Basic",
-                                salary.getBasic(), salary.getBasic(), totalEarnings);
+                                payroll.getBasicSalary(), payroll.getBasicSalary(), totalEarnings);
 
                 totalEarnings = addEarningRow(table, "House Rent Allowance",
-                                salary.getHra(), salary.getHra(), totalEarnings);
+                                payroll.getHra(), payroll.getHra(), totalEarnings);
 
                 totalEarnings = addEarningRow(table, "Fixed Allowance",
-                                salary.getAllowance(), salary.getAllowance(), totalEarnings);
+                                payroll.getAllowance(), payroll.getAllowance(), totalEarnings);
 
                 for (PayrollDeduction d : deductions) {
 
