@@ -72,7 +72,7 @@ public class MonthlyPayslipPdfGenerator {
                 addHeader(document, logo);
                 addPaySummary(document, emp, payroll);
                 addBankSection(document, emp);
-                addSalarySection(document, salary, deductions);
+                addSalarySection(document, payroll, salary, deductions);
 
                 document.close();
                 return path.toString();
@@ -90,8 +90,8 @@ public class MonthlyPayslipPdfGenerator {
                                                 .setFontSize(14))
                                 .add(new Paragraph("Telangana, India").setFontSize(9))
                                 .setBorder(Border.NO_BORDER)
-                                .setTextAlignment(TextAlignment.LEFT);
-
+                                .setTextAlignment(TextAlignment.CENTER);
+ 
                 Cell logoCell = new Cell()
                                 .add(logo)
                                 .setBorder(Border.NO_BORDER)
@@ -162,6 +162,7 @@ public class MonthlyPayslipPdfGenerator {
         // ================= SALARY DETAILS =================
         private void addSalarySection(
                         Document document,
+                        Payroll payroll,
                         SalaryStructure salary,
                         List<PayrollDeduction> deductions) {
 
@@ -188,8 +189,10 @@ public class MonthlyPayslipPdfGenerator {
 
                 for (PayrollDeduction d : deductions) {
 
+                        totalDeductions = totalDeductions.add(d.getAmount());
+
                         if ("LOSS_OF_PAY".equals(d.getDeductionType())) {
-                                continue; 
+                                continue;
                         }
 
                         table.addCell(value(""));
@@ -209,7 +212,7 @@ public class MonthlyPayslipPdfGenerator {
 
                 document.add(new LineSeparator(new SolidLine()));
 
-                BigDecimal netPay = totalEarnings.subtract(totalDeductions);
+                BigDecimal netPay = payroll.getNetSalary();
 
                 document.add(new Paragraph("Total Net Payable : " +
                                 currency.format(netPay))

@@ -69,7 +69,8 @@ public class PayrollServiceImpl implements PayrollService {
 
                 payrollRepository.findByEmployeeIdAndMonthAndYear(employeeId, month, year)
                                 .ifPresent(p -> {
-                                        throw new IllegalStateException("Payroll already generated for this month");
+                                        throw new PayrollException("Payroll already generated for employee for " + month
+                                                        + "/" + year);
                                 });
 
                 SalaryStructure salary = salaryStructureRepository.findByEmployeeId(employeeId)
@@ -105,10 +106,12 @@ public class PayrollServiceImpl implements PayrollService {
                         throw new PayrollException("Payroll cannot be generated when Paid Days is 0");
                 }
 
-                int lopDays = WORKING_DAYS - paidDays;
+                int totalWorkingDaysInMonth = monthStart.lengthOfMonth();
+                int lopDays = Math.max(unpaidLeaveDays, totalWorkingDaysInMonth - paidDays);
 
-                if (lopDays < 0)
+                if (lopDays < 0) {
                         lopDays = 0;
+                }
 
                 /* ================= SALARY ================= */
 
@@ -118,10 +121,8 @@ public class PayrollServiceImpl implements PayrollService {
                                 .add(salary.getAllowance());
 
                 // 2. Per day salary
-                BigDecimal perDaySalary = monthlyGross.divide(
-                                BigDecimal.valueOf(WORKING_DAYS),
-                                2,
-                                RoundingMode.HALF_UP);
+                BigDecimal perDaySalary = monthlyGross
+                                .divide(BigDecimal.valueOf(totalWorkingDaysInMonth), 4, RoundingMode.HALF_UP);
 
                 // 3. LOP
                 BigDecimal lopAmount = perDaySalary.multiply(BigDecimal.valueOf(lopDays));
@@ -149,10 +150,14 @@ public class PayrollServiceImpl implements PayrollService {
                                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
                 // 8. Total deductions (NO LOP here)
-                BigDecimal totalDeductions = pf.add(tax);
+                BigDecimal totalDeductions = pf
+                                .add(tax)
+                                .add(lopAmount);
 
                 // 9. Net salary
-                BigDecimal netSalary = earnedGross.subtract(totalDeductions);
+                BigDecimal netSalary = earnedGross
+                                .subtract(totalDeductions)
+                                .setScale(2, RoundingMode.HALF_UP);
 
                 /* ================= PAYROLL ENTITY ================= */
 
@@ -204,6 +209,10 @@ public class PayrollServiceImpl implements PayrollService {
 
                 if (tax.compareTo(BigDecimal.ZERO) > 0) {
                         saveDeduction(payroll, "TAX", tax);
+                }
+
+                if (lopAmount.compareTo(BigDecimal.ZERO) > 0) {
+                        saveDeduction(payroll, "LOSS_OF_PAY", lopAmount);
                 }
 
                 /* ================= PAYSLIP ================= */
@@ -268,7 +277,7 @@ public class PayrollServiceImpl implements PayrollService {
                                 .count();
 
                 long pendingApprovals = payrolls.stream()
-                                .filter(p -> p.getStatus() != PayrollStatus.PENDING_APPROVAL)
+                                .filter(p -> p.getStatus() == PayrollStatus.PENDING_APPROVAL)
                                 .count();
 
                 double totalPaid = payrolls.stream()
@@ -384,7 +393,8 @@ public class PayrollServiceImpl implements PayrollService {
                                 .orElseThrow(() -> new ResourceNotFoundException("Approver not found"));
 
                 if (!(approver.getRole() == User.Role.ROLE_ADMIN || approver.getRole() == User.Role.ROLE_HR)) {
-                        throw new ResourceNotFoundException("You are not allowed to approve payroll");
+                        throw new PayrollException("Access denied. Only HR or Admin can approve payroll");
+
                 }
 
                 Payroll payroll = payrollRepository.findById(payrollId)
@@ -398,9 +408,11 @@ public class PayrollServiceImpl implements PayrollService {
                 payroll.setApprovedBy(approver);
                 payroll.setApprovedAt(LocalDateTime.now());
 
+                payroll.setStatus(PayrollStatus.APPROVED);
                 payrollRepository.save(payroll);
 
-                log.info("Payroll {} approved by employee {}", payrollId);
+               log.info("Payroll {} approved by {}", payrollId, approver.getEmail());
+
         }
 
 }

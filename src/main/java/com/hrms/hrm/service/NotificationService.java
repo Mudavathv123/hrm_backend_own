@@ -2,7 +2,7 @@ package com.hrms.hrm.service;
 
 import com.hrms.hrm.dto.NotificationRequestDto;
 import com.hrms.hrm.dto.NotificationResponseDto;
-import com.hrms.hrm.model.Notification;
+
 
 import java.util.List;
 import java.util.UUID;
