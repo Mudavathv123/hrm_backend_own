@@ -1,0 +1,92 @@
+package com.hrms.hrm.model;
+
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
+
+@Entity
+@Table(name = "attendance", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "employee_id", "date" })
+})
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class Attendance {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee_id", nullable = false)
+    @JsonBackReference
+    private Employee employee;
+
+    private LocalDate date;
+
+    @Column(name = "check_in_time", columnDefinition = "TIMESTAMP")
+    private Instant checkInTime;
+
+    @Column(name = "check_out_time", columnDefinition = "TIMESTAMP")
+    private Instant checkOutTime;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "attendance_status", length = 30)
+    private AttendanceStatus status;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "work_mode")
+    @Builder.Default
+    private WorkMode workMode = WorkMode.OFFICE;
+
+    @Column(name = "hours_worked")
+    private Long hoursWorked;
+
+    @Column(name = "minutes_worked")
+    private Long minutesWorked;
+
+    @Column(name = "work_time")
+    private String workedTime;
+
+    @Column(name = "total_minutes")
+    private Long totalMinutes;
+
+    @Column(name = "breaks_minutes")
+    private Long breakMinutes;
+
+    @Column(name = "overtime_minutes")
+    private Long overtimeMinutes;
+
+    private Boolean lateLogin;
+
+    private Double latitude;
+    private Double longitude;
+    private String locationName;
+    private Boolean isValidLocation;
+
+    public enum AttendanceStatus {
+        PRESENT,
+        ABSENT,
+        HALF_DAY,
+        LATE,
+        ONLINE,
+        ON_LEAVE,
+        WEEKEND,
+        HOLIDAY
+    }
+
+    public enum WorkMode {
+        OFFICE,
+        WFH
+    }
+
+}

@@ -1,0 +1,80 @@
+package com.hrms.hrm.controller;
+
+import com.hrms.hrm.config.ApiResponse;
+import com.hrms.hrm.dto.TaskRequestDto;
+import com.hrms.hrm.dto.TaskResponseDto;
+import com.hrms.hrm.dto.TaskStatusUpdateDto;
+import com.hrms.hrm.service.TaskService;
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/tasks")
+@RequiredArgsConstructor
+public class TaskController {
+
+    private final TaskService taskService;
+
+    // CREATE TASK
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<TaskResponseDto>> createTask(
+            @RequestPart("task") TaskRequestDto request,
+            @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments) {
+
+        request.setAttachments(attachments);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(taskService.createTask(request),
+                        "Task created successfully"));
+    }
+
+    @PutMapping(value = "/{taskId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<TaskResponseDto>> updateTask(
+            @PathVariable UUID taskId,
+            @RequestPart("task") TaskRequestDto request,
+            @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments) {
+
+        request.setAttachments(attachments);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(taskService.updateTask(taskId, request),
+                        "Task updated successfully"));
+    }
+
+    @PatchMapping("/{taskId}/status")
+    public ResponseEntity<ApiResponse<TaskResponseDto>> updateTaskStatus(
+            @PathVariable UUID taskId,
+            @RequestBody TaskStatusUpdateDto request) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(taskService.updateTaskStatus(taskId, request), "Task status updated successfully"));
+    }
+
+    @DeleteMapping("/{taskId}")
+    public ResponseEntity<ApiResponse<Void>> deleteTask(@PathVariable UUID taskId) {
+        taskService.deleteTask(taskId);
+        return ResponseEntity.ok(
+                ApiResponse.success(null, "Task deleted successfully"));
+    }
+
+    @GetMapping("/employee/{employeeId}")
+    public ResponseEntity<ApiResponse<List<TaskResponseDto>>> getTasksForEmployee(@PathVariable(name = "employeeId") UUID employeeId) {
+        return ResponseEntity.ok(
+                ApiResponse.success(taskService.getTasksForEmployee(employeeId),
+                        "Employee tasks fetched successfully"));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<TaskResponseDto>>> getAllTasks() {
+        return ResponseEntity.ok(
+                ApiResponse.success(taskService.getAllTasks(), "All tasks fetched successfully"));
+    }
+}
