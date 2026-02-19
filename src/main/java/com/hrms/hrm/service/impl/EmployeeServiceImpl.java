@@ -12,10 +12,8 @@ import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.DepartmentRepository;
 import com.hrms.hrm.repository.EmployeeRepository;
-import com.hrms.hrm.repository.FileAttachmentRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.EmployeeService;
-import com.hrms.hrm.service.FileStorageService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
@@ -80,6 +78,12 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setDepartment(department);
         employee.setIsActive(true);
         employee.setResignationDate(null);
+
+        // Check duplicate employeeId
+        if (employeeRepository.existsByEmployeeId(request.getEmployeeId())) {
+            throw new EmployeeAlreadyExistException(
+                    "Employee ID already exists: " + request.getEmployeeId());
+        }
 
         employee = employeeRepository.save(employee);
 

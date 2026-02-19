@@ -18,4 +18,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
     List<Employee> findAllByIsActiveTrue();
 
     List<Employee> findAllByIsActiveFalse();
+
+    boolean existsByEmployeeId(String employeeId);
+
 }

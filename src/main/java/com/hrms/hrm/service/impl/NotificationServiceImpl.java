@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -29,7 +28,6 @@ public class NotificationServiceImpl implements NotificationService {
     private final NotificationRepository notificationRepository;
     private final SimpMessagingTemplate messagingTemplate;
 
-
     @Override
     @Transactional
     public NotificationResponseDto sendNotification(NotificationRequestDto req) {
@@ -37,16 +35,16 @@ public class NotificationServiceImpl implements NotificationService {
         Employee sender = null;
         if (req.getSenderId() != null) {
             sender = employeeRepository.findById(req.getSenderId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Sender with ID: " + req.getSenderId() + " not found"));
+                    .orElseThrow(
+                            () -> new ResourceNotFoundException("Sender with ID: " + req.getSenderId() + " not found"));
         }
-
 
         Employee receiver = null;
         if (req.getReceiverId() != null) {
             receiver = employeeRepository.findById(req.getReceiverId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Receiver with ID: " + req.getReceiverId() + " not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Receiver with ID: " + req.getReceiverId() + " not found"));
         }
-
 
         Notification.NotificationType notificationType;
         try {
@@ -56,20 +54,21 @@ public class NotificationServiceImpl implements NotificationService {
             throw new IllegalArgumentException("Invalid notification type. Must be one of: INFO, WARNING, ALERT");
         }
 
-
         Notification.TargetRole targetRole = null;
         if (req.getTargetRole() != null) {
             try {
                 targetRole = Notification.TargetRole.valueOf(req.getTargetRole().toUpperCase());
             } catch (IllegalArgumentException e) {
                 log.warn("Invalid target role: {}", req.getTargetRole());
-                throw new IllegalArgumentException("Invalid target role. Must be one of: ROLE_ADMIN, ROLE_MANAGER, ROLE_EMPLOYEE");
+                throw new IllegalArgumentException(
+                        "Invalid target role. Allowed roles: " +
+                                java.util.Arrays.toString(Notification.TargetRole.values()));
+
             }
         }
 
-
         LocalDateTime now = LocalDateTime.now();
-        
+
         Notification n = Notification.builder()
                 .title(req.getTitle())
                 .message(req.getMessage())
@@ -83,10 +82,8 @@ public class NotificationServiceImpl implements NotificationService {
                 .build();
 
         Notification saved = notificationRepository.save(n);
-        
 
         NotificationResponseDto dto = NotificationResponseDto.fromEntity(saved);
-
 
         try {
             if (receiver != null) {
@@ -96,27 +93,25 @@ public class NotificationServiceImpl implements NotificationService {
                     messagingTemplate.convertAndSendToUser(
                             receiverEmail,
                             "/queue/notifications",
-                            dto
-                    );
+                            dto);
                     log.debug("Notification sent via WebSocket to user: {}", receiverEmail);
                 }
             } else if (targetRole != null) {
 
                 messagingTemplate.convertAndSend(
                         "/topic/notifications/" + targetRole.name(),
-                        dto
-                );
+                        dto);
                 log.debug("Notification sent via WebSocket to role: {}", targetRole.name());
             }
         } catch (Exception ex) {
 
-            log.error("Failed to send WebSocket notification (ID: {}). Message will be available via REST endpoint. Error: {}",
+            log.error(
+                    "Failed to send WebSocket notification (ID: {}). Message will be available via REST endpoint. Error: {}",
                     saved.getId(), ex.getMessage(), ex);
         }
 
         return dto;
     }
-
 
     @Override
     public List<NotificationResponseDto> getUnreadNotifications(UUID employeeId) {
@@ -132,7 +127,6 @@ public class NotificationServiceImpl implements NotificationService {
                 .map(NotificationResponseDto::fromEntity)
                 .collect(Collectors.toList());
     }
-
 
     @Override
     public List<NotificationResponseDto> getNotificationsForUser(UUID employeeId) {
@@ -155,7 +149,6 @@ public class NotificationServiceImpl implements NotificationService {
                 .collect(Collectors.toList());
     }
 
-
     @Override
     @Transactional
     public NotificationResponseDto markAsRead(UUID id) {
@@ -173,11 +166,10 @@ public class NotificationServiceImpl implements NotificationService {
 
         n.setRead(true);
         Notification updated = notificationRepository.save(n);
-        
+
         log.debug("Notification marked as read: {}", id);
         return NotificationResponseDto.fromEntity(updated);
     }
-
 
     @Override
     public void deleteNotification(UUID id) {
@@ -186,7 +178,6 @@ public class NotificationServiceImpl implements NotificationService {
             log.warn("Attempt to delete notification with null ID");
             throw new ResourceNotFoundException("Notification ID cannot be null");
         }
-
 
         if (!notificationRepository.existsById(id)) {
             log.warn("Attempting to delete non-existent notification: {}", id);

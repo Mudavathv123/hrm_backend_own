@@ -2,7 +2,7 @@ package com.hrms.hrm.error;
 
 import com.hrms.hrm.config.ApiResponse;
 
-
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,6 +18,21 @@ public class GlobalExceptionHandler {
                 return ResponseEntity
                                 .status(HttpStatus.CONFLICT)
                                 .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(DataIntegrityViolationException.class)
+        public ResponseEntity<ApiResponse<?>> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+
+                String message = "Duplicate data detected.";
+
+                if (ex.getMessage().contains("employee_id")) {
+                        message = "Employee ID already exists.";
+                } else if (ex.getMessage().contains("email")) {
+                        message = "Email already exists.";
+                }
+
+                return ResponseEntity.status(HttpStatus.CONFLICT)
+                                .body(ApiResponse.error(message));
         }
 
         @ExceptionHandler(ResourceNotFoundException.class)
@@ -36,6 +51,14 @@ public class GlobalExceptionHandler {
                 return ResponseEntity
                                 .status(HttpStatus.UNAUTHORIZED)
                                 .body(ApiResponse.error(ex.getMessage()));
+        }
+
+        @ExceptionHandler(org.springframework.security.authentication.BadCredentialsException.class)
+        public ResponseEntity<ApiResponse<Void>> handleSpringBadCredentials(
+                        org.springframework.security.authentication.BadCredentialsException ex) {
+
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                                .body(ApiResponse.error("Invalid email or password"));
         }
 
         @ExceptionHandler(AlreadyCheckedInException.class)

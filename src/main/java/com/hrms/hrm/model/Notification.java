@@ -70,6 +70,8 @@ public class Notification {
     public enum TargetRole {
         ROLE_ADMIN,
         ROLE_MANAGER,
-        ROLE_EMPLOYEE
+        ROLE_EMPLOYEE,
+        ROLE_TEAM_LEADER,
+        ROLE_HR
     }
 }

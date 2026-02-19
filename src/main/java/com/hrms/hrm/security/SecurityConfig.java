@@ -85,6 +85,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/auth/signup").hasRole("ADMIN")
+                        .requestMatchers("/api/users/admin/**")
+                        .hasRole("ADMIN")
+
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/api/files/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/reset-password").hasRole("ADMIN")
@@ -92,10 +95,10 @@ public class SecurityConfig {
 
                         // ---------------- EMPLOYEE ----------------
                         .requestMatchers(HttpMethod.GET, "/api/employees/get-all-employees")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/employees/{idt}")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/employees/department/**")
                         .hasAnyRole("HR", "ADMIN")
@@ -105,80 +108,83 @@ public class SecurityConfig {
 
                         // ---------------- ATTENDANCE ----------------
                         .requestMatchers("/api/attendance/**")
-                        .hasAnyRole("ADMIN", "HR", "EMPLOYEE", "MANAGER","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "EMPLOYEE", "MANAGER", "TEAM_LEADER")
 
                         // ---------------- TASKS ----------------
                         .requestMatchers(HttpMethod.POST, "/api/tasks/**")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.PUT, "/api/tasks/**")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.PATCH, "/api/tasks/*/status")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/tasks/**")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/tasks/employee/**")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/tasks")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         // ---------------- LEAVES ----------------
                         .requestMatchers(HttpMethod.POST, "/api/leaves")
-                        .hasAnyRole("EMPLOYEE","TEAM_LEADER")
+                        .hasAnyRole("EMPLOYEE", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.POST, "/api/leaves/*/action")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/leaves/employee/**")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/leaves/pending")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/leaves")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         // ---------------- NOTIFICATIONS ----------------
                         .requestMatchers(HttpMethod.POST, "/api/notifications/**")
                         .hasRole("HR")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/notifications/**")
-                        .hasAnyRole("ADMIN", "EMPLOYEE", "HR","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "EMPLOYEE", "HR", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.PATCH, "/api/notifications/**")
-                        .hasAnyRole("ADMIN", "HR", "EMPLOYEE","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "EMPLOYEE", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/notifications/**")
                         .authenticated()
 
                         // ---------------- EOD ----------------
                         .requestMatchers(HttpMethod.POST, "/api/eod")
-                        .hasAnyRole("EMPLOYEE", "HR","TEAM_LEADER")
+                        .hasAnyRole("EMPLOYEE", "HR", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.POST, "/api/eod/**")
-                        .hasAnyRole("HR", "ADMIN","TEAM_LEADER")
+                        .hasAnyRole("HR", "ADMIN", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.PUT, "/api/eod/**")
-                        .hasAnyRole("ADMIN","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/eod/**")
-                        .hasAnyRole("ADMIN","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/eod/**")
                         .authenticated()
 
                         .requestMatchers("/api/payroll/salary-structure")
-                        .hasAnyRole("ADMIN", "HR","TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "TEAM_LEADER")
 
                         // DEFAULT
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-
+                .exceptionHandling(
+                        exception -> exception.authenticationEntryPoint((request, response, authException) -> {
+                            throw authException;
+                        }))
                 .httpBasic(h -> h.disable())
                 .formLogin(f -> f.disable());
 

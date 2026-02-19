@@ -3,6 +3,7 @@ package com.hrms.hrm.controller;
 import com.hrms.hrm.config.ApiResponse;
 import com.hrms.hrm.dto.EodRequestDto;
 import com.hrms.hrm.dto.EodResponseDto;
+import com.hrms.hrm.dto.StatusUpdateRequest;
 import com.hrms.hrm.service.EodReportService;
 import lombok.RequiredArgsConstructor;
 
@@ -47,6 +48,17 @@ public class EodReportController {
                 ApiResponse.success(
                         eodReportService.updateEod(id, request, attachments),
                         "EOD updated successfully"));
+    }
+
+    @PatchMapping("/{id}/status")
+    public ResponseEntity<ApiResponse<EodResponseDto>> updateStatus(
+            @PathVariable("id") UUID id,
+            @RequestBody StatusUpdateRequest request) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        eodReportService.updateStatus(id, request.getStatus()),
+                        "EOD status updated successfully"));
     }
 
     @GetMapping("/employee/{employeeId}")

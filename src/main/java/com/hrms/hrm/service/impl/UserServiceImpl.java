@@ -1,5 +1,6 @@
 package com.hrms.hrm.service.impl;
 
+import com.hrms.hrm.dto.AdminPasswordChangeDto;
 import com.hrms.hrm.dto.ChangePasswordRequestDto;
 import com.hrms.hrm.dto.UpdateProfileRequestDto;
 import com.hrms.hrm.dto.UpdateProfileResponseDto;
@@ -18,6 +19,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -123,5 +127,33 @@ public class UserServiceImpl implements UserService {
         employeeRepository.save(employee);
         userRepository.save(user);
     }
+
+    @Override
+@Transactional
+public void changeAdminPassword(AdminPasswordChangeDto request) {
+
+    Authentication authentication = 
+        SecurityContextHolder.getContext().getAuthentication();
+
+    String email = authentication.getName();
+
+    User user = userRepository.findByEmail(email)
+            .orElseThrow(() -> 
+                new ResourceNotFoundException("User not found"));
+
+    if (user.getRole() != User.Role.ROLE_ADMIN) {
+        throw new AccessDeniedException("Only admin can change admin password");
+    }
+
+    
+    if (!passwordEncoder.matches(request.getOldPassword(), user.getPassword())) {
+        throw new BadCredentialsException("Old password is incorrect");
+    }
+
+    
+    user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+    userRepository.save(user);
+}
+
 
 }

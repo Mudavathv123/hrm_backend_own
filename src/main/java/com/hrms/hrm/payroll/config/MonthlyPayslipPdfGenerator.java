@@ -10,6 +10,7 @@ import com.hrms.hrm.payroll.model.SalaryStructure;
 import com.hrms.hrm.repository.EmployeeRepository;
 import com.itextpdf.io.image.ImageData;
 import com.itextpdf.io.image.ImageDataFactory;
+import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.events.Event;
 import com.itextpdf.kernel.events.IEventHandler;
 import com.itextpdf.kernel.events.PdfDocumentEvent;
@@ -82,19 +83,31 @@ public class MonthlyPayslipPdfGenerator {
 
         private void addHeader(Document document, Image logo) {
 
-                Table table = new Table(new float[] { 70, 30 });
+                Table table = new Table(new float[] { 60, 10, 30 });
                 table.setWidth(UnitValue.createPercentValue(100));
 
+                Paragraph companyName = new Paragraph("Raynx Systems Private Limited")
+                                .setBold()
+                                .setFontSize(18)
+                                .setTextAlignment(TextAlignment.LEFT)
+                                .setMargin(0)
+                                .setMultipliedLeading(1);
+
+                Paragraph location = new Paragraph("Telangana, India")
+                                .setFontSize(10)
+                                .setFontColor(ColorConstants.GRAY)
+                                .setMargin(0);
+
                 Cell companyCell = new Cell()
-                                .add(new Paragraph("Raynx Systems Private Limited")
-                                                .setBold()
-                                                .setFontSize(16))
-                                .add(new Paragraph("Telangana, India")
-                                                .setFontSize(10))
+                                .add(companyName)
+                                .add(location)
                                 .setBorder(Border.NO_BORDER)
                                 .setVerticalAlignment(VerticalAlignment.MIDDLE);
 
-                logo.scaleToFit(120, 60);
+                Cell spaceCell = new Cell()
+                                .setBorder(Border.NO_BORDER);
+
+                logo.scaleToFit(130, 60);
 
                 Cell logoCell = new Cell()
                                 .add(logo)
@@ -103,13 +116,16 @@ public class MonthlyPayslipPdfGenerator {
                                 .setVerticalAlignment(VerticalAlignment.MIDDLE);
 
                 table.addCell(companyCell);
+                table.addCell(spaceCell);
                 table.addCell(logoCell);
 
                 document.add(table);
 
-                document.add(new Paragraph("\nMONTHLY PAYSLIP")
+                document.add(new Paragraph("\n"));
+
+                document.add(new Paragraph("MONTHLY PAYSLIP")
                                 .setBold()
-                                .setFontSize(12)
+                                .setFontSize(14)
                                 .setTextAlignment(TextAlignment.CENTER));
 
                 document.add(new LineSeparator(new SolidLine()));
@@ -137,7 +153,8 @@ public class MonthlyPayslipPdfGenerator {
                 table.addCell(info("Paid Days", String.valueOf(payroll.getPaidDays())));
 
                 table.addCell(info("UAN", payroll.getUanNumber() == null ? "-" : payroll.getUanNumber()));
-                table.addCell(info("LOP Days", String.valueOf(payroll.getUnpaidLeaveDays())));
+                // table.addCell(info("LOP Days",
+                // String.valueOf(payroll.getUnpaidLeaveDays())));
 
                 document.add(table);
                 document.add(space());

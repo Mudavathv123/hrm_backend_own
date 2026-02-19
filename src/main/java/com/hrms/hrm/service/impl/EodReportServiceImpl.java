@@ -162,6 +162,45 @@ public class EodReportServiceImpl implements EodReportService {
     }
 
     @Override
+    @Transactional
+    public EodResponseDto updateStatus(UUID id, String status) {
+
+        EodReport report = eodReportRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("EOD not found with id: " + id));
+
+        if (status == null || status.isBlank()) {
+            throw new IllegalArgumentException("Status cannot be empty");
+        }
+
+        EodReport.Status newStatus;
+        try {
+            newStatus = EodReport.Status.valueOf(status.toUpperCase());
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("Invalid status value: " + status);
+        }
+
+        // Prevent re-approving / re-rejecting
+        if (report.getStatus() == newStatus) {
+            return DtoMapper.toDto(report, fileStorageService);
+        }
+
+        report.setStatus(newStatus);
+
+        EodReport updated = eodReportRepository.save(report);
+
+        // Send notification to employee
+        Employee emp = employeeRepository
+                .findById(UUID.fromString(report.getEmployeeId()))
+                .orElseThrow();
+
+        sendStatusNotification(emp, report.getDate(), newStatus);
+
+        log.info("EOD status updated - ID: {}, Status: {}", id, newStatus);
+
+        return DtoMapper.toDto(updated, fileStorageService);
+    }
+
+    @Override
     public List<EodResponseDto> getEmployeeEods(String employeeId) {
         return eodReportRepository
                 .findByEmployeeId(employeeId,
@@ -210,4 +249,27 @@ public class EodReportServiceImpl implements EodReportService {
                             .build());
         });
     }
+
+    private void sendStatusNotification(Employee emp,
+            LocalDate date,
+            EodReport.Status status) {
+
+        User employeeUser = userRepository.findByEmail(emp.getEmail())
+                .orElse(null);
+
+        if (employeeUser == null)
+            return;
+
+        notificationService.sendNotification(
+                NotificationRequestDto.builder()
+                        .type("EOD")
+                        .title("EOD " + status.name())
+                        .date(LocalDate.now())
+                        .message("Your EOD for " + date + " has been " + status.name())
+                        .senderId(null)
+                        .receiverId(emp.getId())
+                        .targetRole(employeeUser.getRole().name())
+                        .build());
+    }
+
 }

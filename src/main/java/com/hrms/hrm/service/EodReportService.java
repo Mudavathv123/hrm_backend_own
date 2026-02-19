@@ -19,4 +19,7 @@ public interface EodReportService {
     List<EodResponseDto> getAllEods();
 
     void deleteEod(UUID id);
+
+    EodResponseDto updateStatus(UUID id, String status);
+
 }

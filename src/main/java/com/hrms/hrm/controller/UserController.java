@@ -1,6 +1,7 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
+import com.hrms.hrm.dto.AdminPasswordChangeDto;
 import com.hrms.hrm.dto.ChangePasswordRequestDto;
 import com.hrms.hrm.dto.UpdateProfileRequestDto;
 import com.hrms.hrm.dto.UpdateProfileResponseDto;
@@ -20,7 +21,8 @@ public class UserController {
     private final UserService userService;
 
     @PutMapping("/update-profile")
-    public ResponseEntity<ApiResponse<UpdateProfileResponseDto>> updateProfile(@RequestBody UpdateProfileRequestDto request) {
+    public ResponseEntity<ApiResponse<UpdateProfileResponseDto>> updateProfile(
+            @RequestBody UpdateProfileRequestDto request) {
         return ResponseEntity.ok(ApiResponse.success(userService.updateProfile(request), "profile updated"));
     }
 
@@ -30,4 +32,15 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(null, "Password updated successfully"));
 
     }
+
+    @PutMapping("/admin/change-password")
+    public ResponseEntity<ApiResponse<?>> changeAdminPassword(
+            @RequestBody AdminPasswordChangeDto request) {
+
+        userService.changeAdminPassword(request);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(null, "Admin password updated successfully"));
+    }
+
 }
