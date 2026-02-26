@@ -107,15 +107,13 @@ public class PayrollServiceImpl implements PayrollService {
                         throw new PayrollException("Payroll cannot be generated when Paid Days is 0");
                 }
 
-                int totalWorkingDaysInMonth = monthStart.lengthOfMonth();
+                int totalWorkingDaysInMonth = WORKING_DAYS;
 
-                int lopDays = Math.max(0, totalWorkingDaysInMonth - paidDays);
+                int lopDays = totalWorkingDaysInMonth - paidDays;
 
                 if (lopDays < 0) {
                         lopDays = 0;
                 }
-
-                /* ================= SALARY ================= */
 
                 /* ================= SALARY ================= */
 
@@ -128,9 +126,14 @@ public class PayrollServiceImpl implements PayrollService {
                 BigDecimal perDaySalary = monthlyGross
                                 .divide(BigDecimal.valueOf(totalWorkingDaysInMonth), 4, RoundingMode.HALF_UP);
 
+                // 9. LOP amount (for display only)
+                BigDecimal lopAmount = perDaySalary
+                                .multiply(BigDecimal.valueOf(lopDays))
+                                .setScale(2, RoundingMode.HALF_UP);
+                                
                 // 3. Earned gross (based on paid days)
-                BigDecimal earnedGross = perDaySalary
-                                .multiply(BigDecimal.valueOf(paidDays))
+                BigDecimal earnedGross = monthlyGross
+                                .subtract(lopAmount)
                                 .setScale(2, RoundingMode.HALF_UP);
 
                 // 4. Earned BASIC for PF
@@ -161,9 +164,6 @@ public class PayrollServiceImpl implements PayrollService {
                 BigDecimal netSalary = earnedGross
                                 .subtract(totalDeductions)
                                 .setScale(2, RoundingMode.HALF_UP);
-
-                // 9. LOP amount (for display only)
-                BigDecimal lopAmount = monthlyGross.subtract(earnedGross);
 
                 /* ================= PAYROLL ENTITY ================= */
 
