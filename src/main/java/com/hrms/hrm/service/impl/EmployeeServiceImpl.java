@@ -1,5 +1,6 @@
 package com.hrms.hrm.service.impl;
 
+import com.hrms.hrm.dto.BirthdayDto;
 import com.hrms.hrm.dto.EmployeeRequestDto;
 import com.hrms.hrm.dto.EmployeeResponseDto;
 import com.hrms.hrm.dto.NotificationRequestDto;
@@ -29,6 +30,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -362,4 +365,96 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .toList();
     }
 
+    @Override
+    public List<EmployeeResponseDto> getBirthdaysByMonth(Integer month) {
+
+        int targetMonth = (month != null)
+                ? month
+                : LocalDate.now().getMonthValue();
+
+        if (targetMonth < 1 || targetMonth > 12) {
+            throw new IllegalArgumentException("Invalid month value");
+        }
+
+        return employeeRepository.findBirthdaysByMonth(targetMonth)
+                .stream()
+                .filter(emp -> emp.getDateOfBirth() != null)
+                .map(DtoMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    public Long getBirthdayCountByMonth(Integer month) {
+
+        int targetMonth = (month != null)
+                ? month
+                : LocalDate.now().getMonthValue();
+
+        if (targetMonth < 1 || targetMonth > 12) {
+            throw new IllegalArgumentException("Invalid month value");
+        }
+
+        LocalDate today = LocalDate.now();
+        int currentMonth = today.getMonthValue();
+
+        if (targetMonth < currentMonth) {
+            return 0L;
+        }
+
+        return employeeRepository.findAllByIsActiveTrue()
+                .stream()
+                .filter(e -> e.getDateOfBirth() != null)
+                .filter(e -> e.getDateOfBirth().getMonthValue() == targetMonth)
+                .filter(e -> {
+
+                    if (targetMonth == currentMonth) {
+                        return e.getDateOfBirth().getDayOfMonth() >= today.getDayOfMonth();
+                    }
+                    return true;
+                })
+                .count();
+    }
+
+    @Override
+    public List<BirthdayDto> getMonthlyBirthdays(Integer month, boolean upcomingOnly) {
+
+        int targetMonth = (month != null)
+                ? month
+                : LocalDate.now().getMonthValue();
+
+        if (targetMonth < 1 || targetMonth > 12) {
+            throw new IllegalArgumentException("Invalid month value");
+        }
+
+        LocalDate today = LocalDate.now();
+
+        return employeeRepository.findAllByIsActiveTrue()
+                .stream()
+                .filter(e -> e.getDateOfBirth() != null)
+                .filter(e -> e.getDateOfBirth().getMonthValue() == targetMonth)
+                .<BirthdayDto>map(emp -> {
+
+                    LocalDate birthdayThisYear = emp.getDateOfBirth().withYear(today.getYear());
+
+                    int daysRemaining = (int) ChronoUnit.DAYS.between(today, birthdayThisYear);
+
+                    boolean isToday = daysRemaining == 0;
+
+                    return BirthdayDto.builder()
+                            .employeeId(emp.getId())
+                            .firstName(emp.getFirstName())
+                            .lastName(emp.getLastName())
+                            .employeeCode(emp.getEmployeeId())
+                            .dateOfBirth(emp.getDateOfBirth().toString())
+                            .todayBirthday(isToday)
+                            .daysRemaining(daysRemaining)
+                            .build();
+                })
+                .filter(dto -> !upcomingOnly || dto.getDaysRemaining() >= 0)
+                .sorted(Comparator.comparing(dto -> {
+                    String dateStr = dto.getDateOfBirth();
+                    return Integer.parseInt(dateStr.substring(8));
+                }))
+                .toList();
+    }
 }

@@ -22,6 +22,7 @@ import com.hrms.hrm.model.Leave;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.payroll.config.MonthlyPayslipPdfGenerator;
 import com.hrms.hrm.payroll.dto.DashboardStats;
+import com.hrms.hrm.payroll.dto.DeductionSummaryDTO;
 import com.hrms.hrm.payroll.dto.PayrollDashboardResponse;
 import com.hrms.hrm.payroll.dto.PayrollHistoryResponseDto;
 import com.hrms.hrm.payroll.dto.PieChartDTO;
@@ -418,6 +419,23 @@ public class PayrollServiceImpl implements PayrollService {
 
                 log.info("Payroll {} approved by {}", payrollId, approver.getEmail());
 
+        }
+
+        @Override
+        public List<DeductionSummaryDTO> getEmployeeYearlyDeductionSummary(UUID employeeId, int year) {
+
+                return payrollDeductionRepository
+                                .getYearlyDeductionSummary(employeeId, year);
+        }
+
+        @Override
+        public List<DeductionSummaryDTO> getEmployeeMonthlyDeductionSummary(
+                        UUID employeeId,
+                        int month,
+                        int year) {
+
+                return payrollDeductionRepository
+                                .getMonthlyDeductionSummary(employeeId, month, year);
         }
 
 }

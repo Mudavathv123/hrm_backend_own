@@ -60,6 +60,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final AllowedLocationRepository allowedLocationRepository;
 
     private static final LocalTime OFFICE_START_TIME = LocalTime.of(9, 30);
+    private static final int LATE_BUFFER_MINUTES = 10;
 
     private boolean validateLocation(Double lat, Double lon) {
         List<AllowedLocation> allowedLocations = allowedLocationRepository.findAll();
@@ -204,6 +205,8 @@ public class AttendanceServiceImpl implements AttendanceService {
         } else {
             attendance.setStatus(Attendance.AttendanceStatus.PRESENT);
         }
+
+        attendance.setLate(isLate(attendance));
     }
 
     private String format(long minutes) {
@@ -215,11 +218,16 @@ public class AttendanceServiceImpl implements AttendanceService {
         if (attendance.getCheckInTime() == null)
             return false;
 
+        if (attendance.getWorkMode() == Attendance.WorkMode.WFH)
+            return false;
+
         LocalTime checkInLocalTime = attendance.getCheckInTime()
                 .atZone(ZoneId.systemDefault())
                 .toLocalTime();
 
-        return checkInLocalTime.isAfter(OFFICE_START_TIME);
+        LocalTime allowedTime = OFFICE_START_TIME.plusMinutes(LATE_BUFFER_MINUTES);
+
+        return checkInLocalTime.isAfter(allowedTime);
     }
 
     // ================= HELPERS =================
@@ -361,9 +369,19 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     public MonthlySummaryDto getAllMonthlyAttendance(int year, int month) {
 
-        List<Employee> employees = employeeRepository.findAll();
+        List<Employee> employees = employeeRepository.findAllByIsActiveTrue();
 
-        MonthlySummaryDto overall = new MonthlySummaryDto(0, 0, 0, 0, 0);
+        MonthlySummaryDto overall = MonthlySummaryDto.builder()
+                .present(0)
+                .absent(0)
+                .leave(0)
+                .halfDay(0)
+                .late(0)
+                .holidays(0)
+                .weekends(0)
+                .workingDays(0)
+                .payableDays(0.0)
+                .build();
 
         for (Employee emp : employees) {
             MonthlySummaryDto summary = calculateMonthlySummary(emp.getId(), year, month);
@@ -379,7 +397,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         LocalDate today = LocalDate.now();
 
-        List<Employee> employees = employeeRepository.findAll()
+        List<Employee> employees = employeeRepository.findAllByIsActiveTrue()
                 .stream()
                 .filter(emp -> isEmployeeEligible(emp, LocalDate.now()))
                 .toList();
@@ -449,7 +467,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             throw new IllegalArgumentException("Invalid date format. Use YYYY-MM-DD");
         }
 
-        List<Employee> employees = employeeRepository.findAll()
+        List<Employee> employees = employeeRepository.findAllByIsActiveTrue()
                 .stream()
                 .filter(emp -> isEmployeeEligible(emp, parsedDate))
                 .toList();
@@ -596,7 +614,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                     .build();
         }
 
-        List<Employee> employees = employeeRepository.findAll()
+        List<Employee> employees = employeeRepository.findAllByIsActiveTrue()
                 .stream()
                 .filter(emp -> isEmployeeEligible(emp, weekStart))
                 .toList();
@@ -643,7 +661,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             employees = employeeId != null
                     ? List.of(employeeRepository.findById(employeeId)
                             .orElseThrow(() -> new ResourceNotFoundException("Employee not found")))
-                    : employeeRepository.findAll();
+                    : employeeRepository.findAllByIsActiveTrue();
         }
 
         List<WeeklyTimelineDto> result = new ArrayList<>();
@@ -712,7 +730,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     public WeeklyAdminResponseDto getAllWeeklySummary(LocalDate weekStart) {
 
-        List<Employee> employees = employeeRepository.findAll();
+        List<Employee> employees = employeeRepository.findAllByIsActiveTrue();
         WeeklySummaryDto overall = new WeeklySummaryDto();
         List<WeeklyEmployeeSummaryDto> list = new ArrayList<>();
 
@@ -756,7 +774,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                     .stream().map(this::mapToTimelineDto).toList();
         }
 
-        return employeeRepository.findAll().stream()
+        return employeeRepository.findAllByIsActiveTrue().stream()
                 .flatMap(emp -> attendanceRepository.findWeeklyAttendance(emp.getId(), weekStart, end).stream())
                 .map(this::mapToTimelineDto)
                 .toList();
@@ -825,158 +843,235 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         if (!isEmployeeEligible(emp, start)) {
-            return new WeeklySummaryDto(0, 0, 0, 0, 0);
+            return WeeklySummaryDto.builder()
+                    .present(0)
+                    .absent(0)
+                    .leave(0)
+                    .halfDay(0)
+                    .late(0)
+                    .holidays(0)
+                    .weekends(0)
+                    .workingDays(0)
+                    .payableDays(0.0)
+                    .build();
         }
 
-        List<Attendance> records = attendanceRepository.findWeeklyAttendance(employeeId, start, end);
+        List<Attendance> records = attendanceRepository.findByEmployee_IdAndDateBetween(employeeId, start, end);
 
-        int present = 0, halfDay = 0, leave = 0, weekend = 0, holiday = 0;
+        Map<LocalDate, Attendance> attendanceMap = records.stream()
+                .collect(Collectors.toMap(
+                        Attendance::getDate,
+                        a -> a,
+                        (a1, a2) -> a1));
 
-        Map<LocalDate, Attendance> map = records.stream().collect(Collectors.toMap(
-                Attendance::getDate,
-                a -> a,
-                (a1, a2) -> a1));
         Set<LocalDate> holidayDates = holidayRepository.findHolidayDatesBetween(start, end);
 
-        for (int i = 0; i < 7; i++) {
-            LocalDate date = start.plusDays(i);
+        int present = 0;
+        int absent = 0;
+        int leave = 0;
+        int halfDay = 0;
+        int late = 0;
+        int holidays = 0;
+        int weekends = 0;
+        int workingDays = 0;
+
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+
+            if (emp.getResignationDate() != null &&
+                    date.isAfter(emp.getResignationDate()))
+                continue;
+
             DayOfWeek day = date.getDayOfWeek();
             boolean isHoliday = holidayDates.contains(date);
 
-            if (emp.getResignationDate() != null &&
-                    date.isAfter(emp.getResignationDate())) {
-                continue;
-            }
-
             if (isHoliday) {
-                holiday++;
+                holidays++;
                 continue;
             }
 
             if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
-                weekend++;
+                weekends++;
                 continue;
             }
 
-            Attendance a = map.get(date);
-            if (a == null) {
-                leave++;
-            } else if (a.getCheckInTime() != null && a.getStatus() == null) {
-                a.setStatus(Attendance.AttendanceStatus.ONLINE);
-                present++;
-            } else {
-                switch (a.getStatus()) {
-                    case PRESENT:
-                        present++;
-                        break;
-                    case HALF_DAY:
-                        halfDay++;
-                        break;
-                    case ON_LEAVE:
-                        leave++;
-                        break;
-                    case ONLINE:
-                        present++;
-                        break;
-                    case LATE:
-                        present++;
-                        break;
-                    case HOLIDAY:
-                        holiday++;
-                        break;
-                }
+            workingDays++;
+
+            Attendance attendance = attendanceMap.get(date);
+
+            if (attendance == null) {
+                absent++;
+                continue;
             }
 
+            Attendance.AttendanceStatus status = attendance.getStatus();
+
+            if (status == null) {
+                absent++;
+                continue;
+            }
+
+            switch (status) {
+                case PRESENT:
+                case ONLINE:
+                    present++;
+                    break;
+
+                case HALF_DAY:
+                    halfDay++;
+                    break;
+
+                case ON_LEAVE:
+                    leave++;
+                    break;
+
+                default:
+                    absent++;
+                    break;
+            }
+
+            if (Boolean.TRUE.equals(attendance.getLate())) {
+                late++;
+            }
         }
 
-        return new WeeklySummaryDto(
-                present,
-                halfDay,
-                leave,
-                weekend,
-                present + halfDay);
+        double payableDays = present
+                + leave
+                + holidays
+                + (halfDay * 0.5);
+
+        return WeeklySummaryDto.builder()
+                .present(present)
+                .absent(absent)
+                .leave(leave)
+                .halfDay(halfDay)
+                .late(late)
+                .holidays(holidays)
+                .weekends(weekends)
+                .workingDays(workingDays)
+                .payableDays(payableDays)
+                .build();
     }
 
     private MonthlySummaryDto calculateMonthlySummary(UUID employeeId, int year, int month) {
 
         LocalDate start = LocalDate.of(year, month, 1);
         LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+        LocalDate today = LocalDate.now();
 
         Employee emp = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         if (!emp.getIsActive()) {
-            return new MonthlySummaryDto(0, 0, 0, 0, 0);
+            return MonthlySummaryDto.builder()
+                    .present(0)
+                    .absent(0)
+                    .leave(0)
+                    .halfDay(0)
+                    .late(0)
+                    .holidays(0)
+                    .weekends(0)
+                    .workingDays(0)
+                    .payableDays(0.0)
+                    .build();
         }
 
-        List<Attendance> records = attendanceRepository.findWeeklyAttendance(employeeId, start, end);
+        List<Attendance> records = attendanceRepository.findByEmployee_IdAndDateBetween(employeeId, start, end);
 
-        int present = 0, halfDay = 0, leave = 0, weekend = 0, holiday = 0;
+        Map<LocalDate, Attendance> attendanceMap = records.stream()
+                .collect(Collectors.toMap(
+                        Attendance::getDate,
+                        a -> a,
+                        (a1, a2) -> a1));
 
-        Map<LocalDate, Attendance> map = records.stream().collect(Collectors.toMap(
-                Attendance::getDate,
-                a -> a,
-                (a1, a2) -> a1));
         Set<LocalDate> holidayDates = holidayRepository.findHolidayDatesBetween(start, end);
 
+        int present = 0;
+        int absent = 0;
+        int leave = 0;
+        int halfDay = 0;
+        int late = 0;
+        int holidays = 0;
+        int weekends = 0;
+        int workingDays = 0;
+
         for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+
+            if (date.isAfter(today))
+                continue;
+
+            if (emp.getResignationDate() != null &&
+                    date.isAfter(emp.getResignationDate()))
+                continue;
 
             DayOfWeek day = date.getDayOfWeek();
             boolean isHoliday = holidayDates.contains(date);
 
-            if (emp.getResignationDate() != null &&
-                    date.isAfter(emp.getResignationDate())) {
-                continue;
-            }
-
             if (isHoliday) {
-                holiday++;
+                holidays++;
                 continue;
             }
 
             if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
-                weekend++;
+                weekends++;
                 continue;
             }
 
-            Attendance a = map.get(date);
-            if (a == null) {
-                leave++;
-            } else if (a.getCheckInTime() != null && a.getStatus() == null) {
+            workingDays++;
 
-                a.setStatus(Attendance.AttendanceStatus.ONLINE);
-                present++;
-            } else {
-                switch (a.getStatus()) {
-                    case PRESENT:
-                        present++;
-                        break;
-                    case HALF_DAY:
-                        halfDay++;
-                        break;
-                    case ON_LEAVE:
-                        leave++;
-                        break;
-                    case ONLINE:
-                        present++;
-                        break;
-                    case LATE:
-                        present++;
-                        break;
-                    case HOLIDAY:
-                        holiday++;
-                        break;
-                }
+            Attendance attendance = attendanceMap.get(date);
+
+            if (attendance == null) {
+                absent++;
+                continue;
             }
 
+            Attendance.AttendanceStatus status = attendance.getStatus();
+
+            if (status == null) {
+                absent++;
+                continue;
+            }
+
+            switch (status) {
+                case PRESENT:
+                case ONLINE:
+                    present++;
+                    break;
+
+                case HALF_DAY:
+                    halfDay++;
+                    break;
+
+                case ON_LEAVE:
+                    leave++;
+                    break;
+
+                default:
+                    absent++;
+                    break;
+            }
+
+            if (Boolean.TRUE.equals(attendance.getLate())) {
+                late++;
+            }
         }
 
-        return new MonthlySummaryDto(
-                present,
-                halfDay,
-                leave,
-                weekend,
-                present + halfDay);
+        double payableDays = present
+                + leave
+                + holidays
+                + (halfDay * 0.5);
+
+        return MonthlySummaryDto.builder()
+                .present(present)
+                .absent(absent)
+                .leave(leave)
+                .halfDay(halfDay)
+                .late(late)
+                .holidays(holidays)
+                .weekends(weekends)
+                .workingDays(workingDays)
+                .payableDays(payableDays)
+                .build();
     }
 
     private User getLoggedInUser() {

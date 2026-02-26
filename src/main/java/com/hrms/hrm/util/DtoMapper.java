@@ -7,7 +7,6 @@ import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.Task;
 import com.hrms.hrm.service.FileStorageService;
 
-import lombok.RequiredArgsConstructor;
 
 import com.hrms.hrm.model.Leave;
 import com.hrms.hrm.model.Notification;
@@ -77,8 +76,6 @@ public class DtoMapper {
 
         /* ================= ATTENDANCE ================= */
 
-        /* ================= ATTENDANCE ================= */
-
         public static AttendanceResponseDto toDto(Attendance attendance) {
 
                 if (attendance == null)
@@ -137,6 +134,7 @@ public class DtoMapper {
                                                 attendance.getWorkMode() != null
                                                                 ? attendance.getWorkMode().name()
                                                                 : "OFFICE")
+                                .late(attendance.getLate())
                                 .build();
         }
 

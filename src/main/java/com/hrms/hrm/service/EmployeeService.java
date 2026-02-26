@@ -1,5 +1,6 @@
 package com.hrms.hrm.service;
 
+import com.hrms.hrm.dto.BirthdayDto;
 import com.hrms.hrm.dto.EmployeeRequestDto;
 import com.hrms.hrm.dto.EmployeeResponseDto;
 import org.springframework.web.multipart.MultipartFile;
@@ -26,5 +27,11 @@ public interface EmployeeService {
     List<EmployeeResponseDto> getEmployeeByDepartments(String id);
 
     EmployeeResponseDto uploadAvatar(String employeeId, MultipartFile file);
+
+    List<EmployeeResponseDto> getBirthdaysByMonth(Integer month);
+
+    Long getBirthdayCountByMonth(Integer month);
+
+    List<BirthdayDto> getMonthlyBirthdays(Integer month, boolean upcomingOnly); 
 
 }

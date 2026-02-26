@@ -1,6 +1,7 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
+import com.hrms.hrm.dto.BirthdayDto;
 import com.hrms.hrm.dto.EmployeeRequestDto;
 import com.hrms.hrm.dto.EmployeeResponseDto;
 import com.hrms.hrm.dto.ResignEmployeeRequestDto;
@@ -101,5 +102,28 @@ public class EmployeeController {
     public ResponseEntity<Void> reactivate(@PathVariable("id") UUID id) {
         userServiceImpl.reactivateEmployee(id);
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/birthdays")
+    public ResponseEntity<List<EmployeeResponseDto>> getBirthdaysByMonth(
+            @RequestParam(required = false) Integer month) {
+
+        return ResponseEntity.ok(employeeService.getBirthdaysByMonth(month));
+    }
+
+    @GetMapping("/birthdays/count")
+    public ResponseEntity<Long> getBirthdayCount(
+            @RequestParam(required = false) Integer month) {
+
+        return ResponseEntity.ok(employeeService.getBirthdayCountByMonth(month));
+    }
+
+    @GetMapping("/birthdays/monthly")
+    public ResponseEntity<List<BirthdayDto>> getMonthlyBirthdays(
+            @RequestParam(required = false) Integer month,
+            @RequestParam(defaultValue = "false") boolean upcomingOnly) {
+
+        return ResponseEntity.ok(
+                employeeService.getMonthlyBirthdays(month, upcomingOnly));
     }
 }

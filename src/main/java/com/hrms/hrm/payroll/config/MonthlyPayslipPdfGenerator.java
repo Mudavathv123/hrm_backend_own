@@ -153,8 +153,8 @@ public class MonthlyPayslipPdfGenerator {
                 table.addCell(info("Paid Days", String.valueOf(payroll.getPaidDays())));
 
                 table.addCell(info("UAN", payroll.getUanNumber() == null ? "-" : payroll.getUanNumber()));
-                // table.addCell(info("LOP Days",
-                // String.valueOf(payroll.getUnpaidLeaveDays())));
+                table.addCell(info("LOP Days",
+                                String.valueOf(payroll.getUnpaidLeaveDays())));
 
                 document.add(table);
                 document.add(space());
@@ -212,16 +212,15 @@ public class MonthlyPayslipPdfGenerator {
 
                 for (PayrollDeduction d : deductions) {
 
+                        if (d.getAmount() == null)
+                                continue;
+
                         totalDeductions = totalDeductions.add(d.getAmount());
 
-                        if ("LOSS_OF_PAY".equals(d.getDeductionType())) {
-                                continue;
-                        }
-
                         table.addCell(value(""));
                         table.addCell(value(""));
                         table.addCell(value(""));
-                        table.addCell(value(d.getDeductionType()));
+                        table.addCell(value(formatDeductionType(d.getDeductionType(), payroll)));
                         table.addCell(value(currency.format(d.getAmount())));
                 }
 
@@ -250,6 +249,17 @@ public class MonthlyPayslipPdfGenerator {
 
                 addNoteAndDeclaration(document);
 
+        }
+
+        private String formatDeductionType(String type, Payroll payroll) {
+                if (type == null)
+                        return "-";
+
+                if ("LOSS_OF_PAY".equals(type)) {
+                        return "Loss Of Pay (" + payroll.getUnpaidLeaveDays() + " Days)";
+                }
+
+                return type.replace("_", " ");
         }
 
         // ================= HELPERS =================

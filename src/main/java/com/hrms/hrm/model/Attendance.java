@@ -68,6 +68,8 @@ public class Attendance {
 
     private Boolean lateLogin;
 
+    private Boolean late = false;
+
     private Double latitude;
     private Double longitude;
     private String locationName;
@@ -77,7 +79,6 @@ public class Attendance {
         PRESENT,
         ABSENT,
         HALF_DAY,
-        LATE,
         ONLINE,
         ON_LEAVE,
         WEEKEND,
