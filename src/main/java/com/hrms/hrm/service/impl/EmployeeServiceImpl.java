@@ -332,7 +332,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                     putObjectRequest,
                     RequestBody.fromBytes(imageBytes));
 
-            String cloudFrontUrl = "https://d1ujpx8cjlbvx.cloudfront.net/" + key;
+            String cloudFrontUrl = "https://d26mxacz2d6zh9.cloudfront.net" + key;
             employee.setAvatar(cloudFrontUrl);
             employeeRepository.save(employee);
 
