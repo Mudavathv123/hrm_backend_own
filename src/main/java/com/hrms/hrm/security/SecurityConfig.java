@@ -83,6 +83,7 @@ public class SecurityConfig {
 
                         // Auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers("/avatars/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/auth/signup").hasRole("ADMIN")
                         .requestMatchers("/api/users/admin/**")
