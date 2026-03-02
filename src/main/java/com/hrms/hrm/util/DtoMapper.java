@@ -163,7 +163,7 @@ public class DtoMapper {
                                                                                                 .fileSize(file.getFileSize())
                                                                                                 .downloadUrl(fileStorageService
                                                                                                                 .generatePresinedUrl(
-                                                                                                                                file.getFileName()))
+                                                                                                                                file.getFileUrl()))
                                                                                                 .uploadedAt(file.getUploadedAt())
                                                                                                 .build())
                                                                                 .toList()
