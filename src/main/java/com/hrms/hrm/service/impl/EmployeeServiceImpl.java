@@ -293,7 +293,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         String oldKey = null;
         if (employee.getAvatar() != null && !employee.getAvatar().isBlank()) {
             oldKey = employee.getAvatar()
-                    .replace("https://" + cloudFrontDomain + "/", "");
+                    .replace(cloudFrontDomain + "/", "");
         }
 
         try {
@@ -328,7 +328,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                     putRequest,
                     RequestBody.fromBytes(os.toByteArray()));
 
-            String avatarUrl = "https://" + cloudFrontDomain + "/" + key;
+            String avatarUrl = cloudFrontDomain + "/" + key;
 
             employee.setAvatar(avatarUrl);
             employeeRepository.save(employee);

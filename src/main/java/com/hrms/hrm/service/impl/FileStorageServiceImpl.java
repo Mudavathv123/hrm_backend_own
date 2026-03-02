@@ -105,7 +105,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             return null;
         }
 
-        return "https://" + cloudFrontDomain + "/" + storedValue;
+        return cloudFrontDomain + "/" + storedValue;
     }
 
     @Override
