@@ -35,6 +35,9 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Value("${aws.s3.bucket:}")
     private String bucketName;
 
+    @Value("${aws.cloudfront.domain}")
+    private String cloudFrontDomain;
+
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
@@ -96,7 +99,13 @@ public class FileStorageServiceImpl implements FileStorageService {
         // return baseUrl + "/api/files/" + storedValue;
         // }
 
-        return "https://" + bucketName + ".s3.amazonaws.com/" + storedValue;
+        // return "https://" + bucketName + ".s3.amazonaws.com/" + storedValue;
+
+        if (storedValue == null || storedValue.isBlank()) {
+            return null;
+        }
+
+        return "https://" + cloudFrontDomain + "/" + storedValue;
     }
 
     @Override

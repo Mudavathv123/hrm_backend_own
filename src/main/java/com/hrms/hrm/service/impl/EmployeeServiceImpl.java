@@ -57,6 +57,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Value("${aws.s3.bucket}")
     private String bucketName;
 
+    @Value("${aws.cloudfront.domain}")
+    private String cloudFrontDomain;
+
     @Override
     public List<EmployeeResponseDto> getAllEmployees() {
         return employeeRepository.findAll().stream()
@@ -279,43 +282,31 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeResponseDto uploadAvatar(String employeeId, MultipartFile file) {
 
         Employee employee = employeeRepository.findById(UUID.fromString(employeeId))
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Employee not found with id " + employeeId));
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id " + employeeId));
 
         if (!employee.getIsActive()) {
             throw new InactiveEmployeeException("Inactive employee cannot update avatar");
         }
 
-        if (file == null || file.isEmpty()) {
-            throw new FileUploadException("Uploaded file is empty");
-        }
+        validateImage(file);
 
-        final String oldKey;
-
+        String oldKey = null;
         if (employee.getAvatar() != null && !employee.getAvatar().isBlank()) {
             oldKey = employee.getAvatar()
-                    .replace("https://d1ujpx8cjlbvx.cloudfront.net/", "");
-        } else {
-            oldKey = null;
+                    .replace("https://" + cloudFrontDomain + "/", "");
         }
 
         try {
-            String extension = "";
-            String originalName = file.getOriginalFilename();
-            if (originalName != null && originalName.contains(".")) {
-                extension = originalName.substring(originalName.lastIndexOf("."));
-            }
 
-            String key = "avatars/" + employeeId + "-" + System.currentTimeMillis() + ".jpg";
+            String extension = getExtension(file.getOriginalFilename());
 
-            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                    .bucket(bucketName)
-                    .key(key)
-                    .contentType("image/jpeg")
-                    .cacheControl("public, max-age=31536000, immutable")
-                    .build();
+            String key = "avatars/" + employeeId + "/" +
+                    UUID.randomUUID() + "-" + System.currentTimeMillis() + extension;
 
             BufferedImage originalImage = ImageIO.read(file.getInputStream());
+            if (originalImage == null) {
+                throw new FileUploadException("Invalid image file");
+            }
 
             BufferedImage resizedImage = new BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB);
             Graphics2D g = resizedImage.createGraphics();
@@ -326,24 +317,33 @@ public class EmployeeServiceImpl implements EmployeeService {
             ByteArrayOutputStream os = new ByteArrayOutputStream();
             ImageIO.write(resizedImage, "jpg", os);
 
-            byte[] imageBytes = os.toByteArray();
+            PutObjectRequest putRequest = PutObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(key)
+                    .contentType("image/jpeg")
+                    .cacheControl("public, max-age=31536000, immutable")
+                    .build();
 
             s3Client.putObject(
-                    putObjectRequest,
-                    RequestBody.fromBytes(imageBytes));
+                    putRequest,
+                    RequestBody.fromBytes(os.toByteArray()));
 
-            String cloudFrontUrl = "https://d26mxacz2d6zh9.cloudfront.net/" + key;
-            employee.setAvatar(cloudFrontUrl);
+            String avatarUrl = "https://" + cloudFrontDomain + "/" + key;
+
+            employee.setAvatar(avatarUrl);
             employeeRepository.save(employee);
 
             if (oldKey != null && !oldKey.isBlank()) {
                 s3Client.deleteObject(builder -> builder.bucket(bucketName).key(oldKey).build());
             }
 
+            log.info("Avatar uploaded successfully for employee {}", employee.getEmail());
+
             return DtoMapper.toDto(employee);
 
         } catch (Exception e) {
-            throw new FileUploadException("Failed to upload avatar to S3", e);
+            log.error("Avatar upload failed for employee {}", employee.getEmail(), e);
+            throw new FileUploadException("Failed to upload avatar", e);
         }
     }
 
@@ -456,5 +456,35 @@ public class EmployeeServiceImpl implements EmployeeService {
                     return Integer.parseInt(dateStr.substring(8));
                 }))
                 .toList();
+    }
+
+    private void validateImage(MultipartFile file) {
+
+        if (file == null || file.isEmpty()) {
+            throw new FileUploadException("Uploaded file is empty");
+        }
+
+        if (file.getSize() > 5 * 1024 * 1024) {
+            throw new FileUploadException("File size exceeds 5MB limit");
+        }
+
+        String contentType = file.getContentType();
+
+        if (contentType == null ||
+                (!contentType.equals("image/jpeg")
+                        && !contentType.equals("image/png")
+                        && !contentType.equals("image/jpg")
+                        && !contentType.equals("image/webp"))) {
+            throw new FileUploadException("Invalid image type");
+        }
+    }
+
+    private String getExtension(String filename) {
+
+        if (filename == null || !filename.contains(".")) {
+            return ".jpg";
+        }
+
+        return filename.substring(filename.lastIndexOf("."));
     }
 }
