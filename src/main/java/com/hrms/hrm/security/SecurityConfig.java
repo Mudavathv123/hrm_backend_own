@@ -55,8 +55,7 @@ public class SecurityConfig {
                 "http://localhost:3001",
                 "http://localhost:5173",
                 "http://localhost:4200",
-                "https://d352izxd3qct41.cloudfront.net",
-                "https://d1ujpx8cjlbvx.cloudfront.net"));
+                "https://d26mxacz2d6zh9.cloudfront.net"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setExposedHeaders(List.of("Authorization"));
