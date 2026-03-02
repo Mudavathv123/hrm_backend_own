@@ -1,57 +1,51 @@
+name: Backend CI/CD
 
-  name: Backend CI/CD
+on:
+  push:
+    branches:
+      - main
 
-  on:
-    push:
-      branches: [ "main" ]
-    pull_request:
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
 
-  jobs:
-    deploy:
-      runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      steps:
-        - name: Checkout code
-          uses: actions/checkout@v3
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-        - name: Setup JDK
-          uses: actions/setup-java@v3
-          with:
-            java-version: '17'
-            distribution: 'temurin'
+      - name: Build backend
+        run: mvn clean package -DskipTests
 
-        - name: Build Spring Boot App
-          run: mvn clean package -DskipTests
+      - name: Login to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
 
-        - name: Generate ZIP for Elastic Beanstalk
-          run: |
-            mkdir deploy
-            cp target/*.jar deploy/application.jar
-            cd deploy
-            zip -r backend.zip application.jar
+      - name: Build and push Docker image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/hrms-backend:latest .
+          docker push ${{ secrets.DOCKER_USERNAME }}/hrms-backend:latest
 
-        - name: Upload to S3 (EB bucket)
-          run: |
-            aws s3 cp deploy/backend.zip s3://$EB_S3_BUCKET/backend-${{ github.run_number }}.zip
-          env:
-            AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-            AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-            AWS_REGION: ${{ secrets.AWS_REGION }}
-
-        - name: Deploy to Elastic Beanstalk
-          run: |
-            aws elasticbeanstalk create-application-version \
-              --application-name $EB_APP_NAME \
-              --version-label "v-${{ github.run_number }}" \
-              --source-bundle S3Bucket=$EB_S3_BUCKET,S3Key=backend-${{ github.run_number }}.zip
-            
-            aws elasticbeanstalk update-environment \
-              --environment-name $EB_ENV_NAME \
-              --version-label "v-${{ github.run_number }}"
-          env:
-            AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-            AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-            AWS_REGION: ${{ secrets.AWS_REGION }}
-            EB_APP_NAME: ${{ secrets.EB_APP_NAME }}
-            EB_ENV_NAME: ${{ secrets.EB_ENV_NAME }}
-            EB_S3_BUCKET: ${{ secrets.EB_S3_BUCKET }}
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_KEY }}
+          script: |
+            docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
+            docker pull ${{ secrets.DOCKER_USERNAME }}/hrms-backend:latest
+            docker stop hrms-backend || true
+            docker rm hrms-backend || true
+            docker run -d \
+              --name hrms-backend \
+              -p 8080:8080 \
+              --restart always \
+              ${{ secrets.DOCKER_USERNAME }}/hrms-backend:latest
