@@ -334,7 +334,12 @@ public class EmployeeServiceImpl implements EmployeeService {
             employeeRepository.save(employee);
 
             if (oldKey != null && !oldKey.isBlank()) {
-                s3Client.deleteObject(builder -> builder.bucket(bucketName).key(oldKey).build());
+
+                final String keyToDelete = oldKey;
+
+                s3Client.deleteObject(builder -> builder.bucket(bucketName)
+                        .key(keyToDelete)
+                        .build());
             }
 
             log.info("Avatar uploaded successfully for employee {}", employee.getEmail());
