@@ -5,6 +5,7 @@ import com.hrms.hrm.dto.LeaveRequestDto;
 import com.hrms.hrm.dto.LeaveResponseDto;
 import com.hrms.hrm.dto.NotificationRequestDto;
 import com.hrms.hrm.error.ResourceNotFoundException;
+import com.hrms.hrm.model.Attendance;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.Leave;
 import com.hrms.hrm.model.Leave.LeaveStatus;
