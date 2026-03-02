@@ -11,6 +11,7 @@ import com.hrms.hrm.model.Leave.LeaveStatus;
 import com.hrms.hrm.model.Leave.LeaveType;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.EmployeeRepository;
+import com.hrms.hrm.repository.AttendanceRepository;
 import com.hrms.hrm.repository.LeaveRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.LeaveService;
@@ -22,6 +23,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -32,137 +34,178 @@ import java.util.stream.Collectors;
 @Slf4j
 public class LeaveServiceImpl implements LeaveService {
 
-    private final LeaveRepository leaveRepository;
-    private final NotificationService notificationService;
-    private final EmployeeRepository employeeRepository;
-    private final UserRepository userRepository;
+        private final LeaveRepository leaveRepository;
+        private final NotificationService notificationService;
+        private final EmployeeRepository employeeRepository;
+        private final UserRepository userRepository;
+        private final AttendanceRepository attendanceRepository;
 
-    @Override
-    public LeaveResponseDto applyLeave(LeaveRequestDto request) {
-        Employee employee = employeeRepository.findById(request.getEmployeeId())
-                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+        @Override
+        public LeaveResponseDto applyLeave(LeaveRequestDto request) {
+                Employee employee = employeeRepository.findById(request.getEmployeeId())
+                                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
-        Leave leave = Leave.builder()
-                .employee(employee)
-                .startDate(request.getStartDate())
-                .endDate(request.getEndDate())
-                .leaveType(LeaveType.valueOf(request.getLeaveType().toUpperCase()))
-                .reason(request.getReason())
-                .status(LeaveStatus.PENDING)
-                .appliedOn(LocalDate.now())
-                .build();
+                Leave leave = Leave.builder()
+                                .employee(employee)
+                                .startDate(request.getStartDate())
+                                .endDate(request.getEndDate())
+                                .leaveType(LeaveType.valueOf(request.getLeaveType().toUpperCase()))
+                                .reason(request.getReason())
+                                .status(LeaveStatus.PENDING)
+                                .appliedOn(LocalDate.now())
+                                .build();
 
-        Leave savedLeave = leaveRepository.save(leave);
-        log.info("Leave applied - Employee: {} | Period: {} to {}",
-                employee.getId(), request.getStartDate(), request.getEndDate());
+                Leave savedLeave = leaveRepository.save(leave);
+                log.info("Leave applied - Employee: {} | Period: {} to {}",
+                                employee.getId(), request.getStartDate(), request.getEndDate());
 
-        List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
-        admins.forEach(admin -> {
-            try {
-                if (admin.getEmployee() == null) {
-                    log.warn("Admin {} has no employee mapping, skipping notification", admin.getId());
-                    return;
+                List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
+                admins.forEach(admin -> {
+                        try {
+                                if (admin.getEmployee() == null) {
+                                        log.warn("Admin {} has no employee mapping, skipping notification",
+                                                        admin.getId());
+                                        return;
+                                }
+
+                                NotificationRequestDto notification = NotificationRequestDto.builder()
+                                                .type("INFO")
+                                                .title("New Leave Request")
+                                                .message(String.format("%s %s applied leave from %s to %s",
+                                                                employee.getFirstName(), employee.getLastName(),
+                                                                request.getStartDate(), request.getEndDate()))
+                                                .date(LocalDate.now())
+                                                .senderId(employee.getId())
+                                                .receiverId(admin.getEmployee().getId())
+                                                .targetRole("ROLE_ADMIN")
+                                                .build();
+
+                                notificationService.sendNotification(notification);
+                                log.debug("Notification sent to admin userId: {}", admin.getId());
+                        } catch (Exception e) {
+                                log.error("Failed to send leave notification to admin {}: {}", admin.getId(),
+                                                e.getMessage(), e);
+                        }
+                });
+
+                return DtoMapper.toDto(savedLeave);
+        }
+
+        @Override
+        public LeaveResponseDto actOnLeave(UUID leaveId, LeaveActionRequestDto actionRequest) {
+                Leave leave = leaveRepository.findById(leaveId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
+
+                Employee actor = employeeRepository.findById(actionRequest.getActorEmployeeId())
+                                .orElseThrow(() -> new ResourceNotFoundException("Actor (Manager/HR/Admin) not found"));
+
+                String action = actionRequest.getAction().toUpperCase();
+                switch (action) {
+                        case "APPROVE" -> {
+                                leave.setStatus(LeaveStatus.APPROVED);
+                                markAttendanceAsLeave(leave);
+                        }
+                        case "REJECT" -> leave.setStatus(LeaveStatus.REJECTED);
+                        case "CANCEL" -> leave.setStatus(LeaveStatus.CANCELLED);
+                        default -> throw new IllegalArgumentException("Invalid action: " + action);
                 }
 
-                NotificationRequestDto notification = NotificationRequestDto.builder()
-                        .type("INFO")
-                        .title("New Leave Request")
-                        .message(String.format("%s %s applied leave from %s to %s",
-                                employee.getFirstName(), employee.getLastName(),
-                                request.getStartDate(), request.getEndDate()))
-                        .date(LocalDate.now())
-                        .senderId(employee.getId())
-                        .receiverId(admin.getEmployee().getId())
-                        .targetRole("ROLE_ADMIN")
-                        .build();
+                leave.setManagerComment(actionRequest.getComment());
+                leave.setActionOn(LocalDate.now());
 
-                notificationService.sendNotification(notification);
-                log.debug("Notification sent to admin userId: {}", admin.getId());
-            } catch (Exception e) {
-                log.error("Failed to send leave notification to admin {}: {}", admin.getId(), e.getMessage(), e);
-            }
-        });
+                Leave updatedLeave = leaveRepository.save(leave);
+                log.info("Leave action processed - LeaveID: {}, Action: {}, Status: {}",
+                                leaveId, action, leave.getStatus());
 
-        return DtoMapper.toDto(savedLeave);
-    }
+                try {
+                        if (leave.getEmployee() == null) {
+                                log.warn("Leave has null employee reference. Cannot send notification.");
+                                return DtoMapper.toDto(updatedLeave);
+                        }
 
-    @Override
-    public LeaveResponseDto actOnLeave(UUID leaveId, LeaveActionRequestDto actionRequest) {
-        Leave leave = leaveRepository.findById(leaveId)
-                .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
+                        String msg = "Your leave request has been " + leave.getStatus() +
+                                        " by " + actor.getFirstName() + " (" + actor.getDesignation() + ")";
 
-        Employee actor = employeeRepository.findById(actionRequest.getActorEmployeeId())
-                .orElseThrow(() -> new ResourceNotFoundException("Actor (Manager/HR/Admin) not found"));
+                        NotificationRequestDto notification = NotificationRequestDto.builder()
+                                        .type("ALERT")
+                                        .title("Leave " + leave.getStatus())
+                                        .date(LocalDate.now())
+                                        .message(msg)
+                                        .senderId(actor.getId())
+                                        .receiverId(leave.getEmployee().getId())
+                                        .targetRole("ROLE_EMPLOYEE")
+                                        .build();
 
-        String action = actionRequest.getAction().toUpperCase();
-        switch (action) {
-            case "APPROVE" -> leave.setStatus(LeaveStatus.APPROVED);
-            case "REJECT" -> leave.setStatus(LeaveStatus.REJECTED);
-            case "CANCEL" -> leave.setStatus(LeaveStatus.CANCELLED);
-            default -> throw new IllegalArgumentException("Invalid action: " + action);
-        }
+                        notificationService.sendNotification(notification);
+                        log.debug("Leave action notification sent to employee: {}", leave.getEmployee().getId());
+                } catch (Exception e) {
+                        log.error("Failed to send leave notification to employee: {}", e.getMessage(), e);
+                }
 
-        leave.setManagerComment(actionRequest.getComment());
-        leave.setActionOn(LocalDate.now());
-
-        Leave updatedLeave = leaveRepository.save(leave);
-        log.info("Leave action processed - LeaveID: {}, Action: {}, Status: {}",
-                leaveId, action, leave.getStatus());
-
-        try {
-            if (leave.getEmployee() == null) {
-                log.warn("Leave has null employee reference. Cannot send notification.");
                 return DtoMapper.toDto(updatedLeave);
-            }
-
-            String msg = "Your leave request has been " + leave.getStatus() +
-                    " by " + actor.getFirstName() + " (" + actor.getDesignation() + ")";
-
-            NotificationRequestDto notification = NotificationRequestDto.builder()
-                    .type("ALERT")
-                    .title("Leave " + leave.getStatus())
-                    .date(LocalDate.now())
-                    .message(msg)
-                    .senderId(actor.getId())
-                    .receiverId(leave.getEmployee().getId())
-                    .targetRole("ROLE_EMPLOYEE")
-                    .build();
-
-            notificationService.sendNotification(notification);
-            log.debug("Leave action notification sent to employee: {}", leave.getEmployee().getId());
-        } catch (Exception e) {
-            log.error("Failed to send leave notification to employee: {}", e.getMessage(), e);
         }
 
-        return DtoMapper.toDto(updatedLeave);
-    }
+        @Override
+        public List<LeaveResponseDto> getLeavesForEmployee(UUID employeeId) {
+                return leaveRepository
+                                .findByEmployeeId(employeeId,
+                                                Sort.by(Sort.Direction.DESC, "appliedOn"))
+                                .stream()
+                                .map(DtoMapper::toDto)
+                                .collect(Collectors.toList());
+        }
 
-    @Override
-    public List<LeaveResponseDto> getLeavesForEmployee(UUID employeeId) {
-        return leaveRepository
-                .findByEmployeeId(employeeId,
-                        Sort.by(Sort.Direction.DESC, "appliedOn"))
-                .stream()
-                .map(DtoMapper::toDto)
-                .collect(Collectors.toList());
-    }
+        @Override
+        public List<LeaveResponseDto> getPendingLeaves() {
+                return leaveRepository
+                                .findByStatus(LeaveStatus.PENDING,
+                                                Sort.by(Sort.Direction.DESC, "appliedOn"))
+                                .stream()
+                                .map(DtoMapper::toDto)
+                                .collect(Collectors.toList());
+        }
 
-    @Override
-    public List<LeaveResponseDto> getPendingLeaves() {
-        return leaveRepository
-                .findByStatus(LeaveStatus.PENDING,
-                        Sort.by(Sort.Direction.DESC, "appliedOn"))
-                .stream()
-                .map(DtoMapper::toDto)
-                .collect(Collectors.toList());
-    }
+        @Override
+        public List<LeaveResponseDto> getAllLeaves() {
+                return leaveRepository
+                                .findAll(Sort.by(Sort.Direction.DESC, "appliedOn"))
+                                .stream()
+                                .map(DtoMapper::toDto)
+                                .collect(Collectors.toList());
+        }
 
-    @Override
-    public List<LeaveResponseDto> getAllLeaves() {
-        return leaveRepository
-                .findAll(Sort.by(Sort.Direction.DESC, "appliedOn"))
-                .stream()
-                .map(DtoMapper::toDto)
-                .collect(Collectors.toList());
-    }
+        private void markAttendanceAsLeave(Leave leave) {
+
+                Employee employee = leave.getEmployee();
+
+                LocalDate start = leave.getStartDate();
+                LocalDate end = leave.getEndDate();
+
+                for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+
+                        // Skip weekends
+                        if (date.getDayOfWeek() == DayOfWeek.SATURDAY ||
+                                        date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                                continue;
+                        }
+
+                        Attendance attendance = attendanceRepository
+                                        .findByEmployeeIdAndDate(employee.getId(), date)
+                                        .orElse(new Attendance());
+
+                        attendance.setEmployee(employee);
+                        attendance.setDate(date);
+                        attendance.setStatus(Attendance.AttendanceStatus.ON_LEAVE);
+                        attendance.setTotalMinutes(0L);
+                        attendance.setBreakMinutes(0L);
+                        attendance.setOvertimeMinutes(0L);
+                        attendance.setWorkedTime("00:00");
+                        attendance.setCheckInTime(null);
+                        attendance.setCheckOutTime(null);
+                        attendance.setLate(false);
+                        attendance.setWorkMode(null);
+
+                        attendanceRepository.save(attendance);
+                }
+        }
 }

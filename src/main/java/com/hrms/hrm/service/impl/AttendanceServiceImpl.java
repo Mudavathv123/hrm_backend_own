@@ -113,6 +113,11 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .findFirstByEmployeeIdAndDate(employeeId, today)
                 .orElse(null);
 
+        if (attendance != null &&
+                attendance.getStatus() == Attendance.AttendanceStatus.ON_LEAVE) {
+            throw new IllegalStateException("Cannot check in on approved leave");
+        }
+
         if (attendance == null) {
             attendance = new Attendance();
             attendance.setEmployee(employee);
@@ -325,18 +330,77 @@ public class AttendanceServiceImpl implements AttendanceService {
             throw new IllegalArgumentException("Future month not allowed");
         }
 
-        Pageable pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by(Sort.Direction.DESC, "date"));
+        List<Attendance> records = attendanceRepository.findByEmployee_IdAndDateBetween(
+                employeeId, start, end);
 
-        Page<Attendance> attendancePage = attendanceRepository.findByEmployee_IdAndDateBetween(
-                employeeId,
-                start,
-                end,
-                pageable);
+        Map<LocalDate, Attendance> attendanceMap = records.stream()
+                .collect(Collectors.toMap(
+                        Attendance::getDate,
+                        a -> a,
+                        (a1, a2) -> a1));
 
-        return attendancePage.map(DtoMapper::toDto);
+        Set<LocalDate> holidayDates = holidayRepository.findHolidayDatesBetween(start, end);
+
+        List<AttendanceResponseDto> fullMonth = new ArrayList<>();
+
+        Employee emp = employeeRepository.findById(employeeId).get();
+
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+
+            if (date.isAfter(now))
+                continue;
+
+            Attendance attendance = attendanceMap.get(date);
+
+            boolean isHoliday = holidayDates.contains(date);
+            DayOfWeek day = date.getDayOfWeek();
+
+            if (attendance != null) {
+
+                String status = attendance.getStatus() != null
+                        ? attendance.getStatus().name()
+                        : Attendance.AttendanceStatus.ABSENT.name();
+
+                AttendanceResponseDto dto = DtoMapper.toDto(attendance);
+                dto.setAttendanceStatus(status);
+                fullMonth.add(dto);
+
+            } else {
+
+                String status;
+
+                if (isHoliday) {
+                    status = Attendance.AttendanceStatus.HOLIDAY.name();
+                } else if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
+                    status = Attendance.AttendanceStatus.WEEKEND.name();
+                } else {
+                    status = Attendance.AttendanceStatus.ABSENT.name();
+                }
+
+                fullMonth.add(
+                        AttendanceResponseDto.builder()
+                                .employeeId(emp.getId())
+                                .firstName(emp.getFirstName())
+                                .lastName(emp.getLastName())
+                                .employeeCode(emp.getEmployeeId())
+                                .date(date)
+                                .attendanceStatus(status)
+                                .workedTime("00:00")
+                                .build());
+            }
+        }
+
+        // Sort Desc
+        fullMonth.sort((a, b) -> b.getDate().compareTo(a.getDate()));
+
+        int startIndex = page * size;
+        int endIndex = Math.min(startIndex + size, fullMonth.size());
+
+        List<AttendanceResponseDto> paged = fullMonth.subList(startIndex, endIndex);
+
+        return new PageImpl<>(paged,
+                PageRequest.of(page, size),
+                fullMonth.size());
     }
 
     @Override
@@ -688,13 +752,8 @@ public class AttendanceServiceImpl implements AttendanceService {
 
                 String status;
 
-                if (a != null) {
-
-                    status = a.getStatus() != null
-                            ? a.getStatus().name()
-                            : (a.getCheckInTime() != null
-                                    ? Attendance.AttendanceStatus.ONLINE.name()
-                                    : Attendance.AttendanceStatus.ABSENT.name());
+                if (a != null && a.getStatus() != null) {
+                    status = a.getStatus().name();
                 } else if (isHoliday) {
                     status = Attendance.AttendanceStatus.HOLIDAY.name();
                 } else if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
@@ -1111,7 +1170,9 @@ public class AttendanceServiceImpl implements AttendanceService {
                 a.getDate(),
                 checkIn,
                 checkOut,
-                a.getStatus().name(),
+                a.getStatus() != null
+                        ? a.getStatus().name()
+                        : Attendance.AttendanceStatus.ABSENT.name(),
                 a.getTotalMinutes() != null ? a.getTotalMinutes().intValue() : 0,
                 a.getOvertimeMinutes() != null ? a.getOvertimeMinutes().intValue() : 0,
                 isLate(a),
