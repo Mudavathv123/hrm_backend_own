@@ -50,5 +50,6 @@ jobs:
               -p 8080:8080 \
               --restart unless-stopped \
               -e S3_BUCKET_NAME=${{ secrets.S3_BUCKET_NAME }} \
+              -e PAYROLL_BUCKET_NAME=${{ secrets.PAYROLL_BUCKET_NAME }} \
               -e AWS_CLOUDFRONT_DOMAIN=${{ secrets.AWS_CLOUDFRONT_DOMAIN }} \
               ${{ secrets.DOCKER_USERNAME }}/hrms-backend:latest
