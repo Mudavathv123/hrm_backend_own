@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import com.hrms.hrm.model.Employee;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,10 +32,13 @@ public class DocumentService {
         // Upload using common service
         String filePathOrKey = fileStorageService.uploadFile(file);
 
-        UUID uploaderId = employeeRepository
-                .findByEmail(uploaderEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"))
-                .getId();
+        Employee employee = employeeRepository.findByEmail(uploaderEmail);
+
+        if (employee == null) {
+            throw new RuntimeException("User not found");
+        }
+
+        UUID uploaderId = employee.getId();
 
         Document document = Document.builder()
                 .employeeId(employeeId)

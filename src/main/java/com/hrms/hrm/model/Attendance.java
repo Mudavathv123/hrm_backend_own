@@ -68,6 +68,7 @@ public class Attendance {
 
     private Boolean lateLogin;
 
+    @Builder.Default
     private Boolean late = false;
 
     private Double latitude;

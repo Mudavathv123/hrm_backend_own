@@ -206,26 +206,9 @@ public class TaskServiceImpl implements TaskService {
 
                 // Add new attachments if provided
                 if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
-                 
-
-                String contentType = file.getContentType();
-
-                if (!List.of(
-                                "application/pdf",
-                                "image/png",
-                                "image/jpeg",
-                                "application/zip",
-                                "application/x-zip-compressed",
-                                "text/plain",
-                                "text/csv",
-                                "application/vnd.ms-excel",
-                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-                                .contains(contentType)) {
-
-                        throw new RuntimeException("Unsupported file type: " + contentType);
-                }
-
-                try {
+                        for (MultipartFile file : request.getAttachments()) {
+                                
+                                try {
                                         String fileUrl = fileStorageService.uploadFile(file);
 
                                         FileAttachment attachment = FileAttachment.builder()
