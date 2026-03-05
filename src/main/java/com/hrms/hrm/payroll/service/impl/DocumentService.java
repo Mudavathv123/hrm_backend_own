@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.hrms.hrm.payroll.model.Document;
 import com.hrms.hrm.payroll.repository.DocumentRepository;
+import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.service.FileStorageService;
 
 import lombok.RequiredArgsConstructor;
@@ -19,15 +20,21 @@ public class DocumentService {
 
     private final DocumentRepository documentRepository;
     private final FileStorageService fileStorageService;
+    private final EmployeeRepository employeeRepository;
 
     public Document upload(
             MultipartFile file,
             String documentType,
             UUID employeeId,
-            UUID uploadedBy)  {
-                
+            String uploaderEmail) {
+
         // Upload using common service
         String filePathOrKey = fileStorageService.uploadFile(file);
+
+        UUID uploaderId = employeeRepository
+                .findByEmail(uploaderEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"))
+                .getId();
 
         Document document = Document.builder()
                 .employeeId(employeeId)
@@ -35,9 +42,9 @@ public class DocumentService {
                 .documnetType(documentType)
                 .fileName(file.getOriginalFilename())
                 .fileSize(file.getSize())
-                .localPath(filePathOrKey) 
-                .s3Url(null) 
-                .uploadedBy(uploadedBy)
+                .localPath(filePathOrKey)
+                .s3Url(null)
+                .uploadedBy(uploaderId)
                 .uploadedAt(LocalDateTime.now())
                 .build();
 

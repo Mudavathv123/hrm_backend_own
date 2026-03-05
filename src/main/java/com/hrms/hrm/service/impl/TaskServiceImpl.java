@@ -97,17 +97,21 @@ public class TaskServiceImpl implements TaskService {
                 if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
                         for (MultipartFile file : request.getAttachments()) {
 
-                                 String contentType = file.getContentType();
+                                String contentType = file.getContentType();
 
                                 if (!List.of(
-                                        "application/pdf",
-                                        "image/png",
-                                        "image/jpeg",
-                                        "application/zip",
-                                        "application/x-zip-compressed"
-                                ).contains(contentType)) {
+                                                "application/pdf",
+                                                "image/png",
+                                                "image/jpeg",
+                                                "application/zip",
+                                                "application/x-zip-compressed",
+                                                "text/plain",
+                                                "text/csv",
+                                                "application/vnd.ms-excel",
+                                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                                                .contains(contentType)) {
 
-                                throw new RuntimeException("Unsupported file type: " + contentType);
+                                        throw new RuntimeException("Unsupported file type: " + contentType);
                                 }
 
                                 try {
@@ -202,8 +206,26 @@ public class TaskServiceImpl implements TaskService {
 
                 // Add new attachments if provided
                 if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
-                        for (MultipartFile file : request.getAttachments()) {
-                                try {
+                 
+
+                String contentType = file.getContentType();
+
+                if (!List.of(
+                                "application/pdf",
+                                "image/png",
+                                "image/jpeg",
+                                "application/zip",
+                                "application/x-zip-compressed",
+                                "text/plain",
+                                "text/csv",
+                                "application/vnd.ms-excel",
+                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                                .contains(contentType)) {
+
+                        throw new RuntimeException("Unsupported file type: " + contentType);
+                }
+
+                try {
                                         String fileUrl = fileStorageService.uploadFile(file);
 
                                         FileAttachment attachment = FileAttachment.builder()

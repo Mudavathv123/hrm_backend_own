@@ -69,6 +69,23 @@ public class EodReportServiceImpl implements EodReportService {
         if (attachments != null && !attachments.isEmpty()) {
 
             for (MultipartFile file : attachments) {
+
+                String contentType = file.getContentType();
+
+                if (!List.of(
+                        "application/pdf",
+                        "image/png",
+                        "image/jpeg",
+                        "application/zip",
+                        "application/x-zip-compressed",
+                        "text/plain",
+                        "text/csv",
+                        "application/vnd.ms-excel",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet").contains(contentType)) {
+
+                    throw new RuntimeException("Unsupported file type: " + contentType);
+                }
+
                 try {
                     String fileUrl = fileStorageService.uploadFile(file);
 
@@ -128,6 +145,23 @@ public class EodReportServiceImpl implements EodReportService {
         if (attachments != null && !attachments.isEmpty()) {
 
             for (MultipartFile file : attachments) {
+
+                String contentType = file.getContentType();
+
+                if (!List.of(
+                        "application/pdf",
+                        "image/png",
+                        "image/jpeg",
+                        "application/zip",
+                        "application/x-zip-compressed",
+                        "text/plain",
+                        "text/csv",
+                        "application/vnd.ms-excel",
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet").contains(contentType)) {
+
+                    throw new RuntimeException("Unsupported file type: " + contentType);
+                }
+
                 try {
                     String fileUrl = fileStorageService.uploadFile(file);
 

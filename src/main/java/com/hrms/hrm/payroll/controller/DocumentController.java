@@ -11,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -35,16 +36,22 @@ public class DocumentController {
     private final DocumentService documentService;
     private final DocumentRepository documentRepository;
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR')")
     @PostMapping("/upload")
+    @PreAuthorize("hasAnyRole('ADMIN','HR')")
     public ResponseEntity<ApiResponse<Document>> upload(
-
             @RequestParam MultipartFile file,
             @RequestParam String documentType,
             @RequestParam UUID employeeId,
-            @RequestParam UUID uploadedBy) {
-        return ResponseEntity.ok(ApiResponse.success(documentService.upload(file, documentType, employeeId, uploadedBy),
-                "Document uploaded successfully"));
+            Authentication authentication) {
+
+        String email = authentication.getName();
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        documentService.upload(file, documentType, employeeId, email),
+                        "Document uploaded successfully"
+                )
+        );
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','HR', 'MANAGER', 'EMPLOYEE')")
