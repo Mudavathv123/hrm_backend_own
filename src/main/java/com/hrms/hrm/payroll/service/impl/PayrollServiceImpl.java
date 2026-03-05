@@ -154,15 +154,19 @@ public class PayrollServiceImpl implements PayrollService {
 
                 // 5. PF
                 BigDecimal pf = BigDecimal.ZERO;
+
+                BigDecimal taxPercent = salary.getTaxPercent().max(BigDecimal.ZERO);
+                BigDecimal pfPercent = salary.getPfPercent().max(BigDecimal.ZERO);
+
                 if (salary.getPfPercent().compareTo(BigDecimal.ZERO) > 0) {
                         pf = earnedBasic
-                                        .multiply(salary.getPfPercent())
+                                        .multiply(pfPercent)
                                         .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
                 }
 
                 // 6. Tax
                 BigDecimal tax = earnedGross
-                                .multiply(salary.getTaxPercent())
+                                .multiply(taxPercent)
                                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
                 // 7. Total deductions (NO LOP HERE)
