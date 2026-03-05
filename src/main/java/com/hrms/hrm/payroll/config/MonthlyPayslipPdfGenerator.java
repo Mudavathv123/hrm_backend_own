@@ -58,15 +58,28 @@ public class MonthlyPayslipPdfGenerator {
                 Path path = Paths.get("uploads/payslips", fileName);
                 Files.createDirectories(path.getParent());
 
-                PdfWriter writer = new PdfWriter(path.toString());
+                Employee emp = employeeRepository.findById(payroll.getEmployeeId())
+                                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+                String employeePassword = emp.getFirstName().toLowerCase() +
+                                emp.getDateOfBirth().format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+
+                String adminPassword = "raynxsystems@123";
+
+                WriterProperties writerProperties = new WriterProperties()
+                                .setStandardEncryption(
+                                                employeePassword.getBytes(),
+                                                adminPassword.getBytes(),
+                                                EncryptionConstants.ALLOW_PRINTING,
+                                                EncryptionConstants.ENCRYPTION_AES_256);
+
+                PdfWriter writer = new PdfWriter(path.toString(), writerProperties);
+
                 PdfDocument pdf = new PdfDocument(writer);
                 Document document = new Document(pdf);
                 document.setMargins(25, 25, 35, 25);
 
                 pdf.addEventHandler(PdfDocumentEvent.END_PAGE, new FooterHandler());
-
-                Employee emp = employeeRepository.findById(payroll.getEmployeeId())
-                                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
                 Image logo = loadLogo();
 

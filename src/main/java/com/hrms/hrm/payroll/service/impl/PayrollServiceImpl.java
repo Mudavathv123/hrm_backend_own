@@ -63,7 +63,7 @@ public class PayrollServiceImpl implements PayrollService {
         private final EmployeeRepository employeeRepository;
         private final UserRepository userRepository;
 
-        private static final int WORKING_DAYS = 22;
+        // private static final int WORKING_DAYS = 22;
 
         @Override
         public Payroll generatePayroll(UUID employeeId, int month, int year) {
@@ -107,7 +107,15 @@ public class PayrollServiceImpl implements PayrollService {
                         throw new PayrollException("Payroll cannot be generated when Paid Days is 0");
                 }
 
-                int totalWorkingDaysInMonth = WORKING_DAYS;
+                // int totalWorkingDaysInMonth = WORKING_DAYS;
+
+                // int totalWorkingDaysInMonth = monthStart.lengthOfMonth();
+
+                int totalWorkingDaysInMonth = calculateWorkingDays(monthStart, monthEnd);
+
+                if (paidDays > totalWorkingDaysInMonth) {
+                        paidDays = totalWorkingDaysInMonth;
+                }
 
                 int lopDays = totalWorkingDaysInMonth - paidDays;
 
@@ -130,7 +138,7 @@ public class PayrollServiceImpl implements PayrollService {
                 BigDecimal lopAmount = perDaySalary
                                 .multiply(BigDecimal.valueOf(lopDays))
                                 .setScale(2, RoundingMode.HALF_UP);
-                                
+
                 // 3. Earned gross (based on paid days)
                 BigDecimal earnedGross = monthlyGross
                                 .subtract(lopAmount)
@@ -174,8 +182,8 @@ public class PayrollServiceImpl implements PayrollService {
                 payroll.setPayPeriodStart(monthStart);
                 payroll.setPayPeriodEnd(monthEnd);
 
-                payroll.setTotalWorkingDays(WORKING_DAYS);
-                payroll.setWorkingDays(presentDays + paidLeaveDays);
+                payroll.setTotalWorkingDays(totalWorkingDaysInMonth);
+                payroll.setWorkingDays(paidDays);
                 payroll.setPresentDays(presentDays);
                 payroll.setPaidLeaveDays(paidLeaveDays);
                 payroll.setUnpaidLeaveDays(unpaidLeaveDays);
@@ -436,6 +444,24 @@ public class PayrollServiceImpl implements PayrollService {
 
                 return payrollDeductionRepository
                                 .getMonthlyDeductionSummary(employeeId, month, year);
+        }
+
+        private int calculateWorkingDays(LocalDate start, LocalDate end) {
+
+                int workingDays = 0;
+                LocalDate date = start;
+
+                while (!date.isAfter(end)) {
+
+                        if (!(date.getDayOfWeek().name().equals("SATURDAY")
+                                        || date.getDayOfWeek().name().equals("SUNDAY"))) {
+                                workingDays++;
+                        }
+
+                        date = date.plusDays(1);
+                }
+
+                return workingDays;
         }
 
 }

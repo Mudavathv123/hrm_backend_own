@@ -110,6 +110,11 @@
             res.setNetSalary(payroll.getNetSalary());
             res.setStatus(payroll.getStatus().name());
 
+            res.setBankName(payroll.getBankName());
+            res.setBankAccountNumber(payroll.getBankAccountNumber());
+            res.setIfscCode(payroll.getIfscCode());
+            res.setUanNumber(payroll.getUanNumber());
+
             PayrollDetailsResponse.Earnings earnings = new PayrollDetailsResponse.Earnings();
             earnings.setBasic(salary.getBasic());
             earnings.setHra(salary.getHra());
@@ -123,6 +128,8 @@
 
             res.setEarnings(earnings);
             res.setDeductions(deductions);
+
+
 
             return ResponseEntity.ok(
                     ApiResponse.success(res, "Fetched payroll details successfully"));

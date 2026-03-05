@@ -78,6 +78,7 @@ public class Employee {
     private List<Notification> sentNotifications;
 
     @OneToOne(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
     private EmployeeBankDetails bankDetails;
 
 }

@@ -35,8 +35,8 @@ public class DocumentService {
                 .documnetType(documentType)
                 .fileName(file.getOriginalFilename())
                 .fileSize(file.getSize())
-                .localPath(filePathOrKey) // works for both local & S3 key
-                .s3Url(null) // optional if you later support presigned URLs
+                .localPath(filePathOrKey) 
+                .s3Url(null) 
                 .uploadedBy(uploadedBy)
                 .uploadedAt(LocalDateTime.now())
                 .build();

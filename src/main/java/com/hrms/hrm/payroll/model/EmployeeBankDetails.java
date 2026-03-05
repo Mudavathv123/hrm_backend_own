@@ -1,5 +1,6 @@
 package com.hrms.hrm.payroll.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.hrms.hrm.model.Employee;
 
 import jakarta.persistence.*;
@@ -27,11 +28,16 @@ public class EmployeeBankDetails {
     private String branch;
 
     @Column(unique = true)
-    private String uan;  
+    private String uan;
 
     @Column(unique = true)
-    private String pan;  
+    private String pan;
+
+    @Column(nullable = false)
+    private String approvalStatus = "PENDING";
+
     @OneToOne
     @JoinColumn(name = "employee_id", nullable = false)
+    @JsonBackReference
     private Employee employee;
 }

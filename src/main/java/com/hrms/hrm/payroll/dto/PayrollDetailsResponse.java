@@ -27,6 +27,11 @@ public class PayrollDetailsResponse {
 
     private String status;
 
+    private String bankName;
+    private String bankAccountNumber;
+    private String ifscCode;
+    private String uanNumber;
+
     @Data
     public static class Earnings {
         private BigDecimal basic;
