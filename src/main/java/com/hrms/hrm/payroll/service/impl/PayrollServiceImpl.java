@@ -87,12 +87,12 @@ public class PayrollServiceImpl implements PayrollService {
 
                 int presentDays = attendanceRepository.countPresentDays(employeeId, month, year);
 
-                int paidLeaveDays = leaveRepository.sumLeaveDays(
-                                employeeId,
-                                Leave.LeaveType.PAID,
-                                Leave.LeaveStatus.APPROVED,
-                                monthStart,
-                                monthEnd);
+                int paidLeaveDays = leaveRepository.sumLeaveDaysByTypes(
+                        employeeId,
+                        List.of(Leave.LeaveType.PAID, Leave.LeaveType.SICK),
+                        Leave.LeaveStatus.APPROVED,
+                        monthStart,
+                        monthEnd);
 
                 int unpaidLeaveDays = leaveRepository.sumLeaveDays(
                                 employeeId,

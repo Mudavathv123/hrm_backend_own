@@ -55,4 +55,20 @@ public interface LeaveRepository extends JpaRepository<Leave, UUID> {
       LocalDate startDate,
       LocalDate endDate);
 
+  @Query("""
+SELECT COALESCE(SUM(l.days),0)
+FROM Leave l
+WHERE l.employee.id = :employeeId
+AND l.leaveType IN :types
+AND l.status = :status
+AND l.startDate >= :start
+AND l.endDate <= :end
+""")
+  Integer sumLeaveDaysByTypes(
+          UUID employeeId,
+          List<Leave.LeaveType> types,
+          Leave.LeaveStatus status,
+          LocalDate start,
+          LocalDate end);
+
 }
