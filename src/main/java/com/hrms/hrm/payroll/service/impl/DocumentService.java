@@ -37,7 +37,7 @@ public class DocumentService {
         User user = userRepository.findByEmail(uploaderEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
-        UUID uploaderId = user.getId();
+        Long uploaderId = user.getId();
 
 
         Document document = Document.builder()
