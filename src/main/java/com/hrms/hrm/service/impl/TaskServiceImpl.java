@@ -115,7 +115,7 @@ public class TaskServiceImpl implements TaskService {
                                 }
 
                                 try {
-                                        String fileUrl = fileStorageService.uploadFile(file, "tasks");
+                                        String fileUrl = fileStorageService.uploadFile(file);
 
                                         FileAttachment attachment = FileAttachment.builder()
                                                         .fileName(file.getOriginalFilename())
@@ -209,7 +209,7 @@ public class TaskServiceImpl implements TaskService {
                         for (MultipartFile file : request.getAttachments()) {
                                 
                                 try {
-                                        String fileUrl = fileStorageService.uploadFile(file, "tasks");
+                                        String fileUrl = fileStorageService.uploadFile(file);
 
                                         FileAttachment attachment = FileAttachment.builder()
                                                         .fileName(file.getOriginalFilename())

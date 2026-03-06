@@ -57,7 +57,7 @@ public class DocumentController {
     }
 
     @GetMapping("/{documentId}/download")
-    @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE', 'TEAM_LEADER')")
     public ResponseEntity<ApiResponse<String>> download(@PathVariable UUID documentId) {
 
         Document doc = documentRepository.findById(documentId)

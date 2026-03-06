@@ -87,7 +87,7 @@ public class EodReportServiceImpl implements EodReportService {
                 }
 
                 try {
-                    String fileUrl = fileStorageService.uploadFile(file, "eod");
+                    String fileUrl = fileStorageService.uploadFile(file);
 
                     FileAttachment attachment = FileAttachment.builder()
                             .fileName(file.getOriginalFilename())
@@ -163,7 +163,7 @@ public class EodReportServiceImpl implements EodReportService {
                 }
 
                 try {
-                    String fileUrl = fileStorageService.uploadFile(file, "eod");
+                    String fileUrl = fileStorageService.uploadFile(file);
 
                     FileAttachment attachment = FileAttachment.builder()
                             .fileName(file.getOriginalFilename())

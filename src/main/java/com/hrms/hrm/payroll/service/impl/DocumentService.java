@@ -31,7 +31,7 @@ public class DocumentService {
             UUID employeeId,
             String uploaderEmail) {
 
-        String s3Key = fileStorageService.uploadFile(file, "documents");
+        String s3Key = fileStorageService.uploadFile(file);
 
         User user = userRepository.findByEmail(uploaderEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));

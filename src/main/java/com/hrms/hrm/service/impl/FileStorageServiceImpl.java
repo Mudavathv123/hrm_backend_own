@@ -42,10 +42,19 @@ public class FileStorageServiceImpl implements FileStorageService {
     private String baseUrl;
 
     @Override
-    public String uploadFile(MultipartFile file, String folder) {
+    public String uploadFile(MultipartFile file) {
 
         try {
-            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
+
+            String originalName = file.getOriginalFilename();
+
+            String cleanName = originalName
+                    .replaceAll("\\s+", "_")
+                    .replaceAll("[^a-zA-Z0-9._-]", "_");
+
+            String fileName = System.currentTimeMillis() + "_" + cleanName;
+
+//            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
 
             // if (useS3) {
             // return uploadToS3(file, fileName);
@@ -53,7 +62,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             // return uploadToLocal(file, fileName);
             // }
 
-            return uploadToS3(file, fileName, folder);
+            return uploadToS3(file, fileName);
 
         } catch (Exception e) {
             log.error("File upload failed", e);
@@ -72,9 +81,9 @@ public class FileStorageServiceImpl implements FileStorageService {
         return fileName;
     }
 
-    private String uploadToS3(MultipartFile file, String fileName, String folder) throws IOException {
+    private String uploadToS3(MultipartFile file, String fileName) throws IOException {
 
-        String key = folder +"/" + fileName;
+        String key = "tasks/" + fileName;
 
         PutObjectRequest request = PutObjectRequest.builder()
                 .bucket(bucketName)
