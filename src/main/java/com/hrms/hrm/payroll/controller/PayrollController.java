@@ -10,6 +10,7 @@
 
     import com.hrms.hrm.model.Employee;
     import com.hrms.hrm.payroll.service.impl.EmailService;
+    import com.hrms.hrm.service.FileStorageService;
     import org.springframework.core.io.ByteArrayResource;
     import org.springframework.core.io.Resource;
     import org.springframework.data.domain.Page;
@@ -67,6 +68,7 @@
         private final EmployeeRepository employeeRepository;
         private final UserRepository userRepository;
         private final EmailService emailService;
+        private final FileStorageService fileStorageService;
 
         @PostMapping("/generate")
         public Payroll generatePayroll(
@@ -139,18 +141,14 @@
         }
 
         @GetMapping("/payslip/{payrollId}/download")
-        public ResponseEntity<Resource> downloadPayslip(@PathVariable UUID payrollId) throws Exception {
+        public ResponseEntity<ApiResponse<String>> downloadPayslip(@PathVariable UUID payrollId) throws Exception {
             PaySlip paySlip = payslipRepository.findByPayrollId(payrollId)
                     .orElseThrow(() -> new ResourceNotFoundException("Payslip not found"));
 
-            Path filePath = Path.of(paySlip.getPdfUrl());
+            String url = fileStorageService.generatePresinedUrl(paySlip.getPdfUrl());
 
-            ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(filePath));
-
-            return ResponseEntity.ok()
-                    .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + filePath.getFileName())
-                    .contentType(MediaType.APPLICATION_PDF)
-                    .body(resource);
+            return ResponseEntity.ok(
+                    ApiResponse.success(url, "Payslip download URL generated"));
         }
 
         @GetMapping("/dashboard")
@@ -224,8 +222,10 @@
             String employeeEmail = user.getEmail();
             String employeeName = employee.getFirstName();
 
+            String payslipUrl = fileStorageService.generatePresinedUrl(paySlip.getPdfUrl());
+
             // Send email
-            emailService.sendPayslip(employeeEmail, employeeName, paySlip.getPdfUrl());
+            emailService.sendPayslip(employeeEmail, employeeName, payslipUrl);
 
             return ApiResponse.success("Payroll marked as PAID and payslip email sent");
         }

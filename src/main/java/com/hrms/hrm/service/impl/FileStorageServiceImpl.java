@@ -42,7 +42,7 @@ public class FileStorageServiceImpl implements FileStorageService {
     private String baseUrl;
 
     @Override
-    public String uploadFile(MultipartFile file) {
+    public String uploadFile(MultipartFile file, String folder) {
 
         try {
 
@@ -81,9 +81,9 @@ public class FileStorageServiceImpl implements FileStorageService {
         return fileName;
     }
 
-    private String uploadToS3(MultipartFile file, String fileName) throws IOException {
+    private String uploadToS3(MultipartFile file, String fileName, String folder) throws IOException {
 
-        String key = "tasks/" + fileName;
+        String key = folder +"/" + fileName;
 
         PutObjectRequest request = PutObjectRequest.builder()
                 .bucket(bucketName)
@@ -99,23 +99,28 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Override
     public String generatePresinedUrl(String storedValue) {
 
-        // if (useS3) {
-        // // For public bucket:
-        // return "https://" + bucketName + ".s3.amazonaws.com/" + storedValue;
-
-        // // For private bucket → implement presigned URL here later
-        // } else {
-        // return baseUrl + "/api/files/" + storedValue;
-        // }
-
-        // return "https://" + bucketName + ".s3.amazonaws.com/" + storedValue;
-
         if (storedValue == null || storedValue.isBlank()) {
             return null;
         }
 
-        return cloudFrontDomain + "/" + storedValue;
+        // Remove starting slash if present
+        if (storedValue.startsWith("/")) {
+            storedValue = storedValue.substring(1);
+        }
+
+        // If already a full URL, return it
+        if (storedValue.startsWith("http://") || storedValue.startsWith("https://")) {
+            return storedValue;
+        }
+
+        // Ensure cloudFrontDomain doesn't end with /
+        String domain = cloudFrontDomain.endsWith("/")
+                ? cloudFrontDomain.substring(0, cloudFrontDomain.length() - 1)
+                : cloudFrontDomain;
+
+        return domain + "/" + storedValue;
     }
+
 
     @Override
     public void deleteFile(String storedValue) {

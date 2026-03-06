@@ -31,7 +31,8 @@ public class DocumentService {
             UUID employeeId,
             String uploaderEmail) {
 
-        String s3Key = fileStorageService.uploadFile(file);
+        String s3Key = fileStorageService.uploadFile(file, "documents");
+        String cloudFrontUrl = fileStorageService.generatePresinedUrl(s3Key);
 
         User user = userRepository.findByEmail(uploaderEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
@@ -45,7 +46,7 @@ public class DocumentService {
                 .fileName(file.getOriginalFilename())
                 .fileSize(file.getSize())
                 .localPath(null)
-                .s3Url(s3Key)
+                .s3Url(cloudFrontUrl)
                 .uploadedBy(uploaderId)
                 .uploadedAt(LocalDateTime.now())
                 .build();

@@ -253,7 +253,7 @@ public class PayrollServiceImpl implements PayrollService {
                         MultipartFile multipartFile = FileUtils.convertToMultipartFile(pdfFile);
 
                         // upload to S3 documents folder
-                        String s3Key = fileStorageService.uploadFile(multipartFile);
+                        String s3Key = fileStorageService.uploadFile(multipartFile, "payslips");
 
                         PaySlip slip = new PaySlip();
                         slip.setPayroll(payroll);
