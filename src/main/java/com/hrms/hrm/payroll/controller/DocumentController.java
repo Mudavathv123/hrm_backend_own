@@ -57,7 +57,7 @@ public class DocumentController {
     }
 
     @GetMapping("/{documentId}/download")
-    // endpoint only returns a pre‑signed/public URL, authentication is optional
+    // endpoint only returns a CloudFront URL, authentication is optional
     // authorization has already been handled by SecurityConfig (permitAll)
     public ResponseEntity<ApiResponse<String>> download(@PathVariable UUID documentId) {
 
@@ -65,11 +65,17 @@ public class DocumentController {
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
 
         String s3Key = doc.getS3Url();
+        if (s3Key == null || s3Key.isBlank()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.NOT_FOUND,
+                "Document file is not yet stored"
+            );
+        }
 
-//        String fileUrl = documentService.getFileUrl(doc);
+        String cloudFrontUrl = documentService.getFileUrl(doc);
 
         return ResponseEntity.ok(
-                ApiResponse.success(s3Key, "File URL generated")
+                ApiResponse.success(cloudFrontUrl, "File URL generated")
         );
     }
 

@@ -142,13 +142,16 @@
 
         @GetMapping("/payslip/{payrollId}/download")
     // only gives back a CloudFront URL; securityConfig now permits anonymous access
-        public ResponseEntity<ApiResponse<String>> downloadPayslip(@PathVariable UUID payrollId) throws Exception {
-            PaySlip paySlip = payslipRepository.findByPayrollId(payrollId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Payslip not found"));
+    public ResponseEntity<ApiResponse<String>> downloadPayslip(@PathVariable UUID payrollId) throws Exception {
+        PaySlip paySlip = payslipRepository.findByPayrollId(payrollId)
+                .orElseThrow(() -> new ResourceNotFoundException("Payslip not found"));
 
-            String url = fileStorageService.generatePresinedUrl(paySlip.getPdfUrl());
+        String pdfUrl = paySlip.getPdfUrl();
+        if (pdfUrl == null || pdfUrl.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payslip PDF is not yet generated");
+        }
 
-            return ResponseEntity.ok(
+        String url = fileStorageService.generatePresinedUrl(pdfUrl);
                     ApiResponse.success(url, "Payslip download URL generated"));
         }
 
