@@ -152,8 +152,10 @@
         }
 
         String url = fileStorageService.generatePresinedUrl(pdfUrl);
-                    ApiResponse.success(url, "Payslip download URL generated"));
-        }
+
+        return ResponseEntity.ok(
+                ApiResponse.success(url, "Payslip download URL generated"));
+    }
 
         @GetMapping("/dashboard")
         public ResponseEntity<PayrollDashboardResponse> getDashboard(
