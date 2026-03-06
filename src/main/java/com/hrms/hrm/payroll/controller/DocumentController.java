@@ -63,10 +63,12 @@ public class DocumentController {
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
 
-        String fileUrl = documentService.getFileUrl(doc);
+        String s3Key = doc.getS3Url();
+
+//        String fileUrl = documentService.getFileUrl(doc);
 
         return ResponseEntity.ok(
-                ApiResponse.success(fileUrl, "File URL generated")
+                ApiResponse.success(s3Key, "File URL generated")
         );
     }
 
