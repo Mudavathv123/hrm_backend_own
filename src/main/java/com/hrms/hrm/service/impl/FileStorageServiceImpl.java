@@ -62,7 +62,7 @@ public class FileStorageServiceImpl implements FileStorageService {
             // return uploadToLocal(file, fileName);
             // }
 
-            return uploadToS3(file, fileName);
+            return uploadToS3(file, fileName, folder);
 
         } catch (Exception e) {
             log.error("File upload failed", e);
