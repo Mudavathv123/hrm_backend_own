@@ -8,6 +8,8 @@
     import java.util.Optional;
     import java.util.UUID;
 
+    import com.hrms.hrm.model.Employee;
+    import com.hrms.hrm.payroll.service.impl.EmailService;
     import org.springframework.core.io.ByteArrayResource;
     import org.springframework.core.io.Resource;
     import org.springframework.data.domain.Page;
@@ -64,6 +66,7 @@
         private final SalaryStructureRepository salaryStructureRepository;
         private final EmployeeRepository employeeRepository;
         private final UserRepository userRepository;
+        private final EmailService emailService;
 
         @PostMapping("/generate")
         public Payroll generatePayroll(
@@ -199,7 +202,6 @@
                 throw new ResponseStatusException(
                         HttpStatus.BAD_REQUEST,
                         "Payroll must be approved before payment");
-
             }
 
             payroll.setStatus(PayrollStatus.PAID);
@@ -207,8 +209,27 @@
 
             payrollRepository.save(payroll);
 
-            return ApiResponse.success("Payroll marked as PAID");
+            // Fetch Payslip
+            PaySlip paySlip = payslipRepository.findByPayrollId(payrollId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Payslip not found"));
+
+            // Fetch Employee
+            Employee employee = employeeRepository.findById(payroll.getEmployeeId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+            // Fetch User using Employee
+            User user = userRepository.findByEmployee(employee)
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+            String employeeEmail = user.getEmail();
+            String employeeName = employee.getFirstName();
+
+            // Send email
+            emailService.sendPayslip(employeeEmail, employeeName, paySlip.getPdfUrl());
+
+            return ApiResponse.success("Payroll marked as PAID and payslip email sent");
         }
+
 
         @GetMapping("/history")
         public ResponseEntity<ApiResponse<Page<PayrollHistoryResponseDto>>> getPayrollHistory(

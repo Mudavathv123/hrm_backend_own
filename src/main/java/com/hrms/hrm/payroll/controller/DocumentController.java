@@ -12,12 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.hrms.hrm.config.ApiResponse;
@@ -61,21 +56,30 @@ public class DocumentController {
                 .ok(ApiResponse.success(documentService.getDocuments(employeeId), "Document fetched successfully"));
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')")
     @GetMapping("/{documentId}/download")
-    public ResponseEntity<Resource> download(@PathVariable UUID documentId) throws Exception {
+    @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')")
+    public ResponseEntity<ApiResponse<String>> download(@PathVariable UUID documentId) {
 
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
 
-        Path path = Path.of(doc.getLocalPath());
-        ByteArrayResource resource = new ByteArrayResource(Files.readAllBytes(path));
+        String fileUrl = documentService.getFileUrl(doc);
 
-        return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=" + doc.getFileName())
-                .contentType(MediaType.parseMediaType(doc.getContentType()))
-                .body(resource);
+        return ResponseEntity.ok(
+                ApiResponse.success(fileUrl, "File URL generated")
+        );
+    }
 
+
+    @DeleteMapping("/{documentId}")
+    @PreAuthorize("hasAnyRole('ADMIN','HR')")
+    public ResponseEntity<ApiResponse<String>> delete(@PathVariable UUID documentId) {
+
+        documentService.deleteDocument(documentId);
+
+        return ResponseEntity.ok(
+                ApiResponse.success(null, "Document deleted successfully")
+        );
     }
 
 }

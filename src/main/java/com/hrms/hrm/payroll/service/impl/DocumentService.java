@@ -31,14 +31,12 @@ public class DocumentService {
             UUID employeeId,
             String uploaderEmail) {
 
-        // Upload using common service
-        String filePathOrKey = fileStorageService.uploadFile(file);
+        String s3Key = fileStorageService.uploadFile(file);
 
         User user = userRepository.findByEmail(uploaderEmail)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         Long uploaderId = user.getId();
-
 
         Document document = Document.builder()
                 .employeeId(employeeId)
@@ -46,8 +44,8 @@ public class DocumentService {
                 .documnetType(documentType)
                 .fileName(file.getOriginalFilename())
                 .fileSize(file.getSize())
-                .localPath(filePathOrKey)
-                .s3Url(null)
+                .localPath(null)
+                .s3Url(s3Key)
                 .uploadedBy(uploaderId)
                 .uploadedAt(LocalDateTime.now())
                 .build();
@@ -60,11 +58,20 @@ public class DocumentService {
     }
 
     public void deleteDocument(UUID documentId) {
+
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 
-        fileStorageService.deleteFile(document.getLocalPath());
+        String s3Key = document.getS3Url();
+
+        if (s3Key != null && !s3Key.isBlank()) {
+            fileStorageService.deleteFile(s3Key);
+        }
 
         documentRepository.delete(document);
+    }
+
+    public String getFileUrl(Document document) {
+        return fileStorageService.generatePresinedUrl(document.getS3Url());
     }
 }

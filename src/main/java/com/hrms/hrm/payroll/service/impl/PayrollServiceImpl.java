@@ -62,6 +62,7 @@ public class PayrollServiceImpl implements PayrollService {
         private final MonthlyPayslipPdfGenerator payslipPdfGenerator;
         private final EmployeeRepository employeeRepository;
         private final UserRepository userRepository;
+        private final EmailService emailService;
 
         // private static final int WORKING_DAYS = 22;
 
