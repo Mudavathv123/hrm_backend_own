@@ -1,5 +1,6 @@
 package com.hrms.hrm.payroll.service.impl;
 
+import java.io.File;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -8,6 +9,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import com.hrms.hrm.service.FileStorageService;
+import com.hrms.hrm.util.FileUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -46,6 +49,7 @@ import com.hrms.hrm.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
@@ -63,6 +67,7 @@ public class PayrollServiceImpl implements PayrollService {
         private final EmployeeRepository employeeRepository;
         private final UserRepository userRepository;
         private final EmailService emailService;
+        private final FileStorageService fileStorageService;
 
         // private static final int WORKING_DAYS = 22;
 
@@ -239,12 +244,21 @@ public class PayrollServiceImpl implements PayrollService {
                 List<PayrollDeduction> deductions = payrollDeductionRepository.findByPayrollId(payroll.getId());
 
                 try {
-                        String pdfPath = payslipPdfGenerator.generatePayslip(
-                                        payroll, salary, deductions);
+
+                        String localPath = payslipPdfGenerator.generatePayslip(
+                                payroll, salary, deductions);
+
+                        File pdfFile = new File(localPath);
+
+                        MultipartFile multipartFile = FileUtils.convertToMultipartFile(pdfFile);
+
+                        // upload to S3 documents folder
+                        String s3Key = fileStorageService.uploadFile(multipartFile);
 
                         PaySlip slip = new PaySlip();
                         slip.setPayroll(payroll);
-                        slip.setPdfUrl(pdfPath);
+                        slip.setPdfUrl(s3Key);
+
                         payslipRepository.save(slip);
 
                 } catch (Exception e) {

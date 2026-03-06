@@ -8,6 +8,7 @@ import com.hrms.hrm.payroll.model.Payroll;
 import com.hrms.hrm.payroll.model.PayrollDeduction;
 import com.hrms.hrm.payroll.model.SalaryStructure;
 import com.hrms.hrm.repository.EmployeeRepository;
+import com.hrms.hrm.service.FileStorageService;
 import com.itextpdf.io.image.ImageData;
 import com.itextpdf.io.image.ImageDataFactory;
 import com.itextpdf.kernel.colors.ColorConstants;
@@ -43,6 +44,8 @@ import java.util.Locale;
 public class MonthlyPayslipPdfGenerator {
 
         private final EmployeeRepository employeeRepository;
+
+        private final FileStorageService fileStorageService;
 
         private final NumberFormat currency = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
 
