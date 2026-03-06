@@ -141,6 +141,7 @@
         }
 
         @GetMapping("/payslip/{payrollId}/download")
+    // only gives back a CloudFront URL; securityConfig now permits anonymous access
         public ResponseEntity<ApiResponse<String>> downloadPayslip(@PathVariable UUID payrollId) throws Exception {
             PaySlip paySlip = payslipRepository.findByPayrollId(payrollId)
                     .orElseThrow(() -> new ResourceNotFoundException("Payslip not found"));

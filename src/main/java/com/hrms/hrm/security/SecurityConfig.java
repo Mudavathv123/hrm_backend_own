@@ -90,7 +90,13 @@ public class SecurityConfig {
                         .hasRole("ADMIN")
 
                         .requestMatchers("/auth/**").permitAll()
+                        // attachments served via the open file controller (used by task module)
                         .requestMatchers("/api/files/**").permitAll()
+                        // file‑download helper endpoints return CloudFront/S3 URLs; these should not block anonymous
+                        .requestMatchers(HttpMethod.GET, "/api/documents/*/download").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/payroll/payslip/*/download").permitAll()
+                        // if you eventually add EOD-specific download route(s) make them public here as well
+                        
                         .requestMatchers(HttpMethod.POST, "/auth/reset-password").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/auth/forgot-password").hasRole("ADMIN")
 
