@@ -5,6 +5,7 @@ import com.hrms.hrm.dto.TaskRequestDto;
 import com.hrms.hrm.dto.TaskResponseDto;
 import com.hrms.hrm.dto.TaskStatusUpdateDto;
 import com.hrms.hrm.service.TaskService;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.MediaType;
@@ -76,5 +77,11 @@ public class TaskController {
     public ResponseEntity<ApiResponse<List<TaskResponseDto>>> getAllTasks() {
         return ResponseEntity.ok(
                 ApiResponse.success(taskService.getAllTasks(), "All tasks fetched successfully"));
+    }
+
+    @GetMapping("/attachments/{attachmentId}/download")
+    public ResponseEntity<Resource> downloadAttachment(@PathVariable UUID attachmentId) {
+
+        return taskService.downloadAttachment(attachmentId);
     }
 }

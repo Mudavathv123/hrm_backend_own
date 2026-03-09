@@ -161,9 +161,10 @@ public class DtoMapper {
                                                                                                 .fileName(file.getFileName())
                                                                                                 .fileType(file.getFileType())
                                                                                                 .fileSize(file.getFileSize())
-                                                                                                .downloadUrl(fileStorageService
-                                                                                                                .generatePresinedUrl(
-                                                                                                                                file.getFileUrl()))
+//                                                                                                .downloadUrl(fileStorageService
+//                                                                                                                .generatePresinedUrl(
+//                                                                                                                                file.getFileUrl()))
+                                                                                                .downloadUrl("/api/tasks/attachments/" + file.getId() + "/download")
                                                                                                 .uploadedAt(file.getUploadedAt())
                                                                                                 .build())
                                                                                 .toList()

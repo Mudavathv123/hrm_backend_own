@@ -20,14 +20,20 @@ import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.service.TaskService;
 import com.hrms.hrm.util.DtoMapper;
 
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.InputStream;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -348,5 +354,23 @@ public class TaskServiceImpl implements TaskService {
                                 .stream()
                                 .map(task -> DtoMapper.toDto(task, fileStorageService))
                                 .toList();
+        }
+
+
+        @Override
+        public ResponseEntity<Resource> downloadAttachment(UUID attachmentId) {
+
+                FileAttachment attachment = fileAttachmentRepository.findById(attachmentId)
+                        .orElseThrow(() -> new RuntimeException("Attachment not found"));
+
+                InputStream inputStream = fileStorageService.downloadFile(attachment.getFileUrl());
+
+                InputStreamResource resource = new InputStreamResource(inputStream);
+
+                return ResponseEntity.ok()
+                        .header(HttpHeaders.CONTENT_DISPOSITION,
+                                "attachment; filename=\"" + attachment.getFileName() + "\"")
+                        .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .body(resource);
         }
 }
