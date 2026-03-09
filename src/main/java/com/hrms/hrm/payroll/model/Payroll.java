@@ -82,6 +82,9 @@ public class Payroll {
     @Column(name = "net_salary", precision = 12, scale = 2)
     private BigDecimal netSalary;
 
+    @Column(name = "lop_days", nullable = false)
+    private int lopDays;
+
     /* ===== Statutory & Bank Snapshot ===== */
 
     @Column(name = "pf_number")

@@ -196,6 +196,7 @@ public class PayrollServiceImpl implements PayrollService {
 
                 payroll.setTotalWorkingDays(totalWorkingDaysInMonth);
                 payroll.setWorkingDays(paidDays);
+                payroll.setLopDays(lopDays);
                 payroll.setPresentDays(presentDays);
                 payroll.setPaidLeaveDays(paidLeaveDays);
                 payroll.setUnpaidLeaveDays(unpaidLeaveDays);

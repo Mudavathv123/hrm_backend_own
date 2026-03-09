@@ -170,7 +170,7 @@ public class MonthlyPayslipPdfGenerator {
 
                 table.addCell(info("UAN", payroll.getUanNumber() == null ? "-" : payroll.getUanNumber()));
                 table.addCell(info("LOP Days",
-                                String.valueOf(payroll.getUnpaidLeaveDays())));
+                        String.valueOf(payroll.getLopDays())));
 
                 document.add(table);
                 document.add(space());
@@ -272,7 +272,7 @@ public class MonthlyPayslipPdfGenerator {
                         return "-";
 
                 if ("LOSS_OF_PAY".equals(type)) {
-                        return "Loss Of Pay (" + payroll.getUnpaidLeaveDays() + " Days)";
+                        return "Loss Of Pay (" + payroll.getLopDays() + " Days)";
                 }
 
                 return type.replace("_", " ");

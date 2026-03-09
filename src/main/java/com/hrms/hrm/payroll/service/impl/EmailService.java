@@ -36,11 +36,11 @@ public class EmailService {
 
                             "<p>Please find attached your <b>monthly payslip for " + month + "/" + year + "</b>.</p>" +
 
-                            "<p>📄 <b>Attachment:</b> Payslip_" + month + "_" + year + ".pdf</p>" +
+                            "<p><b>Attachment:</b> Payslip_" + month + "_" + year + ".pdf</p>" +
 
                             "<br>" +
 
-                            "<p>🔐 <b>Payslip Password:</b></p>" +
+                            "<p><b>Payslip Password:</b></p>" +
                             "<p>Your payslip is password protected.</p>" +
 
                             "<p>Password format:</p>" +
