@@ -107,7 +107,9 @@ public class PayrollServiceImpl implements PayrollService {
                                 monthStart,
                                 monthEnd);
 
-                int paidDays = presentDays + paidLeaveDays;
+                int weekendDays = calculateWeekendDays(monthStart, monthEnd);
+
+                int paidDays = presentDays + paidLeaveDays + weekendDays;
 
                 if (paidDays <= 0) {
                         throw new PayrollException("Payroll cannot be generated when Paid Days is 0");
@@ -488,6 +490,25 @@ public class PayrollServiceImpl implements PayrollService {
 
                 return start.lengthOfMonth();
 
+        }
+
+        private int calculateWeekendDays(LocalDate start, LocalDate end) {
+
+                int weekends = 0;
+                LocalDate date = start;
+
+                while (!date.isAfter(end)) {
+
+                        if (date.getDayOfWeek().name().equals("SATURDAY") ||
+                                date.getDayOfWeek().name().equals("SUNDAY")) {
+
+                                weekends++;
+                        }
+
+                        date = date.plusDays(1);
+                }
+
+                return weekends;
         }
 
 }
