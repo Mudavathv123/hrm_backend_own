@@ -243,10 +243,17 @@
             String employeeEmail = user.getEmail();
             String employeeName = employee.getFirstName();
 
-            String payslipUrl = fileStorageService.generatePresinedUrl(paySlip.getPdfUrl());
+//            String payslipUrl = fileStorageService.generatePresinedUrl(paySlip.getPdfUrl());
+            InputStream inputStream = fileStorageService.downloadFile(paySlip.getPdfUrl());
 
-            // Send email
-            emailService.sendPayslip(employeeEmail, employeeName, payslipUrl);
+            emailService.sendPayslip(
+                    employeeEmail,
+                    employeeName,
+                    inputStream,
+                    paySlip.getMonth(),
+                    paySlip.getYear(),
+                    paySlip.getEmployeeCode
+            );
 
             return ApiResponse.success("Payroll marked as PAID and payslip email sent");
         }

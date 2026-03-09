@@ -1,11 +1,14 @@
 package com.hrms.hrm.payroll.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import jakarta.mail.internet.MimeMessage;
+
+import java.io.InputStream;
 
 @Service
 @RequiredArgsConstructor
@@ -13,45 +16,58 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
-    public void sendPayslip(String toEmail, String employeeName, String payslipUrl) {
+    public void sendPayslip(String toEmail,
+                            String employeeName,
+                            InputStream payslipStream,
+                            String month,
+                            int year,
+                            String employeeCode) {
 
         try {
 
             MimeMessage message = mailSender.createMimeMessage();
 
-            MimeMessageHelper helper = new MimeMessageHelper(message, false);
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
 
             helper.setTo(toEmail);
-            helper.setSubject("Your Monthly Payslip");
+            helper.setSubject("Your Payslip - " + month + " " + year);
 
             helper.setText(
                     "<p>Dear <b>" + employeeName + "</b>,</p>" +
 
-                            "<p>Your monthly payslip is ready.</p>" +
+                            "<p>Please find attached your <b>monthly payslip for " + month + " " + year + "</b>.</p>" +
 
-                            "<p>📄 <b>Download Payslip:</b></p>" +
-                            "<p><a href='" + payslipUrl + "' target='_blank'>Click here to download your payslip</a></p>" +
+                            "<p>📄 <b>Attachment:</b> Payslip_" + month + "_" + year + ".pdf</p>" +
 
                             "<br>" +
 
-                            "<p>🔐 <b>Payslip Password Hint:</b></p>" +
-                            "<p>Password = your firstname (lowercase) + Date of Birth (DDMMYYYY).</p>" +
+                            "<p>🔐 <b>Payslip Password:</b></p>" +
+                            "<p>Your payslip is password protected.</p>" +
+
+                            "<p>Password format:</p>" +
+                            "<p><b>firstname (lowercase) + DateOfBirth (DDMMYYYY)</b></p>" +
 
                             "<p><b>Example:</b><br>" +
-                            "If your name is Rahul and DOB is 05-09-1998<br>" +
-                            "Password will be: <b>rahul05091998</b></p>" +
+                            "Name: Rahul<br>" +
+                            "DOB: 05-09-1998<br>" +
+                            "Password: <b>rahul05091998</b></p>" +
 
                             "<br>" +
 
-                            "<p>If you face any issue opening the payslip, please contact HR.</p>" +
+                            "<p>If you have any questions, please contact the HR department.</p>" +
 
                             "<br>" +
 
-                            "<p>Regards,<br>" +
+                            "<p>Best Regards,<br>" +
                             "<b>HR Team</b><br>" +
                             "Raynx Systems</p>",
 
-                    true // Enables HTML email
+                    true
+            );
+
+            helper.addAttachment(
+                    employeeCode + "_Payslip_" + month + "_" + year + ".pdf",
+                    new InputStreamResource(payslipStream)
             );
 
             mailSender.send(message);
