@@ -465,22 +465,29 @@ public class PayrollServiceImpl implements PayrollService {
                                 .getMonthlyDeductionSummary(employeeId, month, year);
         }
 
+//        private int calculateWorkingDays(LocalDate start, LocalDate end) {
+//
+//                int workingDays = 0;
+//                LocalDate date = start;
+//
+//                while (!date.isAfter(end)) {
+//
+//                        if (!(date.getDayOfWeek().name().equals("SATURDAY")
+//                                        || date.getDayOfWeek().name().equals("SUNDAY"))) {
+//                                workingDays++;
+//                        }
+//
+//                        date = date.plusDays(1);
+//                }
+//
+//                return workingDays;
+//        }
+
+
         private int calculateWorkingDays(LocalDate start, LocalDate end) {
 
-                int workingDays = 0;
-                LocalDate date = start;
+                return start.lengthOfMonth();
 
-                while (!date.isAfter(end)) {
-
-                        if (!(date.getDayOfWeek().name().equals("SATURDAY")
-                                        || date.getDayOfWeek().name().equals("SUNDAY"))) {
-                                workingDays++;
-                        }
-
-                        date = date.plusDays(1);
-                }
-
-                return workingDays;
         }
 
 }
