@@ -1,11 +1,10 @@
 package com.hrms.hrm.payroll.controller;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,6 +19,7 @@ import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.payroll.model.Document;
 import com.hrms.hrm.payroll.repository.DocumentRepository;
 import com.hrms.hrm.payroll.service.impl.DocumentService;
+import com.hrms.hrm.service.FileStorageService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,6 +30,7 @@ public class DocumentController {
 
     private final DocumentService documentService;
     private final DocumentRepository documentRepository;
+    private final FileStorageService fileStorageService;
 
     @PostMapping("/upload")
     @PreAuthorize("hasAnyRole('ADMIN','HR')")
@@ -49,36 +50,41 @@ public class DocumentController {
         );
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN','HR', 'MANAGER', 'EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')")
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<ApiResponse<List<Document>>> getEmployeeDocs(@PathVariable UUID employeeId) {
-        return ResponseEntity
-                .ok(ApiResponse.success(documentService.getDocuments(employeeId), "Document fetched successfully"));
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        documentService.getDocuments(employeeId),
+                        "Document fetched successfully"
+                )
+        );
     }
 
     @GetMapping("/{documentId}/download")
-    // endpoint only returns a CloudFront URL, authentication is optional
-    // authorization has already been handled by SecurityConfig (permitAll)
-    public ResponseEntity<ApiResponse<String>> download(@PathVariable UUID documentId) {
+    @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')")
+    public ResponseEntity<Resource> download(@PathVariable UUID documentId) {
 
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
 
         String s3Key = doc.getS3Url();
+
         if (s3Key == null || s3Key.isBlank()) {
-            throw new org.springframework.web.server.ResponseStatusException(
-                org.springframework.http.HttpStatus.NOT_FOUND,
-                "Document file is not yet stored"
-            );
+            throw new ResourceNotFoundException("Document file is missing");
         }
 
-        String cloudFrontUrl = documentService.getFileUrl(doc);
+        InputStream inputStream = fileStorageService.downloadFile(s3Key);
 
-        return ResponseEntity.ok(
-                ApiResponse.success(cloudFrontUrl, "File URL generated")
-        );
+        InputStreamResource resource = new InputStreamResource(inputStream);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + doc.getFileName() + "\"")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(resource);
     }
-
 
     @DeleteMapping("/{documentId}")
     @PreAuthorize("hasAnyRole('ADMIN','HR')")
@@ -90,5 +96,4 @@ public class DocumentController {
                 ApiResponse.success(null, "Document deleted successfully")
         );
     }
-
 }

@@ -1,5 +1,6 @@
     package com.hrms.hrm.payroll.controller;
 
+    import java.io.InputStream;
     import java.math.BigDecimal;
     import java.nio.file.Files;
     import java.nio.file.Path;
@@ -12,6 +13,7 @@
     import com.hrms.hrm.payroll.service.impl.EmailService;
     import com.hrms.hrm.service.FileStorageService;
     import org.springframework.core.io.ByteArrayResource;
+    import org.springframework.core.io.InputStreamResource;
     import org.springframework.core.io.Resource;
     import org.springframework.data.domain.Page;
     import org.springframework.data.domain.PageRequest;
@@ -140,22 +142,35 @@
                     ApiResponse.success(res, "Fetched payroll details successfully"));
         }
 
-        @GetMapping("/payslip/{payrollId}/download")
-    // only gives back a CloudFront URL; securityConfig now permits anonymous access
-    public ResponseEntity<ApiResponse<String>> downloadPayslip(@PathVariable UUID payrollId) throws Exception {
-        PaySlip paySlip = payslipRepository.findByPayrollId(payrollId)
-                .orElseThrow(() -> new ResourceNotFoundException("Payslip not found"));
 
-        String pdfUrl = paySlip.getPdfUrl();
-        if (pdfUrl == null || pdfUrl.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Payslip PDF is not yet generated");
+        @GetMapping("/payslip/{payrollId}/download")
+        @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')")
+        public ResponseEntity<Resource> downloadPayslip(@PathVariable UUID payrollId) {
+
+            PaySlip paySlip = payslipRepository.findByPayrollId(payrollId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Payslip not found"));
+
+            String pdfKey = paySlip.getPdfUrl();
+
+            if (pdfKey == null || pdfKey.isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Payslip PDF is not yet generated");
+            }
+
+            InputStream inputStream = fileStorageService.downloadFile(pdfKey);
+
+            InputStreamResource resource = new InputStreamResource(inputStream);
+
+            return ResponseEntity.ok()
+                    .header(HttpHeaders.CONTENT_DISPOSITION,
+                            "attachment; filename=\"payslip_" +
+                                    paySlip.getPayroll().getMonth() + "_" +
+                                    paySlip.getPayroll().getYear() + ".pdf\"")
+                    .contentType(MediaType.APPLICATION_PDF)
+                    .body(resource);
         }
 
-        String url = fileStorageService.generatePresinedUrl(pdfUrl);
-
-        return ResponseEntity.ok(
-                ApiResponse.success(url, "Payslip download URL generated"));
-    }
 
         @GetMapping("/dashboard")
         public ResponseEntity<PayrollDashboardResponse> getDashboard(
