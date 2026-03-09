@@ -61,7 +61,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final AllowedLocationRepository allowedLocationRepository;
 
     private static final LocalTime OFFICE_START_TIME = LocalTime.of(9, 30);
-    private static final int LATE_BUFFER_MINUTES = 10;
+    private static final int LATE_BUFFER_MINUTES = 5;
 
     private boolean validateLocation(Double lat, Double lon) {
         List<AllowedLocation> allowedLocations = allowedLocationRepository.findAll();
