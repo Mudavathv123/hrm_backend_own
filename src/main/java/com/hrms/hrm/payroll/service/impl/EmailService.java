@@ -18,10 +18,7 @@ public class EmailService {
 
     public void sendPayslip(String toEmail,
                             String employeeName,
-                            InputStream payslipStream,
-                            String month,
-                            int year,
-                            String employeeCode) {
+                            InputStream payslipStream) {
 
         try {
 
@@ -65,8 +62,7 @@ public class EmailService {
                     true
             );
 
-            helper.addAttachment(
-                    employeeCode + "_Payslip_" + month + "_" + year + ".pdf",
+            helper.addAttachment( "Payslip.pdf",
                     new InputStreamResource(payslipStream)
             );
 

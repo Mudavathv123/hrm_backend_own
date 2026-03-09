@@ -249,10 +249,7 @@
             emailService.sendPayslip(
                     employeeEmail,
                     employeeName,
-                    inputStream,
-                    paySlip.getMonth(),
-                    paySlip.getYear(),
-                    paySlip.getEmployeeCode
+                    inputStream
             );
 
             return ApiResponse.success("Payroll marked as PAID and payslip email sent");

@@ -81,10 +81,19 @@ public class DocumentController {
 
         InputStreamResource resource = new InputStreamResource(inputStream);
 
+        MediaType mediaType;
+
+        try {
+            String type = Files.probeContentType(Paths.get(doc.getFileName()));
+            mediaType = type != null ? MediaType.parseMediaType(type) : MediaType.APPLICATION_OCTET_STREAM;
+        } catch (Exception e) {
+            mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        }
+
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"" + doc.getFileName() + "\"")
-                .contentType(MediaType.parseMediaType(Files.probeContentType(Paths.get(doc.getFileName()))))
+                .contentType(mediaType)
                 .body(resource);
     }
 
