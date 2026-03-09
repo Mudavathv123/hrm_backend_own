@@ -64,9 +64,11 @@ public class EmailService {
                     true
             );
 
+            byte[] pdfBytes = payslipStream.readAllBytes();
+
             helper.addAttachment(
                     "Payslip_" + month + "_" + year + ".pdf",
-                    new InputStreamResource(payslipStream)
+                    new org.springframework.core.io.ByteArrayResource(pdfBytes)
             );
 
             mailSender.send(message);
