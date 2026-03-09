@@ -18,7 +18,9 @@ public class EmailService {
 
     public void sendPayslip(String toEmail,
                             String employeeName,
-                            InputStream payslipStream) {
+                            InputStream payslipStream,
+                            int month,
+                            int year) {
 
         try {
 
@@ -32,7 +34,7 @@ public class EmailService {
             helper.setText(
                     "<p>Dear <b>" + employeeName + "</b>,</p>" +
 
-                            "<p>Please find attached your <b>monthly payslip for " + month + " " + year + "</b>.</p>" +
+                            "<p>Please find attached your <b>monthly payslip for " + month + "/" + year + "</b>.</p>" +
 
                             "<p>📄 <b>Attachment:</b> Payslip_" + month + "_" + year + ".pdf</p>" +
 
@@ -62,7 +64,8 @@ public class EmailService {
                     true
             );
 
-            helper.addAttachment( "Payslip.pdf",
+            helper.addAttachment(
+                    "Payslip_" + month + "_" + year + ".pdf",
                     new InputStreamResource(payslipStream)
             );
 
