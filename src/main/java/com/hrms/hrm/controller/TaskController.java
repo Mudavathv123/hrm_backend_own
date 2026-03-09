@@ -5,9 +5,9 @@ import com.hrms.hrm.dto.TaskRequestDto;
 import com.hrms.hrm.dto.TaskResponseDto;
 import com.hrms.hrm.dto.TaskStatusUpdateDto;
 import com.hrms.hrm.service.TaskService;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

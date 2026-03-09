@@ -3,7 +3,7 @@ package com.hrms.hrm.service;
 import com.hrms.hrm.dto.TaskRequestDto;
 import com.hrms.hrm.dto.TaskResponseDto;
 import com.hrms.hrm.dto.TaskStatusUpdateDto;
-import jakarta.annotation.Resource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;

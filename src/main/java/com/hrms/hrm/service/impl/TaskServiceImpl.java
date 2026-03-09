@@ -20,11 +20,11 @@ import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.service.TaskService;
 import com.hrms.hrm.util.DtoMapper;
 
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
