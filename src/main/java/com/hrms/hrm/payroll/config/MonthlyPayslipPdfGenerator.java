@@ -80,8 +80,12 @@ public class MonthlyPayslipPdfGenerator {
                 String payslipId = "PS-" + payroll.getYear() + "-" + monthName.toUpperCase()
                         + "-" + emp.getEmployeeId().substring(0, 10);
 
-                String employeePassword = emp.getFirstName().toLowerCase() +
-                                emp.getDateOfBirth().format(DateTimeFormatter.ofPattern("ddMMyyyy"));
+                String dob = emp.getDateOfBirth() != null
+                        ? emp.getDateOfBirth().format(DateTimeFormatter.ofPattern("ddMMyyyy"))
+                        : "00000000";
+
+                String employeePassword = emp.getFirstName().toLowerCase() + dob;
+
 
                 String adminPassword = "raynxsystems@123";
 
@@ -102,10 +106,14 @@ public class MonthlyPayslipPdfGenerator {
 
                 Image logo = loadLogo();
 
-                ImageData watermarkData = ImageDataFactory.create(
-                        getClass().getClassLoader()
-                                .getResource("static/logo/company-logo.png")
-                );
+                URL logoUrl = getClass().getClassLoader()
+                        .getResource("static/logo/company-logo.png");
+
+                if (logoUrl == null) {
+                        throw new LogoNotFoundException("Watermark logo not found");
+                }
+
+                ImageData watermarkData = ImageDataFactory.create(logoUrl);
 
                 pdf.addEventHandler(
                         PdfDocumentEvent.START_PAGE,
@@ -276,19 +284,20 @@ public class MonthlyPayslipPdfGenerator {
 
                 totalEarnings = addEarningRow(table, "Fixed Allowance",
                         payroll.getAllowance(), allowanceYtd, totalEarnings);
+                if (deductions != null) {
+                        for (PayrollDeduction d : deductions) {
 
-                for (PayrollDeduction d : deductions) {
+                                if (d.getAmount() == null)
+                                        continue;
 
-                        if (d.getAmount() == null)
-                                continue;
+                                totalDeductions = totalDeductions.add(d.getAmount());
 
-                        totalDeductions = totalDeductions.add(d.getAmount());
-
-                        table.addCell(value(""));
-                        table.addCell(value(""));
-                        table.addCell(value(""));
-                        table.addCell(value(formatDeductionType(d.getDeductionType(), payroll)));
-                        table.addCell(value(currency.format(d.getAmount())));
+                                table.addCell(value(""));
+                                table.addCell(value(""));
+                                table.addCell(value(""));
+                                table.addCell(value(formatDeductionType(d.getDeductionType(), payroll)));
+                                table.addCell(value(currency.format(d.getAmount())));
+                        }
                 }
 
                 table.addCell(totalCell("Gross Earnings"));

@@ -252,6 +252,11 @@ public class PayrollServiceImpl implements PayrollService {
                         BigDecimal hraYtd = payrollRepository.getHraYTD(employeeId, year, month);
                         BigDecimal allowanceYtd = payrollRepository.getAllowanceYTD(employeeId, year, month);
 
+                        // if no previous payroll exists, start YTD with current values
+                        basicYtd = (basicYtd != null ? basicYtd : BigDecimal.ZERO).add(payroll.getBasicSalary());
+                        hraYtd = (hraYtd != null ? hraYtd : BigDecimal.ZERO).add(payroll.getHra());
+                        allowanceYtd = (allowanceYtd != null ? allowanceYtd : BigDecimal.ZERO).add(payroll.getAllowance());
+
                         String localPath = payslipPdfGenerator.generatePayslip(
                                 payroll, salary, deductions,
                                 basicYtd, hraYtd, allowanceYtd);
