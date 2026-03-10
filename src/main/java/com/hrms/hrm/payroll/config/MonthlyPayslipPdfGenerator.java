@@ -16,11 +16,15 @@ import com.itextpdf.kernel.events.Event;
 import com.itextpdf.kernel.events.IEventHandler;
 import com.itextpdf.kernel.events.PdfDocumentEvent;
 import com.itextpdf.kernel.font.PdfFontFactory;
+import com.itextpdf.kernel.geom.Rectangle;
 import com.itextpdf.kernel.pdf.*;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
 import com.itextpdf.kernel.pdf.canvas.draw.SolidLine;
+import com.itextpdf.kernel.pdf.extgstate.PdfExtGState;
+import com.itextpdf.layout.Canvas;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
+import com.itextpdf.layout.borders.SolidBorder;
 import com.itextpdf.layout.element.*;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
@@ -64,6 +68,15 @@ public class MonthlyPayslipPdfGenerator {
                 Employee emp = employeeRepository.findById(payroll.getEmployeeId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
+                String monthName = java.time.Month
+                        .of(payroll.getMonth())
+                        .getDisplayName(
+                                java.time.format.TextStyle.SHORT,
+                                Locale.ENGLISH);
+
+                String payslipId = "PS-" + payroll.getYear() + "-" + monthName.toUpperCase()
+                        + "-" + emp.getEmployeeId().substring(0, 5);
+
                 String employeePassword = emp.getFirstName().toLowerCase() +
                                 emp.getDateOfBirth().format(DateTimeFormatter.ofPattern("ddMMyyyy"));
 
@@ -86,8 +99,18 @@ public class MonthlyPayslipPdfGenerator {
 
                 Image logo = loadLogo();
 
+                ImageData watermarkData = ImageDataFactory.create(
+                        getClass().getClassLoader()
+                                .getResource("static/logo/company-logo.png")
+                );
+
+                pdf.addEventHandler(
+                        PdfDocumentEvent.START_PAGE,
+                        new WatermarkHandler(watermarkData)
+                );
+
                 addHeader(document, logo);
-                addPaySummary(document, emp, payroll);
+                addPaySummary(document, emp, payroll, payslipId);
                 addBankSection(document, emp);
                 addSalarySection(document, payroll, salary, deductions);
 
@@ -146,10 +169,17 @@ public class MonthlyPayslipPdfGenerator {
 
                 document.add(new LineSeparator(new SolidLine()));
                 document.add(new Paragraph("\n"));
+                document.add(
+                        new Paragraph("Generated on : " +
+                                java.time.LocalDateTime.now()
+                                        .format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy HH:mm")))
+                                .setFontSize(8)
+                                .setTextAlignment(TextAlignment.RIGHT)
+                );
         }
 
         // ================= PAY SUMMARY =================
-        private void addPaySummary(Document document, Employee emp, Payroll payroll) {
+        private void addPaySummary(Document document, Employee emp, Payroll payroll, String payslipId) {
 
                 document.add(new Paragraph("PAY SUMMARY")
                                 .setBold()
@@ -162,7 +192,13 @@ public class MonthlyPayslipPdfGenerator {
                 table.addCell(info("Employee ID", emp.getEmployeeId()));
 
                 table.addCell(info("Designation", emp.getDesignation()));
-                table.addCell(info("Pay Period", payroll.getMonth() + " " + payroll.getYear()));
+                String monthName = java.time.Month
+                        .of(payroll.getMonth())
+                        .getDisplayName(
+                                java.time.format.TextStyle.SHORT,
+                                java.util.Locale.ENGLISH);
+
+                table.addCell(info("Pay Period", monthName + " " + payroll.getYear()));
 
                 table.addCell(info("Date of Joining",
                                 emp.getJoiningDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
@@ -171,6 +207,7 @@ public class MonthlyPayslipPdfGenerator {
                 table.addCell(info("UAN", payroll.getUanNumber() == null ? "-" : payroll.getUanNumber()));
                 table.addCell(info("LOP Days",
                         String.valueOf(payroll.getLopDays())));
+                table.addCell(info("Payslip ID", payslipId));
 
                 document.add(table);
                 document.add(space());
@@ -252,11 +289,19 @@ public class MonthlyPayslipPdfGenerator {
 
                 BigDecimal netPay = payroll.getNetSalary();
 
-                document.add(new Paragraph("Total Net Payable : " +
-                                currency.format(netPay))
-                                .setBold()
-                                .setFontSize(11)
-                                .setTextAlignment(TextAlignment.RIGHT));
+                Div netBox = new Div()
+                        .setBorder(new SolidBorder(1))
+                        .setPadding(10)
+                        .setTextAlignment(TextAlignment.RIGHT);
+
+                netBox.add(new Paragraph("Total Net Payable")
+                        .setFontSize(9));
+
+                netBox.add(new Paragraph(currency.format(netPay))
+                        .setBold()
+                        .setFontSize(14));
+
+                document.add(netBox);
 
                 document.add(new Paragraph("(" +
                                 amountInWords(netPay) + ")")
@@ -346,19 +391,76 @@ public class MonthlyPayslipPdfGenerator {
 
         // ================= FOOTER =================
         static class FooterHandler implements IEventHandler {
+
                 @Override
                 public void handleEvent(Event event) {
+
                         PdfDocumentEvent e = (PdfDocumentEvent) event;
-                        PdfCanvas canvas = new PdfCanvas(e.getPage());
+                        PdfDocument pdf = e.getDocument();
+                        PdfPage page = e.getPage();
+                        Rectangle pageSize = page.getPageSize();
+
+                        PdfCanvas canvas = new PdfCanvas(page);
+
                         try {
+
                                 canvas.beginText();
-                                canvas.setFontAndSize(PdfFontFactory.createFont(), 9);
-                                canvas.moveText(520, 20);
-                                canvas.showText("Page " +
-                                                e.getDocument().getPageNumber(e.getPage()));
+                                canvas.setFontAndSize(PdfFontFactory.createFont(), 8);
+
+                                canvas.moveText(40, 20);
+                                canvas.showText("Raynx Systems Pvt Ltd | PAN: ABCDE1234F | GST: 36ABCDE1234F1Z5");
+
+                                canvas.moveText(420, 0);
+                                canvas.showText("Page " + pdf.getPageNumber(page));
+
                                 canvas.endText();
+
                         } catch (Exception ignored) {
                         }
+                }
+        }
+
+
+        static class WatermarkHandler implements IEventHandler {
+
+                private final ImageData logo;
+
+                public WatermarkHandler(ImageData logo) {
+                        this.logo = logo;
+                }
+
+                @Override
+                public void handleEvent(Event event) {
+
+                        PdfDocumentEvent docEvent = (PdfDocumentEvent) event;
+                        PdfDocument pdf = docEvent.getDocument();
+                        PdfPage page = docEvent.getPage();
+
+                        Rectangle pageSize = page.getPageSize();
+
+                        PdfCanvas canvas = new PdfCanvas(
+                                page.newContentStreamBefore(),
+                                page.getResources(),
+                                pdf);
+
+                        float x = pageSize.getWidth() / 2;
+                        float y = pageSize.getHeight() / 2;
+
+                        Canvas canvasModel = new Canvas(canvas, pageSize);
+
+                        Image watermark = new Image(logo)
+                                .scaleToFit(300, 300)
+                                .setFixedPosition(x - 150, y - 150);
+
+                        PdfExtGState gs = new PdfExtGState();
+                        gs.setFillOpacity(0.06f); // transparency
+
+                        canvas.saveState();
+                        canvas.setExtGState(gs);
+
+                        canvasModel.add(watermark);
+
+                        canvas.restoreState();
                 }
         }
 
@@ -378,16 +480,16 @@ public class MonthlyPayslipPdfGenerator {
 
                 document.add(space());
 
-                // Prepared / Checked / Authorised
-                Table signTable = new Table(new float[] { 33, 33, 34 });
-                signTable.setWidth(UnitValue.createPercentValue(100));
-
-                signTable.addCell(signatureCell("Prepared By:"));
-                signTable.addCell(signatureCell("Checked By:"));
-                signTable.addCell(signatureCell("Authorised By:"));
-
-                document.add(signTable);
-                document.add(space());
+//                // Prepared / Checked / Authorised
+//                Table signTable = new Table(new float[] { 33, 33, 34 });
+//                signTable.setWidth(UnitValue.createPercentValue(100));
+//
+//                signTable.addCell(signatureCell("Prepared By:"));
+//                signTable.addCell(signatureCell("Checked By:"));
+//                signTable.addCell(signatureCell("Authorised By:"));
+//
+//                document.add(signTable);
+//                document.add(space());
 
                 // Declaration
                 document.add(new Paragraph("Declaration By the Receiver")
@@ -419,14 +521,17 @@ public class MonthlyPayslipPdfGenerator {
                 document.add(empSign);
         }
 
-        private Cell signatureCell(String text) {
-                return new Cell()
-                                .add(new Paragraph(text).setFontSize(9))
-                                .setMinHeight(40)
-                                .setBorderTop(new com.itextpdf.layout.borders.SolidBorder(0.5f))
-                                .setBorderLeft(Border.NO_BORDER)
-                                .setBorderRight(Border.NO_BORDER)
-                                .setBorderBottom(Border.NO_BORDER);
-        }
+//        private Cell signatureCell(String text) {
+//                return new Cell()
+//                                .add(new Paragraph(text).setFontSize(9))
+//                                .setMinHeight(40)
+//                                .setBorderTop(new com.itextpdf.layout.borders.SolidBorder(0.5f))
+//                                .setBorderLeft(Border.NO_BORDER)
+//                                .setBorderRight(Border.NO_BORDER)
+//                                .setBorderBottom(Border.NO_BORDER);
+//        }
+
+
 
 }
+
