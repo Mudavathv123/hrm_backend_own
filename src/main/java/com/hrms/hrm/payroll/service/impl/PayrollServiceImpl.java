@@ -275,6 +275,8 @@ public class PayrollServiceImpl implements PayrollService {
                         payslipRepository.save(slip);
 
                 } catch (Exception e) {
+                        log.error("Payslip generation failed for employee {} month {} year {}",
+                                employeeId, month, year, e);
                         throw new PayslipGenerationException("Payslip PDF generation failed", e);
                 }
 
