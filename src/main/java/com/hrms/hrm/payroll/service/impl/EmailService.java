@@ -1,6 +1,7 @@
 package com.hrms.hrm.payroll.service.impl;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -29,7 +30,11 @@ public class EmailService {
             MimeMessageHelper helper = new MimeMessageHelper(message, true);
 
             helper.setTo(toEmail);
-            helper.setSubject("Your Payslip - " + month + " " + year);
+
+            String monthName = java.time.Month.of(month)
+                    .getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.ENGLISH);
+
+            helper.setSubject("Your Payslip - " + monthName + " " + year);
 
             helper.setText(
                     "<p>Dear <b>" + employeeName + "</b>,</p>" +
@@ -66,9 +71,10 @@ public class EmailService {
 
             byte[] pdfBytes = payslipStream.readAllBytes();
 
+
             helper.addAttachment(
-                    "Payslip_" + month + "_" + year + ".pdf",
-                    new org.springframework.core.io.ByteArrayResource(pdfBytes)
+                    employeeName + "_Payslip_" + monthName + "_" + year + ".pdf",
+                    new ByteArrayResource(pdfBytes)
             );
 
             mailSender.send(message);
