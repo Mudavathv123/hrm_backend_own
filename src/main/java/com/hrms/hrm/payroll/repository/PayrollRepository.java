@@ -43,4 +43,32 @@ public interface PayrollRepository extends JpaRepository<Payroll, UUID> {
     List<Payroll> findByEmployeeIdAndYear(UUID employeeId, int year);
 
 
+    @Query("""
+SELECT COALESCE(SUM(p.basicSalary),0)
+FROM Payroll p
+WHERE p.employeeId = :employeeId
+AND p.year = :year
+AND p.month <= :month
+""")
+    BigDecimal getBasicYTD(UUID employeeId, int year, int month);
+
+    @Query("""
+SELECT COALESCE(SUM(p.hra),0)
+FROM Payroll p
+WHERE p.employeeId = :employeeId
+AND p.year = :year
+AND p.month <= :month
+""")
+    BigDecimal getHraYTD(UUID employeeId, int year, int month);
+
+    @Query("""
+SELECT COALESCE(SUM(p.allowance),0)
+FROM Payroll p
+WHERE p.employeeId = :employeeId
+AND p.year = :year
+AND p.month <= :month
+""")
+    BigDecimal getAllowanceYTD(UUID employeeId, int year, int month);
+
+
 }

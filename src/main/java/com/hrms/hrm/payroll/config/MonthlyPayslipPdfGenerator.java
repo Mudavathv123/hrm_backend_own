@@ -57,7 +57,10 @@ public class MonthlyPayslipPdfGenerator {
         public String generatePayslip(
                         Payroll payroll,
                         SalaryStructure salary,
-                        List<PayrollDeduction> deductions) throws Exception {
+                        List<PayrollDeduction> deductions,
+                        BigDecimal basicYtd,
+                        BigDecimal hraYtd,
+                        BigDecimal allowanceYtd) throws Exception {
 
                 String fileName = "payslip_" + payroll.getEmployeeId() + "_"
                                 + payroll.getMonth() + "_" + payroll.getYear() + ".pdf";
@@ -75,7 +78,7 @@ public class MonthlyPayslipPdfGenerator {
                                 Locale.ENGLISH);
 
                 String payslipId = "PS-" + payroll.getYear() + "-" + monthName.toUpperCase()
-                        + "-" + emp.getEmployeeId().substring(0, 5);
+                        + "-" + emp.getEmployeeId().substring(0, 10);
 
                 String employeePassword = emp.getFirstName().toLowerCase() +
                                 emp.getDateOfBirth().format(DateTimeFormatter.ofPattern("ddMMyyyy"));
@@ -112,7 +115,15 @@ public class MonthlyPayslipPdfGenerator {
                 addHeader(document, logo);
                 addPaySummary(document, emp, payroll, payslipId);
                 addBankSection(document, emp);
-                addSalarySection(document, payroll, salary, deductions);
+                addSalarySection(
+                        document,
+                        payroll,
+                        salary,
+                        deductions,
+                        basicYtd,
+                        hraYtd,
+                        allowanceYtd
+                );
 
                 document.close();
                 return path.toString();
@@ -240,7 +251,10 @@ public class MonthlyPayslipPdfGenerator {
                         Document document,
                         Payroll payroll,
                         SalaryStructure salary,
-                        List<PayrollDeduction> deductions) {
+                        List<PayrollDeduction> deductions,
+                        BigDecimal basicYtd,
+                        BigDecimal hraYtd,
+                        BigDecimal allowanceYtd) {
 
                 Table table = new Table(new float[] { 30, 15, 15, 25, 15 });
                 table.setWidth(UnitValue.createPercentValue(100));
@@ -255,13 +269,13 @@ public class MonthlyPayslipPdfGenerator {
                 BigDecimal totalDeductions = BigDecimal.ZERO;
 
                 totalEarnings = addEarningRow(table, "Basic",
-                                payroll.getBasicSalary(), payroll.getBasicSalary(), totalEarnings);
+                        payroll.getBasicSalary(), basicYtd, totalEarnings);
 
                 totalEarnings = addEarningRow(table, "House Rent Allowance",
-                                payroll.getHra(), payroll.getHra(), totalEarnings);
+                        payroll.getHra(), hraYtd, totalEarnings);
 
                 totalEarnings = addEarningRow(table, "Fixed Allowance",
-                                payroll.getAllowance(), payroll.getAllowance(), totalEarnings);
+                        payroll.getAllowance(), allowanceYtd, totalEarnings);
 
                 for (PayrollDeduction d : deductions) {
 
@@ -407,10 +421,17 @@ public class MonthlyPayslipPdfGenerator {
                                 canvas.beginText();
                                 canvas.setFontAndSize(PdfFontFactory.createFont(), 8);
 
-                                canvas.moveText(40, 20);
-                                canvas.showText("Raynx Systems Pvt Ltd | PAN: ABCDE1234F | GST: 36ABCDE1234F1Z5");
+                                canvas.moveText(40, 30);
+                                canvas.showText("Raynx Systems Pvt Ltd");
 
-                                canvas.moveText(420, 0);
+                                // System generated message
+                                canvas.moveText(0, -10);
+                                canvas.setFillColor(ColorConstants.GRAY);
+                                canvas.showText("This is a system generated document. No signature required.");
+
+                                // Page number
+                                canvas.moveText(380, 10);
+                                canvas.setFillColor(ColorConstants.BLACK);
                                 canvas.showText("Page " + pdf.getPageNumber(page));
 
                                 canvas.endText();

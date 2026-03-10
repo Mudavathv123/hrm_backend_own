@@ -248,8 +248,13 @@ public class PayrollServiceImpl implements PayrollService {
 
                 try {
 
+                        BigDecimal basicYtd = payrollRepository.getBasicYTD(employeeId, year, month);
+                        BigDecimal hraYtd = payrollRepository.getHraYTD(employeeId, year, month);
+                        BigDecimal allowanceYtd = payrollRepository.getAllowanceYTD(employeeId, year, month);
+
                         String localPath = payslipPdfGenerator.generatePayslip(
-                                payroll, salary, deductions);
+                                payroll, salary, deductions,
+                                basicYtd, hraYtd, allowanceYtd);
 
                         File pdfFile = new File(localPath);
 
