@@ -77,8 +77,12 @@ public class MonthlyPayslipPdfGenerator {
                                 java.time.format.TextStyle.SHORT,
                                 Locale.ENGLISH);
 
+                String empIdPart = emp.getEmployeeId().length() > 10
+                        ? emp.getEmployeeId().substring(0, 10)
+                        : emp.getEmployeeId();
+
                 String payslipId = "PS-" + payroll.getYear() + "-" + monthName.toUpperCase()
-                        + "-" + emp.getEmployeeId().substring(0, 10);
+                        + "-" + empIdPart;
 
                 String dob = emp.getDateOfBirth() != null
                         ? emp.getDateOfBirth().format(DateTimeFormatter.ofPattern("ddMMyyyy"))
