@@ -1,5 +1,6 @@
 package com.hrms.hrm.repository;
 
+import com.hrms.hrm.model.Holiday;
 import com.hrms.hrm.model.Leave;
 import com.hrms.hrm.model.Leave.LeaveStatus;
 import com.hrms.hrm.model.Leave.LeaveType;
@@ -70,5 +71,21 @@ AND l.endDate <= :end
           Leave.LeaveStatus status,
           LocalDate start,
           LocalDate end);
+
+  List<Leave> findByEmployeeIdAndLeaveTypeAndStatus(
+          UUID employeeId,
+          Leave.LeaveType leaveType,
+          Leave.LeaveStatus status
+  );
+
+  long countByStatus(Leave.LeaveStatus status);
+
+  long countByStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatus(
+          LocalDate start,
+          LocalDate end,
+          Leave.LeaveStatus status
+  );
+
+
 
 }

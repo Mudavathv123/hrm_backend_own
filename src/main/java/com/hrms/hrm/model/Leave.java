@@ -6,6 +6,7 @@
     import lombok.Data;
     import lombok.NoArgsConstructor;
 
+    import java.time.DayOfWeek;
     import java.time.LocalDate;
     import java.util.UUID;
 
@@ -71,11 +72,28 @@
             CANCELLED
         }
 
-        @PrePersist
-        @PreUpdate
-        public void calculateDays() {
-            if(startDate != null && endDate !=null) {
-                this.days = (int) (endDate.toEpochDay() - startDate.toEpochDay() + 1);
+        private int calculateWorkingDays(LocalDate start, LocalDate end) {
+
+            int count = 0;
+
+            for(LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+
+                if(date.getDayOfWeek() != DayOfWeek.SATURDAY &&
+                        date.getDayOfWeek() != DayOfWeek.SUNDAY) {
+
+                    count++;
+                }
             }
+
+            return count;
         }
+//
+//        @PrePersist
+//        @PreUpdate
+//        public void calculateDays() {
+//
+//            if(startDate != null && endDate != null) {
+//                this.days = calculateWorkingDays(startDate, endDate);
+//            }
+//        }
     }

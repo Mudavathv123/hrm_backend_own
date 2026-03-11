@@ -1,20 +1,11 @@
 package com.hrms.hrm.service.impl;
 
-import com.hrms.hrm.dto.LeaveActionRequestDto;
-import com.hrms.hrm.dto.LeaveRequestDto;
-import com.hrms.hrm.dto.LeaveResponseDto;
-import com.hrms.hrm.dto.NotificationRequestDto;
+import com.hrms.hrm.dto.*;
 import com.hrms.hrm.error.ResourceNotFoundException;
-import com.hrms.hrm.model.Attendance;
-import com.hrms.hrm.model.Employee;
-import com.hrms.hrm.model.Leave;
+import com.hrms.hrm.model.*;
 import com.hrms.hrm.model.Leave.LeaveStatus;
 import com.hrms.hrm.model.Leave.LeaveType;
-import com.hrms.hrm.model.User;
-import com.hrms.hrm.repository.EmployeeRepository;
-import com.hrms.hrm.repository.AttendanceRepository;
-import com.hrms.hrm.repository.LeaveRepository;
-import com.hrms.hrm.repository.UserRepository;
+import com.hrms.hrm.repository.*;
 import com.hrms.hrm.service.LeaveService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.util.DtoMapper;
@@ -27,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -40,9 +32,20 @@ public class LeaveServiceImpl implements LeaveService {
         private final EmployeeRepository employeeRepository;
         private final UserRepository userRepository;
         private final AttendanceRepository attendanceRepository;
+        private final HolidayRepository holidayRepository;
+
+
+        private static final int MAX_CASUAL_LEAVES = 5;
+        private static final int MAX_SICK_LEAVES = 4;
+
+        private static final double CASUAL_PER_MONTH = 5.0 / 12;
 
         @Override
         public LeaveResponseDto applyLeave(LeaveRequestDto request) {
+                if(request.getEndDate().isBefore(request.getStartDate())){
+                        throw new IllegalArgumentException("End date cannot be before start date");
+                }
+
                 Employee employee = employeeRepository.findById(request.getEmployeeId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
@@ -55,6 +58,9 @@ public class LeaveServiceImpl implements LeaveService {
                                 .status(LeaveStatus.PENDING)
                                 .appliedOn(LocalDate.now())
                                 .build();
+
+                int days = calculateWorkingDays(request.getStartDate(), request.getEndDate());
+                leave.setDays(days);
 
                 Leave savedLeave = leaveRepository.save(leave);
                 log.info("Leave applied - Employee: {} | Period: {} to {}",
@@ -103,7 +109,62 @@ public class LeaveServiceImpl implements LeaveService {
                 String action = actionRequest.getAction().toUpperCase();
                 switch (action) {
                         case "APPROVE" -> {
+
+                                UUID employeeId = leave.getEmployee().getId();
+                                int year = leave.getStartDate().getYear();
+                                int requestedDays = leave.getDays();
+
+                                if (leave.getLeaveType() == LeaveType.CASUAL) {
+
+                                        int usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
+                                        double  accruedCL = calculateCasualAccruedLeaves();
+                                        int carryForwardCL = getCarryForwardCasual(employeeId, year);
+
+                                        double  remainingCL = (accruedCL + carryForwardCL) - usedCL;
+
+                                        if (requestedDays > remainingCL) {
+
+                                                leave.setLeaveType(LeaveType.UNPAID);
+
+                                                log.info("Casual leave exceeded. Converted to UNPAID leave. Employee: {}", employeeId);
+
+                                                NotificationRequestDto notification = NotificationRequestDto.builder()
+                                                        .type("ALERT")
+                                                        .title("Leave Converted to Unpaid")
+                                                        .message("Your casual leave exceeded the allowed limit and has been converted to UNPAID leave.")
+                                                        .date(LocalDate.now())
+                                                        .senderId(actor.getId())
+                                                        .receiverId(leave.getEmployee().getId())
+                                                        .targetRole("ROLE_EMPLOYEE")
+                                                        .build();
+
+                                                notificationService.sendNotification(notification);
+                                        }
+
+                                } else if (leave.getLeaveType() == LeaveType.SICK) {
+
+                                        int usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
+                                        int remainingSL = MAX_SICK_LEAVES - usedSL;
+
+                                        if (requestedDays > remainingSL) {
+
+                                                leave.setLeaveType(LeaveType.UNPAID);
+
+                                                log.info("Sick leave exceeded. Converted to UNPAID leave. Employee: {}", employeeId);
+                                                NotificationRequestDto notification = NotificationRequestDto.builder()
+                                                        .type("ALERT")
+                                                        .title("Leave Converted to Unpaid")
+                                                        .message("Your sick leave exceeded the allowed limit and has been converted to UNPAID leave.")
+                                                        .date(LocalDate.now())
+                                                        .senderId(actor.getId())
+                                                        .receiverId(leave.getEmployee().getId())
+                                                        .targetRole("ROLE_EMPLOYEE")
+                                                        .build();
+                                        }
+                                }
+
                                 leave.setStatus(LeaveStatus.APPROVED);
+
                                 markAttendanceAsLeave(leave);
                         }
                         case "REJECT" -> leave.setStatus(LeaveStatus.REJECTED);
@@ -185,8 +246,14 @@ public class LeaveServiceImpl implements LeaveService {
                 for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
 
                         // Skip weekends
-                        if (date.getDayOfWeek() == DayOfWeek.SATURDAY ||
-                                        date.getDayOfWeek() == DayOfWeek.SUNDAY) {
+                        boolean isWeekend =
+                                date.getDayOfWeek() == DayOfWeek.SATURDAY ||
+                                        date.getDayOfWeek() == DayOfWeek.SUNDAY;
+
+                        boolean isHoliday =
+                                holidayRepository.existsByDate(date);
+
+                        if(isWeekend || isHoliday){
                                 continue;
                         }
 
@@ -208,5 +275,145 @@ public class LeaveServiceImpl implements LeaveService {
 
                         attendanceRepository.save(attendance);
                 }
+        }
+
+
+        private int getUsedLeaves(UUID employeeId, LeaveType type, int year) {
+
+                List<Leave> leaves = leaveRepository
+                        .findByEmployeeIdAndLeaveTypeAndStatus(
+                                employeeId,
+                                type,
+                                LeaveStatus.APPROVED
+                        );
+
+                return leaves.stream()
+                        .filter(l -> l.getStartDate().getYear() == year)
+                        .mapToInt(Leave::getDays)
+                        .sum();
+        }
+
+
+        private int calculateWorkingDays(LocalDate start, LocalDate end) {
+
+                List<Holiday> holidays = holidayRepository.findByDateBetween(start, end);
+
+                int count = 0;
+
+                Set<LocalDate> holidayDates = holidays.stream()
+                        .map(Holiday::getDate)
+                        .collect(Collectors.toSet());
+
+                for(LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+
+                        boolean isWeekend =
+                                date.getDayOfWeek() == DayOfWeek.SATURDAY ||
+                                        date.getDayOfWeek() == DayOfWeek.SUNDAY;
+
+                        boolean isHoliday = holidayDates.contains(date);
+
+                        if(!isWeekend && !isHoliday){
+                                count++;
+                        }
+                }
+
+                return count;
+        }
+
+//        private int calculateMonthlyAccruedLeaves(int yearlyLimit) {
+//
+//                int currentMonth = LocalDate.now().getMonthValue();
+//
+//                double monthly = (double) yearlyLimit / 12;
+//
+//                return (int) Math.floor(monthly * currentMonth);
+//        }
+
+
+        @Override
+        public LeaveSummaryDto getLeaveSummary() {
+
+                long total = leaveRepository.count();
+
+                long pending = leaveRepository.countByStatus(LeaveStatus.PENDING);
+
+                long approved = leaveRepository.countByStatus(LeaveStatus.APPROVED);
+
+                long rejected = leaveRepository.countByStatus(LeaveStatus.REJECTED);
+
+                LocalDate today = LocalDate.now();
+
+                long onLeaveToday = leaveRepository
+                        .countByStartDateLessThanEqualAndEndDateGreaterThanEqualAndStatus(
+                                today,
+                                today,
+                                LeaveStatus.APPROVED
+                        );
+
+                return LeaveSummaryDto.builder()
+                        .totalLeaves(total)
+                        .pendingLeaves(pending)
+                        .approvedLeaves(approved)
+                        .rejectedLeaves(rejected)
+                        .employeesOnLeaveToday(onLeaveToday)
+                        .build();
+        }
+
+        public LeaveBalanceDto getLeaveBalance(UUID employeeId) {
+
+                int year = LocalDate.now().getYear();
+
+                double casualPerMonth = 0.5;
+
+                double  accruedCL = calculateCasualAccruedLeaves();
+
+                int totalSL = MAX_SICK_LEAVES;
+
+                int usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
+                int usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
+
+                int carryForwardCL = getCarryForwardCasual(employeeId, year);
+
+                double totalCasual = accruedCL + carryForwardCL;
+
+                double  remainingCL = Math.max(totalCasual - usedCL, 0);
+                int remainingSL = Math.max(totalSL - usedSL, 0);
+
+                return LeaveBalanceDto.builder()
+                        .totalCasual(totalCasual)
+                        .usedCasual(usedCL)
+                        .remainingCasual(remainingCL)
+                        .totalSick(totalSL)
+                        .usedSick(usedSL)
+                        .remainingSick(remainingSL)
+                        .casualPerMonth(casualPerMonth)
+                        .build();
+        }
+
+        private double calculateCasualAccruedLeaves() {
+
+                int currentMonth = LocalDate.now().getMonthValue();
+
+                return currentMonth * CASUAL_PER_MONTH;
+        }
+
+
+        private int getCarryForwardCasual(UUID employeeId, int year) {
+
+                int systemStartYear = 2026;
+
+                // No carry forward in first year
+                if (year == systemStartYear) {
+                        return 0;
+                }
+
+                int lastYear = year - 1;
+
+                int lastYearTotal = MAX_CASUAL_LEAVES;
+                int usedLastYear = getUsedLeaves(employeeId, LeaveType.CASUAL, lastYear);
+
+                int remaining = lastYearTotal - usedLastYear;
+
+                return Math.max(remaining, 0);
         }
 }

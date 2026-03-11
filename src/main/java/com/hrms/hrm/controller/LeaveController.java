@@ -1,9 +1,7 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
-import com.hrms.hrm.dto.LeaveActionRequestDto;
-import com.hrms.hrm.dto.LeaveRequestDto;
-import com.hrms.hrm.dto.LeaveResponseDto;
+import com.hrms.hrm.dto.*;
 import com.hrms.hrm.service.LeaveService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -50,5 +48,28 @@ public class LeaveController {
     public ResponseEntity<ApiResponse<List<LeaveResponseDto>>> getAllLeaves() {
         return ResponseEntity.ok(
                 ApiResponse.success(leaveService.getAllLeaves(), "All leaves fetched successfully"));
+    }
+
+    @GetMapping("/balance/{employeeId}")
+    public ResponseEntity<ApiResponse<LeaveBalanceDto>> getLeaveBalance(
+            @PathVariable UUID employeeId) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        leaveService.getLeaveBalance(employeeId),
+                        "Leave balance fetched"
+                )
+        );
+    }
+
+
+    @GetMapping("/leave-summary")
+    public ResponseEntity<ApiResponse<LeaveSummaryDto>> getLeaveSummary() {
+
+        LeaveSummaryDto summary = leaveService.getLeaveSummary();
+
+        return ResponseEntity.ok(
+                ApiResponse.success(summary)
+        );
     }
 }

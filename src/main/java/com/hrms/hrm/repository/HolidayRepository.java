@@ -24,4 +24,6 @@ public interface HolidayRepository extends JpaRepository<Holiday, UUID> {
             @Param("start") LocalDate start,
             @Param("end") LocalDate end);
 
+
+
 }

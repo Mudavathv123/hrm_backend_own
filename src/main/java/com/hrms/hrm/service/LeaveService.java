@@ -1,8 +1,6 @@
 package com.hrms.hrm.service;
 
-import com.hrms.hrm.dto.LeaveActionRequestDto;
-import com.hrms.hrm.dto.LeaveRequestDto;
-import com.hrms.hrm.dto.LeaveResponseDto;
+import com.hrms.hrm.dto.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -18,4 +16,8 @@ public interface LeaveService {
     List<LeaveResponseDto> getPendingLeaves();
 
     List<LeaveResponseDto> getAllLeaves();
+
+    LeaveBalanceDto getLeaveBalance(UUID employeeId);
+
+    LeaveSummaryDto getLeaveSummary();
 }
