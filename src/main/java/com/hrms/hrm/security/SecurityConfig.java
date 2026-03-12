@@ -173,7 +173,7 @@ public class SecurityConfig {
                         .hasAnyRole("HR", "ADMIN", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.PUT, "/api/eod/**")
-                        .hasAnyRole("ADMIN", "TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "TEAM_LEADER", "EMPLOYEE")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/eod/**")
                         .hasAnyRole("ADMIN", "TEAM_LEADER")
