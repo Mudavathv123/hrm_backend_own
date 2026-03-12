@@ -3,6 +3,7 @@ package com.hrms.hrm.controller;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -31,8 +32,19 @@ public class HolidayController {
     }
 
     @GetMapping
-    public List<Holiday> getAllHolidays() {
-        return holidayRepository.findAll();
+    public List<Holiday> getAllHolidays(
+            @RequestParam(required = false, defaultValue = "date") String sortBy,
+            @RequestParam(required = false, defaultValue = "asc") String order) {
+
+        if (!List.of("date", "name", "id").contains(sortBy.toLowerCase())) {
+            sortBy = "date";
+        }
+
+        Sort sort = order.equalsIgnoreCase("desc")
+                ? Sort.by(sortBy).descending()
+                : Sort.by(sortBy).ascending();
+
+        return holidayRepository.findAll(sort);
     }
 
 
