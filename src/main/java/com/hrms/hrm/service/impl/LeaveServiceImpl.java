@@ -115,17 +115,11 @@ public class LeaveServiceImpl implements LeaveService {
                                 int requestedDays = leave.getDays();
 
                                 if (leave.getLeaveType() == LeaveType.CASUAL) {
-
                                         int usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
-                                        double  accruedCL = calculateCasualAccruedLeaves();
-                                        int carryForwardCL = getCarryForwardCasual(employeeId, year);
-
-                                        double  remainingCL = (accruedCL + carryForwardCL) - usedCL;
+                                        int remainingCL = MAX_CASUAL_LEAVES - usedCL;
 
                                         if (requestedDays > remainingCL) {
-
                                                 leave.setLeaveType(LeaveType.UNPAID);
-
                                                 log.info("Casual leave exceeded. Converted to UNPAID leave. Employee: {}", employeeId);
 
                                                 NotificationRequestDto notification = NotificationRequestDto.builder()
@@ -140,7 +134,6 @@ public class LeaveServiceImpl implements LeaveService {
 
                                                 notificationService.sendNotification(notification);
                                         }
-
                                 } else if (leave.getLeaveType() == LeaveType.SICK) {
 
                                         int usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
@@ -359,34 +352,58 @@ public class LeaveServiceImpl implements LeaveService {
                         .build();
         }
 
-        public LeaveBalanceDto getLeaveBalance(UUID employeeId) {
+//        public LeaveBalanceDto getLeaveBalance(UUID employeeId) {
+//
+//                int year = LocalDate.now().getYear();
+//
+//                double casualPerMonth = 0.5;
+//
+//                double  accruedCL = calculateCasualAccruedLeaves();
+//
+//                int totalSL = MAX_SICK_LEAVES;
+//
+//                int usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
+//                int usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
+//
+//                int carryForwardCL = getCarryForwardCasual(employeeId, year);
+//
+//                double totalCasual = accruedCL + carryForwardCL;
+//
+//                double  remainingCL = Math.max(totalCasual - usedCL, 0);
+//                int remainingSL = Math.max(totalSL - usedSL, 0);
+//
+//                return LeaveBalanceDto.builder()
+//                        .totalCasual(totalCasual)
+//                        .usedCasual(usedCL)
+//                        .remainingCasual(remainingCL)
+//                        .totalSick(totalSL)
+//                        .usedSick(usedSL)
+//                        .remainingSick(remainingSL)
+//                        .casualPerMonth(casualPerMonth)
+//                        .build();
+//        }
 
+
+        public LeaveBalanceDto getLeaveBalance(UUID employeeId) {
                 int year = LocalDate.now().getYear();
 
-                double casualPerMonth = 0.5;
-
-                double  accruedCL = calculateCasualAccruedLeaves();
-
+                int totalCL = MAX_CASUAL_LEAVES;
                 int totalSL = MAX_SICK_LEAVES;
 
                 int usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
                 int usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
 
-                int carryForwardCL = getCarryForwardCasual(employeeId, year);
-
-                double totalCasual = accruedCL + carryForwardCL;
-
-                double  remainingCL = Math.max(totalCasual - usedCL, 0);
+                int remainingCL = Math.max(totalCL - usedCL, 0);
                 int remainingSL = Math.max(totalSL - usedSL, 0);
 
                 return LeaveBalanceDto.builder()
-                        .totalCasual(totalCasual)
+                        .totalCasual(totalCL)
                         .usedCasual(usedCL)
                         .remainingCasual(remainingCL)
                         .totalSick(totalSL)
                         .usedSick(usedSL)
                         .remainingSick(remainingSL)
-                        .casualPerMonth(casualPerMonth)
+                        .casualPerMonth(0)
                         .build();
         }
 
@@ -398,22 +415,23 @@ public class LeaveServiceImpl implements LeaveService {
         }
 
 
-        private int getCarryForwardCasual(UUID employeeId, int year) {
+//        private int getCarryForwardCasual(UUID employeeId, int year) {
+//
+//                int systemStartYear = 2026;
+//
+//                // No carry forward in first year
+//                if (year == systemStartYear) {
+//                        return 0;
+//                }
+//
+//                int lastYear = year - 1;
+//
+//                int lastYearTotal = MAX_CASUAL_LEAVES;
+//                int usedLastYear = getUsedLeaves(employeeId, LeaveType.CASUAL, lastYear);
+//
+//                int remaining = lastYearTotal - usedLastYear;
+//
+//                return Math.max(remaining, 0);
+//        }
 
-                int systemStartYear = 2026;
-
-                // No carry forward in first year
-                if (year == systemStartYear) {
-                        return 0;
-                }
-
-                int lastYear = year - 1;
-
-                int lastYearTotal = MAX_CASUAL_LEAVES;
-                int usedLastYear = getUsedLeaves(employeeId, LeaveType.CASUAL, lastYear);
-
-                int remaining = lastYearTotal - usedLastYear;
-
-                return Math.max(remaining, 0);
-        }
 }

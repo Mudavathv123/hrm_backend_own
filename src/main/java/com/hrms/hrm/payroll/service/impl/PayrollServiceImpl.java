@@ -95,7 +95,7 @@ public class PayrollServiceImpl implements PayrollService {
 
                 int paidLeaveDays = leaveRepository.sumLeaveDaysByTypes(
                         employeeId,
-                        List.of(Leave.LeaveType.PAID, Leave.LeaveType.SICK),
+                        List.of(Leave.LeaveType.PAID, Leave.LeaveType.SICK,Leave.LeaveType.CASUAL),
                         Leave.LeaveStatus.APPROVED,
                         monthStart,
                         monthEnd);

@@ -25,5 +25,4 @@ public interface HolidayRepository extends JpaRepository<Holiday, UUID> {
             @Param("end") LocalDate end);
 
 
-
 }

@@ -868,13 +868,8 @@ public class AttendanceServiceImpl implements AttendanceService {
         // Get all check-ins without checkout
         List<Attendance> records = attendanceRepository.findByDateAndCheckedInWithoutCheckout(today);
 
-        Instant autoCheckoutTime = LocalDateTime
-                .of(today, LocalTime.of(23, 59))
-                .atZone(ZoneId.systemDefault())
-                .toInstant();
-
         for (Attendance attendance : records) {
-            attendance.setCheckOutTime(autoCheckoutTime);
+            attendance.setCheckOutTime(Instant.now());
 
             Employee emp = attendance.getEmployee();
 
@@ -884,7 +879,8 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             calculateFinalAttendance(attendance);
 
-            if (attendance.getStatus() == null) {
+            if (attendance.getStatus() == null
+                    || attendance.getStatus() == Attendance.AttendanceStatus.ONLINE) {
                 long workedMinutes = attendance.getTotalMinutes() != null ? attendance.getTotalMinutes() : 0;
                 attendance.setStatus(workedMinutes < 240
                         ? Attendance.AttendanceStatus.HALF_DAY

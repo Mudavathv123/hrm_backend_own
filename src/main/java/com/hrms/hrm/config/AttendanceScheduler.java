@@ -21,7 +21,7 @@ public class AttendanceScheduler {
 
     // Run every day at 23:59
 
-    @Scheduled(cron = "0 50 19 * * ?", zone = "Asia/Kolkata")
+    @Scheduled(cron = "0 0 20-23 * * ?", zone = "Asia/Kolkata")
     public void autoCheckoutDaily() {
         // log.info("AUTO CHECKOUT STARTED");
         attendanceService.autoCheckoutEndOfDay();
