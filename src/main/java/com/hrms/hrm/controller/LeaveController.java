@@ -37,7 +37,10 @@ public class LeaveController {
     public ResponseEntity<String> approveLeave(@PathVariable UUID leaveId) {
 
         LeaveActionRequestDto request = new LeaveActionRequestDto();
-        request.setAction("APPROVED");
+        request.setAction("APPROVE");
+
+        // system actor
+        request.setActorEmployeeId(UUID.fromString("5c509ea8-0f29-422a-8d08-c487ba0d0fbb"));
 
         leaveService.actOnLeave(leaveId, request);
 
@@ -48,7 +51,9 @@ public class LeaveController {
     public ResponseEntity<String> rejectLeave(@PathVariable UUID leaveId) {
 
         LeaveActionRequestDto request = new LeaveActionRequestDto();
-        request.setAction("REJECTED");
+        request.setAction("REJECT");
+
+        request.setActorEmployeeId(UUID.fromString("5c509ea8-0f29-422a-8d08-c487ba0d0fbb"));
 
         leaveService.actOnLeave(leaveId, request);
 

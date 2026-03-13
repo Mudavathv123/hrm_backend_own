@@ -36,8 +36,8 @@ public class LeaveEmailService {
                 default -> "#007bff";
             };
 
-            String approveLink = "https://d26mxacz2d6zh9.cloudfront.net/api/leave/approve/" + leave.getId();
-            String rejectLink = "https://d26mxacz2d6zh9.cloudfront.net/api/leave/reject/" + leave.getId();
+            String approveLink = "https://d26mxacz2d6zh9.cloudfront.net/api/leaves/approve/" + leave.getId();
+            String rejectLink = "https://d26mxacz2d6zh9.cloudfront.net/api/leaves/reject/" + leave.getId();
 
             String actionButtons = "";
 
