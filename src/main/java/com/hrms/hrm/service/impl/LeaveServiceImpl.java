@@ -80,7 +80,8 @@ public class LeaveServiceImpl implements LeaveService {
 //                        );
 //                });
 
-                String hrEmail = "hr@raynxsystems.in";
+//                String hrEmail = "hr@raynxsystems.in";
+                String hrEmail = "vinodmudavath30@gmail.com";
 
                 leaveEmailService.sendLeaveEmail(
                         hrEmail,
