@@ -137,6 +137,11 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         // ---------------- LEAVES ----------------
+                        .requestMatchers(
+                                "/api/leave/approve/**",
+                                "/api/leave/reject/**"
+                        ).permitAll()
+
                         .requestMatchers(HttpMethod.POST, "/api/leaves")
                         .hasAnyRole("EMPLOYEE", "TEAM_LEADER")
 
