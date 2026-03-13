@@ -45,6 +45,14 @@ public class AttendanceController {
                                 ApiResponse.success(attendanceService.checkOut(employeeId), "check out successful"));
         }
 
+        @PostMapping("/force-checkout/{employeeId}")
+        @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+        public ResponseEntity<ApiResponse<AttendanceResponseDto>> forceCheckout(@PathVariable UUID employeeId) {
+                return ResponseEntity.ok(
+                        ApiResponse.success(attendanceService.forceCheckout(employeeId), "Force checkout successful")
+                );
+        }
+
         @GetMapping("/today/{employeeId}")
         public ResponseEntity<ApiResponse<AttendanceResponseDto>> getTodayAttendanceByEmployee(
                         @PathVariable("employeeId") UUID employeeId) {

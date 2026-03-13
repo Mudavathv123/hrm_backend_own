@@ -19,6 +19,8 @@ public interface AttendanceService {
 
     AttendanceResponseDto checkOut(UUID employeeId);
 
+    AttendanceResponseDto forceCheckout(UUID employeeId);
+
     AttendanceResponseDto getTodayAttendanceByEmployee(UUID employeeId);
 
     Page<AttendanceResponseDto> getAttendanceHistory(UUID employeeId, Integer year, Integer month, int page, int size);

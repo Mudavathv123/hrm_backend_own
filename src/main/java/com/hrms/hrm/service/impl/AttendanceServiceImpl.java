@@ -861,6 +861,35 @@ public class AttendanceServiceImpl implements AttendanceService {
                 weekStart.plusDays(6));
     }
 
+
+    @Override
+    public AttendanceResponseDto forceCheckout(UUID employeeId) {
+
+        Attendance attendance = attendanceRepository
+                .findByEmployeeIdAndDate(employeeId, LocalDate.now())
+                .orElseThrow(() -> new ResourceNotFoundException("No check-in record found for today"));
+
+        Employee emp = attendance.getEmployee();
+
+        if (!emp.getIsActive()) {
+            throw new InactiveEmployeeException("Inactive employee cannot be checked out");
+        }
+
+        // If already checked out, just return
+        if (attendance.getCheckOutTime() != null) {
+            return DtoMapper.toDto(attendance);
+        }
+
+        // Force checkout at current time
+        attendance.setCheckOutTime(Instant.now());
+        calculateFinalAttendance(attendance);
+        attendanceRepository.save(attendance);
+
+        sendNotification(emp, "Force Check-Out Recorded");
+
+        return DtoMapper.toDto(attendance);
+    }
+
     @Override
     public void autoCheckoutEndOfDay() {
         LocalDate today = LocalDate.now();
