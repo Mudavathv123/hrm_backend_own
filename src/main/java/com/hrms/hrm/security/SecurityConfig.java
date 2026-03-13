@@ -151,6 +151,8 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET, "/api/leaves")
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/leaves")
+                        .hasAnyRole("ADMIN", "HR")
 
                         // ---------------- NOTIFICATIONS ----------------
                         .requestMatchers(HttpMethod.POST, "/api/notifications/**")

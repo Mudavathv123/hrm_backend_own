@@ -6,6 +6,7 @@ import com.hrms.hrm.model.*;
 import com.hrms.hrm.model.Leave.LeaveStatus;
 import com.hrms.hrm.model.Leave.LeaveType;
 import com.hrms.hrm.repository.*;
+import com.hrms.hrm.service.LeaveEmailService;
 import com.hrms.hrm.service.LeaveService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.util.DtoMapper;
@@ -33,6 +34,7 @@ public class LeaveServiceImpl implements LeaveService {
         private final UserRepository userRepository;
         private final AttendanceRepository attendanceRepository;
         private final HolidayRepository holidayRepository;
+        private final LeaveEmailService leaveEmailService;
 
 
         private static final int MAX_CASUAL_LEAVES = 6;
@@ -65,6 +67,27 @@ public class LeaveServiceImpl implements LeaveService {
                 Leave savedLeave = leaveRepository.save(leave);
                 log.info("Leave applied - Employee: {} | Period: {} to {}",
                                 employee.getId(), request.getStartDate(), request.getEndDate());
+
+//                List<User>  hrs = userRepository.findByRole(User.Role.ROLE_HR);
+//
+//                hrs.forEach(hr -> {
+//
+//                        leaveEmailService.sendLeaveEmail(
+//                                hr.getEmail(),
+//                                savedLeave,
+//                                employee.getFirstName() + " " + employee.getLastName(),
+//                                "APPLIED"
+//                        );
+//                });
+
+                String hrEmail = "hr@raynxsystems.in";
+
+                leaveEmailService.sendLeaveEmail(
+                        hrEmail,
+                        savedLeave,
+                        employee.getFirstName() + " " + employee.getLastName(),
+                        "APPLIED"
+                );
 
                 List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
                 admins.forEach(admin -> {
@@ -170,12 +193,27 @@ public class LeaveServiceImpl implements LeaveService {
                         case "REJECT" -> leave.setStatus(LeaveStatus.REJECTED);
                         case "CANCEL" -> leave.setStatus(LeaveStatus.CANCELLED);
                         default -> throw new IllegalArgumentException("Invalid action: " + action);
+
+
                 }
 
                 leave.setManagerComment(actionRequest.getComment());
                 leave.setActionOn(LocalDate.now());
 
                 Leave updatedLeave = leaveRepository.save(leave);
+
+                Employee employee = updatedLeave.getEmployee();
+
+                if (employee != null && employee.getEmail() != null) {
+
+                        leaveEmailService.sendLeaveEmail(
+                                employee.getEmail(),
+                                updatedLeave,
+                                actor.getFirstName() + " " + actor.getLastName(),
+                                updatedLeave.getStatus().name()
+                        );
+                }
+
                 log.info("Leave action processed - LeaveID: {}, Action: {}, Status: {}",
                                 leaveId, action, leave.getStatus());
 
@@ -206,6 +244,26 @@ public class LeaveServiceImpl implements LeaveService {
 
                 return DtoMapper.toDto(updatedLeave);
         }
+
+        @Override
+        public void deleteLeave(UUID leaveId) {
+
+                Leave leave = leaveRepository.findById(leaveId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
+
+                leave.setStatus(LeaveStatus.CANCELLED);
+                leaveRepository.save(leave);
+
+                leaveEmailService.sendLeaveEmail(
+                        leave.getEmployee().getEmail(),
+                        leave,
+                        "System",
+                        "DELETED"
+                );
+
+                log.info("Leave cancelled instead of deleting - LeaveId: {}", leaveId);
+        }
+
 
         @Override
         public List<LeaveResponseDto> getLeavesForEmployee(UUID employeeId) {

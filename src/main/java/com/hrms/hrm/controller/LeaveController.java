@@ -32,6 +32,29 @@ public class LeaveController {
                 ApiResponse.success(leaveService.actOnLeave(leaveId, request), "Leave updated successfully"));
     }
 
+
+    @GetMapping("/approve/{leaveId}")
+    public ResponseEntity<String> approveLeave(@PathVariable UUID leaveId) {
+
+        LeaveActionRequestDto request = new LeaveActionRequestDto();
+        request.setAction("APPROVED");
+
+        leaveService.actOnLeave(leaveId, request);
+
+        return ResponseEntity.ok("Leave Approved Successfully");
+    }
+
+    @GetMapping("/reject/{leaveId}")
+    public ResponseEntity<String> rejectLeave(@PathVariable UUID leaveId) {
+
+        LeaveActionRequestDto request = new LeaveActionRequestDto();
+        request.setAction("REJECTED");
+
+        leaveService.actOnLeave(leaveId, request);
+
+        return ResponseEntity.ok("Leave Rejected Successfully");
+    }
+
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<ApiResponse<List<LeaveResponseDto>>> getLeavesForEmployee(@PathVariable UUID employeeId) {
         return ResponseEntity.ok(
@@ -70,6 +93,16 @@ public class LeaveController {
 
         return ResponseEntity.ok(
                 ApiResponse.success(summary)
+        );
+    }
+
+    @DeleteMapping("/{leaveId}")
+    public ResponseEntity<ApiResponse<String>> deleteLeave(@PathVariable UUID leaveId) {
+
+        leaveService.deleteLeave(leaveId);
+
+        return ResponseEntity.ok(
+                ApiResponse.success("Leave deleted successfully")
         );
     }
 }

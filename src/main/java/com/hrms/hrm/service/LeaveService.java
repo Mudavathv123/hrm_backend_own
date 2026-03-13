@@ -20,4 +20,6 @@ public interface LeaveService {
     LeaveBalanceDto getLeaveBalance(UUID employeeId);
 
     LeaveSummaryDto getLeaveSummary();
+
+    void deleteLeave(UUID leaveId);
 }
