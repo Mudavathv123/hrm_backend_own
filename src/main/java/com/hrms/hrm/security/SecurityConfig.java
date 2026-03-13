@@ -138,8 +138,8 @@ public class SecurityConfig {
 
                         // ---------------- LEAVES ----------------
                         .requestMatchers(
-                                "/api/leave/approve/**",
-                                "/api/leave/reject/**"
+                                "/api/leaves/approve/**",
+                                "/api/leaves/reject/**"
                         ).permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/leaves")
