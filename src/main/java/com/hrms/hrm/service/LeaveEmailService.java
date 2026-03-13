@@ -39,6 +39,31 @@ public class LeaveEmailService {
             String approveLink = "https://d26mxacz2d6zh9.cloudfront.net/api/leaves/approve/" + leave.getId();
             String rejectLink = "https://d26mxacz2d6zh9.cloudfront.net/api/leaves/reject/" + leave.getId();
 
+            String greeting;
+
+            if ("APPLIED".equalsIgnoreCase(status)) {
+                greeting = "HR Team";
+            } else {
+                greeting = emp.getFirstName() + " " + emp.getLastName();
+            }
+
+
+            String messageText;
+
+            switch (status) {
+                case "APPLIED":
+                    messageText = "A new leave request has been submitted.";
+                    break;
+                case "APPROVED":
+                    messageText = "Your leave request has been approved.";
+                    break;
+                case "REJECTED":
+                    messageText = "Your leave request has been rejected.";
+                    break;
+                default:
+                    messageText = "Leave request update.";
+            }
+
             String actionButtons = "";
 
             if ("APPLIED".equalsIgnoreCase(status)) {
@@ -94,16 +119,15 @@ public class LeaveEmailService {
                             <!-- BODY -->
                             <div style="padding:30px">
 
-                                <p>Dear <b>HR Team</b>,</p>
+                                <p>Dear <b>%s</b>,</p>
 
                                 <p>
-                                A leave request has been
-                                <span style="background:%s;color:white;padding:6px 12px;
-                                border-radius:6px;font-size:12px">
-                                <b>%s</b>
-                                </span>
-                                in the HRMS system.
-                                </p>
+                                    %s
+                                    <span style="background:%s;color:white;padding:6px 12px;
+                                    border-radius:6px;font-size:12px">
+                                    <b>%s</b>
+                                    </span>
+                                    </p>
 
                                 <h3 style="margin-top:25px;color:#333">
                                 Employee Leave Details
@@ -181,6 +205,8 @@ public class LeaveEmailService {
                     </div>
                     
                     """.formatted(
+                    greeting,
+                    messageText,
                     statusColor,
                     status,
                     emp.getFirstName(),
