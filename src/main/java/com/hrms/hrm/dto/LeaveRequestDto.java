@@ -19,5 +19,9 @@ public class LeaveRequestDto {
     private LocalDate endDate;
     private String leaveType;
     private String reason;
+    private String halfDayType;
+//    private Boolean halfDay;
+
+
 }
 

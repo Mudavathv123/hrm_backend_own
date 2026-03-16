@@ -54,11 +54,23 @@
         @Column(nullable = false)
         private int days;
 
+        @Column(name = "is_half_day")
+        private Boolean halfDay = false;
+
         @Column(name = "action_by_id")
         private UUID actionById;
 
         @Column(name = "action_by_name")
         private String actionByName;
+
+        @Enumerated(EnumType.STRING)
+        @Column(name = "half_day_type")
+        private HalfDayType halfDayType;
+
+        public enum HalfDayType {
+            MORNING,
+            AFTERNOON
+        }
 
         public enum LeaveType {
             SICK,

@@ -86,6 +86,20 @@ AND l.endDate <= :end
           Leave.LeaveStatus status
   );
 
+  @Query("""
+SELECT CASE WHEN COUNT(l) > 0 THEN true ELSE false END
+FROM Leave l
+WHERE l.employee.id = :employeeId
+AND l.status <> 'CANCELLED'
+AND (
+     :startDate BETWEEN l.startDate AND l.endDate
+  OR :endDate BETWEEN l.startDate AND l.endDate
+)
+""")
+  boolean existsByEmployeeIdAndDateRange(UUID employeeId,
+                                         LocalDate startDate,
+                                         LocalDate endDate);
+
 
 
 }

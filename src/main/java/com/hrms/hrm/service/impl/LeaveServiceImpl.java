@@ -61,8 +61,66 @@ public class LeaveServiceImpl implements LeaveService {
                                 .appliedOn(LocalDate.now())
                                 .build();
 
-                int days = calculateWorkingDays(request.getStartDate(), request.getEndDate());
-                leave.setDays(days);
+//                int days = calculateWorkingDays(request.getStartDate(), request.getEndDate());
+
+//                int days;
+//
+//                if (Boolean.TRUE.equals(request.getHalfDay())) {
+//
+//                        if (!request.getStartDate().isEqual(request.getEndDate())) {
+//                                throw new IllegalArgumentException("Half day leave must be for a single day");
+//                        }
+//
+//                        days = 1;
+//                        leave.setHalfDay(true);
+//
+//                } else {
+//
+//                        days = calculateWorkingDays(request.getStartDate(), request.getEndDate());
+//                        leave.setHalfDay(false);
+//                }
+//
+//                leave.setDays(days);
+
+
+                if (request.getHalfDayType() != null && !request.getHalfDayType().isBlank()) {
+
+                        if (!request.getStartDate().isEqual(request.getEndDate())) {
+                                throw new IllegalArgumentException("Half day leave must be single day");
+                        }
+
+                        LocalDate date = request.getStartDate();
+
+                        boolean isWeekend =
+                                date.getDayOfWeek() == DayOfWeek.SATURDAY ||
+                                        date.getDayOfWeek() == DayOfWeek.SUNDAY;
+
+                        if (isWeekend) {
+                                throw new IllegalArgumentException("Cannot apply half day leave on weekends");
+                        }
+
+                        if (holidayRepository.existsByDate(date)) {
+                                throw new IllegalArgumentException("Cannot apply half day leave on holidays");
+                        }
+
+                        leave.setHalfDayType(Leave.HalfDayType.valueOf(request.getHalfDayType()));
+                        leave.setDays(1);
+
+                } else {
+
+                        int days = calculateWorkingDays(request.getStartDate(), request.getEndDate());
+                        leave.setDays(days);
+                }
+
+                boolean overlap = leaveRepository.existsByEmployeeIdAndDateRange(
+                        employee.getId(),
+                        request.getStartDate(),
+                        request.getEndDate()
+                );
+
+                if (overlap) {
+                        throw new IllegalArgumentException("Leave already exists for selected date");
+                }
 
                 Leave savedLeave = leaveRepository.save(leave);
                 log.info("Leave applied - Employee: {} | Period: {} to {}",
@@ -126,9 +184,6 @@ public class LeaveServiceImpl implements LeaveService {
                 Leave leave = leaveRepository.findById(leaveId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
 
-                if (leave.getStatus() != LeaveStatus.PENDING) {
-                        return DtoMapper.toDto(leave);
-                }
 
                 if (leave.getAppliedOn().plusDays(2).isBefore(LocalDate.now())) {
                         throw new IllegalStateException("Approval link expired");
@@ -151,11 +206,11 @@ public class LeaveServiceImpl implements LeaveService {
 
                                 UUID employeeId = leave.getEmployee().getId();
                                 int year = leave.getStartDate().getYear();
-                                int requestedDays = leave.getDays();
+                                double requestedDays = leave.getDays();
 
                                 if (leave.getLeaveType() == LeaveType.CASUAL) {
 
-                                        int usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
+                                        double usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
                                         double  accruedCL = calculateCasualAccruedLeaves();
                                         int carryForwardCL = getCarryForwardCasual(employeeId, year);
 
@@ -183,8 +238,8 @@ public class LeaveServiceImpl implements LeaveService {
 
                                 } else if (leave.getLeaveType() == LeaveType.SICK) {
 
-                                        int usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
-                                        int remainingSL = MAX_SICK_LEAVES - usedSL;
+                                        double usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
+                                        double remainingSL = MAX_SICK_LEAVES - usedSL;
 
                                         if (requestedDays > remainingSL) {
 
@@ -356,7 +411,7 @@ public class LeaveServiceImpl implements LeaveService {
         }
 
 
-        private int getUsedLeaves(UUID employeeId, LeaveType type, int year) {
+        private double getUsedLeaves(UUID employeeId, LeaveType type, int year) {
 
                 List<Leave> leaves = leaveRepository
                         .findByEmployeeIdAndLeaveTypeAndStatus(
@@ -367,7 +422,7 @@ public class LeaveServiceImpl implements LeaveService {
 
                 return leaves.stream()
                         .filter(l -> l.getStartDate().getYear() == year)
-                        .mapToInt(Leave::getDays)
+                        .mapToDouble(l -> l.getHalfDayType() != null ? 0.5 : l.getDays())
                         .sum();
         }
 
@@ -447,15 +502,15 @@ public class LeaveServiceImpl implements LeaveService {
 
                 int totalSL = MAX_SICK_LEAVES;
 
-                int usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
-                int usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
+                double usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
+                double usedSL = getUsedLeaves(employeeId, LeaveType.SICK, year);
 
                 int carryForwardCL = getCarryForwardCasual(employeeId, year);
 
                 double totalCasual = accruedCL + carryForwardCL;
 
                 double  remainingCL = Math.max(totalCasual - usedCL, 0);
-                int remainingSL = Math.max(totalSL - usedSL, 0);
+                double remainingSL = Math.max(totalSL - usedSL, 0);
 
                 return LeaveBalanceDto.builder()
                         .totalCasual(totalCasual)
@@ -488,10 +543,10 @@ public class LeaveServiceImpl implements LeaveService {
                 int lastYear = year - 1;
 
                 int lastYearTotal = MAX_CASUAL_LEAVES;
-                int usedLastYear = getUsedLeaves(employeeId, LeaveType.CASUAL, lastYear);
+                double  usedLastYear = getUsedLeaves(employeeId, LeaveType.CASUAL, lastYear);
 
-                int remaining = lastYearTotal - usedLastYear;
+                double remaining = lastYearTotal - usedLastYear;
 
-                return Math.max(remaining, 0);
+                return (int) Math.max(remaining, 0);
         }
 }
