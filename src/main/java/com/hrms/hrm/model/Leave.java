@@ -52,7 +52,7 @@
         private LocalDate actionOn;
 
         @Column(nullable = false)
-        private int days;
+        private double  days;
 
         @Column(name = "is_half_day")
         private Boolean halfDay = false;

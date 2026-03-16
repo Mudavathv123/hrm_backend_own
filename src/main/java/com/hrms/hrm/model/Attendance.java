@@ -83,7 +83,8 @@ public class Attendance {
         ONLINE,
         ON_LEAVE,
         WEEKEND,
-        HOLIDAY
+        HOLIDAY,
+        HALF_DAY_LEAVE
     }
 
     public enum WorkMode {

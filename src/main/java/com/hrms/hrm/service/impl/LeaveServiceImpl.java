@@ -51,11 +51,19 @@ public class LeaveServiceImpl implements LeaveService {
                 Employee employee = employeeRepository.findById(request.getEmployeeId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
+                validateAttendanceConflict(
+                        employee.getId(),
+                        request.getStartDate(),
+                        request.getEndDate()
+                );
+
+                LeaveType leaveType = LeaveType.valueOf(request.getLeaveType().toUpperCase());
+
                 Leave leave = Leave.builder()
                                 .employee(employee)
                                 .startDate(request.getStartDate())
                                 .endDate(request.getEndDate())
-                                .leaveType(LeaveType.valueOf(request.getLeaveType().toUpperCase()))
+                                .leaveType(leaveType)
                                 .reason(request.getReason())
                                 .status(LeaveStatus.PENDING)
                                 .appliedOn(LocalDate.now())
@@ -83,7 +91,12 @@ public class LeaveServiceImpl implements LeaveService {
 //                leave.setDays(days);
 
 
+
                 if (request.getHalfDayType() != null && !request.getHalfDayType().isBlank()) {
+
+                        if (leaveType == LeaveType.SICK) {
+                                throw new IllegalArgumentException("Half-day leave is not allowed for Sick Leave");
+                        }
 
                         if (!request.getStartDate().isEqual(request.getEndDate())) {
                                 throw new IllegalArgumentException("Half day leave must be single day");
@@ -104,7 +117,7 @@ public class LeaveServiceImpl implements LeaveService {
                         }
 
                         leave.setHalfDayType(Leave.HalfDayType.valueOf(request.getHalfDayType()));
-                        leave.setDays(1);
+                        leave.setDays(0.5);
 
                 } else {
 
@@ -255,6 +268,8 @@ public class LeaveServiceImpl implements LeaveService {
                                                         .receiverId(leave.getEmployee().getId())
                                                         .targetRole("ROLE_EMPLOYEE")
                                                         .build();
+
+                                                notificationService.sendNotification(notification);
                                         }
                                 }
 
@@ -396,11 +411,19 @@ public class LeaveServiceImpl implements LeaveService {
 
                         attendance.setEmployee(employee);
                         attendance.setDate(date);
-                        attendance.setStatus(Attendance.AttendanceStatus.ON_LEAVE);
+                        if (leave.getHalfDayType() != null) {
+
+                                attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_LEAVE);
+                                attendance.setWorkedTime("04:00");
+
+                        } else {
+
+                                attendance.setStatus(Attendance.AttendanceStatus.ON_LEAVE);
+                                attendance.setWorkedTime("00:00");
+                        }
                         attendance.setTotalMinutes(0L);
                         attendance.setBreakMinutes(0L);
                         attendance.setOvertimeMinutes(0L);
-                        attendance.setWorkedTime("00:00");
                         attendance.setCheckInTime(null);
                         attendance.setCheckOutTime(null);
                         attendance.setLate(false);
@@ -422,7 +445,7 @@ public class LeaveServiceImpl implements LeaveService {
 
                 return leaves.stream()
                         .filter(l -> l.getStartDate().getYear() == year)
-                        .mapToDouble(l -> l.getHalfDayType() != null ? 0.5 : l.getDays())
+                        .mapToDouble(Leave::getDays)
                         .sum();
         }
 
@@ -549,4 +572,28 @@ public class LeaveServiceImpl implements LeaveService {
 
                 return (int) Math.max(remaining, 0);
         }
+
+        private void validateAttendanceConflict(UUID employeeId, LocalDate start, LocalDate end) {
+
+                for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+
+                        Attendance attendance = attendanceRepository
+                                .findByEmployeeIdAndDate(employeeId, date)
+                                .orElse(null);
+
+                        if (attendance == null) {
+                                continue;
+                        }
+
+                        if (attendance.getCheckInTime() != null ||  attendance.getCheckOutTime() != null ||
+                                attendance.getStatus() == Attendance.AttendanceStatus.PRESENT ||
+                                attendance.getStatus() == Attendance.AttendanceStatus.ON_LEAVE) {
+
+                                throw new IllegalStateException(
+                                        "Leave cannot be applied because attendance already exists for " + date
+                                );
+                        }
+                }
+        }
+
 }

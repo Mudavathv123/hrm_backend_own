@@ -184,6 +184,10 @@ public class DtoMapper {
                                 .startDate(leave.getStartDate())
                                 .endDate(leave.getEndDate())
                                 .leaveType(leave.getLeaveType().name())
+                                 .halfDayType(
+                                        leave.getHalfDayType() != null
+                                        ? leave.getHalfDayType().name()
+                                        : null )
                                 .status(leave.getStatus().name())
                                 .reason(leave.getReason())
                                 .days(leave.getDays())
