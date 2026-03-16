@@ -190,6 +190,7 @@ public class DtoMapper {
                                 .managerComment(leave.getManagerComment())
                                 .appliedOn(leave.getAppliedOn())
                                 .actionOn(leave.getActionOn())
+                        .actionByName(leave.getActionByName())
                                 .build();
         }
 

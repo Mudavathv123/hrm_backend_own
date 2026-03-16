@@ -54,6 +54,12 @@
         @Column(nullable = false)
         private int days;
 
+        @Column(name = "action_by_id")
+        private UUID actionById;
+
+        @Column(name = "action_by_name")
+        private String actionByName;
+
         public enum LeaveType {
             SICK,
             CASUAL,

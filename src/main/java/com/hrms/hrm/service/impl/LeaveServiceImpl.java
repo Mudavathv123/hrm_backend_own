@@ -126,6 +126,22 @@ public class LeaveServiceImpl implements LeaveService {
                 Leave leave = leaveRepository.findById(leaveId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
 
+                if (leave.getStatus() != LeaveStatus.PENDING) {
+                        return DtoMapper.toDto(leave);
+                }
+
+                if (leave.getAppliedOn().plusDays(2).isBefore(LocalDate.now())) {
+                        throw new IllegalStateException("Approval link expired");
+                }
+
+                // Prevent duplicate actions
+                if (leave.getStatus() != LeaveStatus.PENDING) {
+                        throw new IllegalStateException(
+                                "Leave has already been " + leave.getStatus() + ". Action cannot be performed again."
+                        );
+                }
+
+
                 Employee actor = employeeRepository.findById(actionRequest.getActorEmployeeId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Actor (Manager/HR/Admin) not found"));
 
@@ -143,9 +159,10 @@ public class LeaveServiceImpl implements LeaveService {
                                         double  accruedCL = calculateCasualAccruedLeaves();
                                         int carryForwardCL = getCarryForwardCasual(employeeId, year);
 
-                                        double  remainingCL = (accruedCL + carryForwardCL) - usedCL;
+//                                        double  remainingCL = (accruedCL + carryForwardCL) - usedCL;
 
-                                        if (requestedDays > remainingCL) {
+                                        double remainingCL = Math.floor(accruedCL + carryForwardCL - usedCL);
+                                        if (remainingCL < requestedDays) {
 
                                                 leave.setLeaveType(LeaveType.UNPAID);
 
@@ -199,6 +216,9 @@ public class LeaveServiceImpl implements LeaveService {
 
                 leave.setManagerComment(actionRequest.getComment());
                 leave.setActionOn(LocalDate.now());
+
+                leave.setActionById(actor.getId());
+                leave.setActionByName(actor.getFirstName() + " " + actor.getLastName());
 
                 Leave updatedLeave = leaveRepository.save(leave);
 

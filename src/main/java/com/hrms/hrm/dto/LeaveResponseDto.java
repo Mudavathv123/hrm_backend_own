@@ -27,4 +27,5 @@ public class LeaveResponseDto {
     private String managerComment;
     private LocalDate appliedOn;
     private LocalDate actionOn;
+    private String actionByName;
 }
