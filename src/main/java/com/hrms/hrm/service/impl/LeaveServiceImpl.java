@@ -94,10 +94,6 @@ public class LeaveServiceImpl implements LeaveService {
 
                 if (request.getHalfDayType() != null && !request.getHalfDayType().isBlank()) {
 
-                        if (leaveType == LeaveType.SICK) {
-                                throw new IllegalArgumentException("Half-day leave is not allowed for Sick Leave");
-                        }
-
                         if (!request.getStartDate().isEqual(request.getEndDate())) {
                                 throw new IllegalArgumentException("Half day leave must be single day");
                         }
