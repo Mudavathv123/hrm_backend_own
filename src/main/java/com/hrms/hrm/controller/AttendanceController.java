@@ -34,6 +34,13 @@ public class AttendanceController {
                                 "check in successful"));
         }
 
+        @PutMapping("/update")
+        public ResponseEntity<AttendanceResponseDto> updateAttendance(
+                @RequestBody UpdateAttendanceRequest request) {
+
+                return ResponseEntity.ok(attendanceService.updateAttendance(request));
+        }
+
         @PostMapping("/check-out/{employeeId}")
         public ResponseEntity<ApiResponse<AttendanceResponseDto>> checkOut(
                         @PathVariable("employeeId") UUID employeeId) {
@@ -49,7 +56,7 @@ public class AttendanceController {
                 );
         }
 
-        @GetMapping("/today/{employeeId}")
+        @GetMapping("/today/{employeeId:[0-9a-fA-F-]{36}}")
         public ResponseEntity<ApiResponse<AttendanceResponseDto>> getTodayAttendanceByEmployee(
                         @PathVariable("employeeId") UUID employeeId) {
                 return ResponseEntity.ok(ApiResponse.success(attendanceService.getTodayAttendanceByEmployee(employeeId),
@@ -234,17 +241,10 @@ public class AttendanceController {
                                 "All weekly timelines");
         }
 
-        @GetMapping("/today/all")
+        @GetMapping("/today/all-employees")
         public ResponseEntity<List<EmployeeTodayDto>> getAllEmployeesToday() {
                 return ResponseEntity.ok(attendanceService.getAllEmployeesTodayStatus());
         }
 
-
-        @PutMapping("/update")
-        public ResponseEntity<AttendanceResponseDto> updateAttendance(
-                @RequestBody UpdateAttendanceRequest request) {
-
-                return ResponseEntity.ok(attendanceService.updateAttendance(request));
-        }
 
 }
