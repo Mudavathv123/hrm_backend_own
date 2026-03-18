@@ -114,8 +114,15 @@ public class SecurityConfig {
                         .requestMatchers("/uploads/**").permitAll()
 
                         // ---------------- ATTENDANCE ----------------
+                        .requestMatchers(HttpMethod.GET,"/api/attendance/today/all")
+                        .hasAnyRole("EMPLOYEE", "TEAM_LEADER")
+
+                        .requestMatchers(HttpMethod.PUT,"/api/attendance/update")
+                        .hasAnyRole("ADMIN","HR")
+
                         .requestMatchers("/api/attendance/**")
                         .hasAnyRole("ADMIN", "HR", "EMPLOYEE", "MANAGER", "TEAM_LEADER")
+
 
                         // ---------------- TASKS ----------------
                         .requestMatchers(HttpMethod.POST, "/api/tasks/**")

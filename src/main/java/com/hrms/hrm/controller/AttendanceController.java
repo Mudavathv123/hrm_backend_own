@@ -1,11 +1,7 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
-import com.hrms.hrm.dto.AttendanceResponseDto;
-import com.hrms.hrm.dto.MonthlySummaryDto;
-import com.hrms.hrm.dto.WeeklyAdminResponseDto;
-import com.hrms.hrm.dto.WeeklySummaryDto;
-import com.hrms.hrm.dto.WeeklyTimelineDto;
+import com.hrms.hrm.dto.*;
 import com.hrms.hrm.service.AttendanceService;
 import lombok.RequiredArgsConstructor;
 
@@ -236,6 +232,19 @@ public class AttendanceController {
                 return ApiResponse.success(
                                 attendanceService.getAllTimelines(weekStart, employeeId),
                                 "All weekly timelines");
+        }
+
+        @GetMapping("/today/all")
+        public ResponseEntity<List<EmployeeTodayDto>> getAllEmployeesToday() {
+                return ResponseEntity.ok(attendanceService.getAllEmployeesTodayStatus());
+        }
+
+
+        @PutMapping("/update")
+        public ResponseEntity<AttendanceResponseDto> updateAttendance(
+                @RequestBody UpdateAttendanceRequest request) {
+
+                return ResponseEntity.ok(attendanceService.updateAttendance(request));
         }
 
 }

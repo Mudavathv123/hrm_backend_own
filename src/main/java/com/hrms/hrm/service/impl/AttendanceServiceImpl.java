@@ -1,13 +1,7 @@
 package com.hrms.hrm.service.impl;
 
-import com.hrms.hrm.dto.AttendanceResponseDto;
-import com.hrms.hrm.dto.MonthlySummaryDto;
-import com.hrms.hrm.dto.NotificationRequestDto;
-import com.hrms.hrm.dto.WeeklyAdminResponseDto;
+import com.hrms.hrm.dto.*;
 
-import com.hrms.hrm.dto.WeeklyEmployeeSummaryDto;
-import com.hrms.hrm.dto.WeeklySummaryDto;
-import com.hrms.hrm.dto.WeeklyTimelineDto;
 import com.hrms.hrm.error.AlreadyCheckedInException;
 import com.hrms.hrm.error.AlreadyCheckedOutException;
 import com.hrms.hrm.error.EmployeeResignedException;
@@ -1215,6 +1209,147 @@ public class AttendanceServiceImpl implements AttendanceService {
             return false;
         }
         return true;
+    }
+
+
+    @Override
+    public List<EmployeeTodayDto> getAllEmployeesTodayStatus() {
+
+        LocalDate today = LocalDate.now();
+
+        List<Employee> employees = employeeRepository.findAllByIsActiveTrue()
+                .stream()
+                .filter(emp -> isEmployeeEligible(emp, today))
+                .toList();
+
+        Map<UUID, Attendance> attendanceMap = attendanceRepository
+                .findByDate(today)
+                .stream()
+                .collect(Collectors.toMap(
+                        a -> a.getEmployee().getId(),
+                        a -> a,
+                        (a1, a2) -> a1));
+
+        boolean isHoliday = holidayRepository.existsByDate(today);
+        DayOfWeek day = today.getDayOfWeek();
+
+        List<EmployeeTodayDto> result = new ArrayList<>();
+
+        for (Employee emp : employees) {
+
+            Attendance attendance = attendanceMap.get(emp.getId());
+
+            String status;
+            String checkIn = null;
+            String checkOut = null;
+
+            if (attendance != null) {
+
+                status = attendance.getStatus() != null
+                        ? attendance.getStatus().name()
+                        : (attendance.getCheckInTime() != null
+                        ? Attendance.AttendanceStatus.ONLINE.name()
+                        : Attendance.AttendanceStatus.ABSENT.name());
+
+                checkIn = attendance.getCheckInTime() != null
+                        ? attendance.getCheckInTime()
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalTime()
+                        .toString()
+                        : null;
+
+                checkOut = attendance.getCheckOutTime() != null
+                        ? attendance.getCheckOutTime()
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalTime()
+                        .toString()
+                        : null;
+
+            } else {
+
+                if (isHoliday) {
+                    status = Attendance.AttendanceStatus.HOLIDAY.name();
+                } else if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
+                    status = Attendance.AttendanceStatus.WEEKEND.name();
+                } else {
+                    status = Attendance.AttendanceStatus.ABSENT.name();
+                }
+            }
+
+            result.add(EmployeeTodayDto.builder()
+                    .employeeId(emp.getEmployeeId())
+                    .firstName(emp.getFirstName())
+                    .lastName(emp.getLastName())
+                    .profileImage(emp.getAvatar())
+                    .date(today)
+                    .status(status)
+                    .checkInTime(checkIn)
+                    .checkOutTime(checkOut)
+                    .build());
+        }
+
+        return result;
+    }
+
+
+    @Override
+    public AttendanceResponseDto updateAttendance(UpdateAttendanceRequest request) {
+
+        if (request.getEmployeeId() == null || request.getDate() == null) {
+            throw new IllegalArgumentException("EmployeeId and Date are required");
+        }
+
+        Employee employee = employeeRepository.findById(request.getEmployeeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+        Attendance attendance = attendanceRepository
+                .findByEmployeeIdAndDate(request.getEmployeeId(), request.getDate())
+                .orElseGet(() -> {
+                    Attendance newAttendance = new Attendance();
+                    newAttendance.setEmployee(employee);
+                    newAttendance.setDate(request.getDate());
+                    return newAttendance;
+                });
+
+        ZoneId zone = ZoneId.systemDefault();
+
+        if (request.getCheckInTime() != null) {
+            attendance.setCheckInTime(
+                    request.getCheckInTime()
+                            .atDate(request.getDate())
+                            .atZone(zone)
+                            .toInstant());
+        }
+
+        // Update Check-Out
+        if (request.getCheckOutTime() != null) {
+            attendance.setCheckOutTime(
+                    request.getCheckOutTime()
+                            .atDate(request.getDate())
+                            .atZone(zone)
+                            .toInstant());
+        }
+
+        // If both present → recalculate
+        if (attendance.getCheckInTime() != null && attendance.getCheckOutTime() != null) {
+            calculateFinalAttendance(attendance);
+        }
+
+        // Manual Status Override (optional)
+        if (request.getStatus() != null) {
+            try {
+                attendance.setStatus(
+                        Attendance.AttendanceStatus.valueOf(request.getStatus().toUpperCase()));
+            } catch (Exception e) {
+                throw new IllegalArgumentException("Invalid status value");
+            }
+        }
+
+        attendanceRepository.save(attendance);
+
+        sendNotification(employee, "Attendance Updated");
+
+        return DtoMapper.toDto(attendance);
     }
 
 }

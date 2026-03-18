@@ -1,10 +1,6 @@
 package com.hrms.hrm.service;
 
-import com.hrms.hrm.dto.AttendanceResponseDto;
-import com.hrms.hrm.dto.MonthlySummaryDto;
-import com.hrms.hrm.dto.WeeklyAdminResponseDto;
-import com.hrms.hrm.dto.WeeklySummaryDto;
-import com.hrms.hrm.dto.WeeklyTimelineDto;
+import com.hrms.hrm.dto.*;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -55,5 +51,11 @@ public interface AttendanceService {
     MonthlySummaryDto getAllMonthlyAttendance(int year, int month);
 
     WeeklySummaryDto getEmployeeWeeklySummary(UUID employeeId, LocalDate weekStart);
+
+
+    List<EmployeeTodayDto> getAllEmployeesTodayStatus();
+
+
+    AttendanceResponseDto updateAttendance(UpdateAttendanceRequest request);
 
 }
