@@ -144,6 +144,7 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         attendance.setCheckInTime(Instant.now());
         attendance.setStatus(Attendance.AttendanceStatus.ONLINE);
+        attendance.setLate(isLate(attendance));
         attendance.setLatitude(latitude);
         attendance.setLongitude(longitude);
         attendance.setLocationName(locationName);
@@ -1342,6 +1343,17 @@ public class AttendanceServiceImpl implements AttendanceService {
                         Attendance.AttendanceStatus.valueOf(request.getStatus().toUpperCase()));
             } catch (Exception e) {
                 throw new IllegalArgumentException("Invalid status value");
+            }
+        }
+
+        if (request.getStatus() == null && request.getCheckInTime() != null) {
+
+            LocalTime checkIn = request.getCheckInTime();
+
+            if (checkIn.isAfter(OFFICE_START_TIME)) {
+                attendance.setLate(true);
+            } else {
+                attendance.setLate(false);
             }
         }
 
