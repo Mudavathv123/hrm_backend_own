@@ -194,9 +194,9 @@ public class LeaveServiceImpl implements LeaveService {
                                 .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
 
 
-                if (leave.getAppliedOn().plusDays(2).isBefore(LocalDate.now())) {
-                        throw new IllegalStateException("Approval link expired");
-                }
+//                if (leave.getAppliedOn().plusDays(2).isBefore(LocalDate.now())) {
+//                        throw new IllegalStateException("Approval link expired");
+//                }
 
                 // Prevent duplicate actions
                 if (leave.getStatus() != LeaveStatus.PENDING) {
@@ -212,6 +212,11 @@ public class LeaveServiceImpl implements LeaveService {
                 String action = actionRequest.getAction().toUpperCase();
                 switch (action) {
                         case "APPROVE" -> {
+
+
+                                if (LocalDate.now().isAfter(leave.getAppliedOn().plusDays(2))) {
+                                        throw new IllegalStateException("Approval time expired. Cannot approve.");
+                                }
 
                                 UUID employeeId = leave.getEmployee().getId();
                                 int year = leave.getStartDate().getYear();
