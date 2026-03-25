@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/users")
@@ -41,8 +43,13 @@ public class UserController {
     }
 
     @PostMapping("/save-fcm-token")
-    public void saveFcmToken(@RequestBody String token) {
+    public ResponseEntity<?> saveFcmToken(@RequestBody Map<String, String> body) {
+
+        String token = body.get("token");
+
         userService.saveFcmToken(token);
+
+        return ResponseEntity.ok("Token saved");
     }
 
 }
