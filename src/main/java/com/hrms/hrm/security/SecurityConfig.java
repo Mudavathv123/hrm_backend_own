@@ -85,6 +85,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/avatars/**").permitAll()
 
+                        .requestMatchers(HttpMethod.POST,"/api/users/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/signup").hasRole("ADMIN")
                         .requestMatchers("/api/users/admin/**")
                         .hasRole("ADMIN")
