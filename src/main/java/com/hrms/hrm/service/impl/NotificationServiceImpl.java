@@ -7,7 +7,10 @@ import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.Notification;
 import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.NotificationRepository;
+import com.hrms.hrm.repository.UserRepository;
+import com.hrms.hrm.service.FcmService;
 import com.hrms.hrm.service.NotificationService;
+import com.hrms.hrm.model.User;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -27,6 +30,8 @@ public class NotificationServiceImpl implements NotificationService {
     private final EmployeeRepository employeeRepository;
     private final NotificationRepository notificationRepository;
     private final SimpMessagingTemplate messagingTemplate;
+    private final FcmService fcmService;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional
@@ -96,12 +101,28 @@ public class NotificationServiceImpl implements NotificationService {
                             dto);
                     log.debug("Notification sent via WebSocket to user: {}", receiverEmail);
                 }
+
+                userRepository.findByEmployee(receiver).ifPresent(user -> {
+                    if (user.getFcmToken() != null && !user.getFcmToken().isEmpty()) {
+                        fcmService.sendPushNotification(user.getFcmToken(), dto.getTitle(), dto.getMessage());
+                    }
+                });
             } else if (targetRole != null) {
 
                 messagingTemplate.convertAndSend(
                         "/topic/notifications/" + targetRole.name(),
                         dto);
                 log.debug("Notification sent via WebSocket to role: {}", targetRole.name());
+
+                try {
+                    User.Role roleEnum = User.Role.valueOf(targetRole.name());
+                    List<User> targetUsers = userRepository.findByRoleAndIsActiveTrueAndFcmTokenIsNotNull(roleEnum);
+                    targetUsers.forEach(user -> {
+                        fcmService.sendPushNotification(user.getFcmToken(), dto.getTitle(), dto.getMessage());
+                    });
+                } catch (IllegalArgumentException e) {
+                    log.warn("Could not map TargetRole to User.Role for FCM push: {}", targetRole.name());
+                }
             }
         } catch (Exception ex) {
 

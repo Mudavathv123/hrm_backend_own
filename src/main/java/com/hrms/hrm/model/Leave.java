@@ -55,6 +55,7 @@
         private double  days;
 
         @Column(name = "is_half_day")
+        @Builder.Default
         private Boolean halfDay = false;
 
         @Column(name = "action_by_id")

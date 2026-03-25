@@ -8,10 +8,7 @@ import com.hrms.hrm.dto.UpdateProfileResponseDto;
 import com.hrms.hrm.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -41,6 +38,11 @@ public class UserController {
 
         return ResponseEntity.ok(
                 ApiResponse.success(null, "Admin password updated successfully"));
+    }
+
+    @PostMapping("/save-fcm-token")
+    public void saveFcmToken(@RequestBody String token) {
+        userService.saveFcmToken(token);
     }
 
 }

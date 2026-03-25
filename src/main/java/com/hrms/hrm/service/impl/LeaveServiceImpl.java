@@ -6,6 +6,7 @@ import com.hrms.hrm.model.*;
 import com.hrms.hrm.model.Leave.LeaveStatus;
 import com.hrms.hrm.model.Leave.LeaveType;
 import com.hrms.hrm.repository.*;
+import com.hrms.hrm.service.FcmService;
 import com.hrms.hrm.service.LeaveEmailService;
 import com.hrms.hrm.service.LeaveService;
 import com.hrms.hrm.service.NotificationService;
@@ -35,6 +36,7 @@ public class LeaveServiceImpl implements LeaveService {
         private final AttendanceRepository attendanceRepository;
         private final HolidayRepository holidayRepository;
         private final LeaveEmailService leaveEmailService;
+        private final FcmService fcmService;
 
 
         private static final int MAX_CASUAL_LEAVES = 6;
@@ -147,7 +149,8 @@ public class LeaveServiceImpl implements LeaveService {
 //                        );
 //                });
 
-                String hrEmail = "hr@raynxsystems.in";
+//                String hrEmail = "hr@raynxsystems.in";
+                String hrEmail = "vinodmudavath30@gmail.com";
 
                 leaveEmailService.sendLeaveEmail(
                         hrEmail,
@@ -178,6 +181,21 @@ public class LeaveServiceImpl implements LeaveService {
                                                 .build();
 
                                 notificationService.sendNotification(notification);
+
+                                if (admin.getFcmToken() != null) {
+                                        fcmService.sendPushNotification(
+                                                admin.getFcmToken(),
+                                                "New Leave Request",
+                                                String.format(
+                                                        "%s %s applied for leave from %s to %s",
+                                                        employee.getFirstName(),
+                                                        employee.getLastName(),
+                                                        request.getStartDate(),
+                                                        request.getEndDate()
+                                                )
+                                        );
+                                }
+
                                 log.debug("Notification sent to admin userId: {}", admin.getId());
                         } catch (Exception e) {
                                 log.error("Failed to send leave notification to admin {}: {}", admin.getId(),
@@ -328,6 +346,25 @@ public class LeaveServiceImpl implements LeaveService {
                                         .build();
 
                         notificationService.sendNotification(notification);
+                        String title = "Leave " + leave.getStatus();
+                        String message = String.format(
+                                "Hello %s, your leave request (%s to %s) has been %s by %s.",
+                                leave.getEmployee().getFirstName(),
+                                leave.getStartDate(),
+                                leave.getEndDate(),
+                                leave.getStatus(),
+                                actor.getFirstName()
+                        );
+
+                        User user = userRepository.findByEmployee(leave.getEmployee()).orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+                        if (user != null && user.getFcmToken() != null) {
+                                fcmService.sendPushNotification(
+                                        user.getFcmToken(),
+                                        title,
+                                        message
+                                );
+                        }
                         log.debug("Leave action notification sent to employee: {}", leave.getEmployee().getId());
                 } catch (Exception e) {
                         log.error("Failed to send leave notification to employee: {}", e.getMessage(), e);

@@ -29,6 +29,8 @@ public interface UserRepository extends JpaRepository<User,Long> {
 
     List<User> findByRole(User.Role role);
 
+    List<User> findByRoleAndIsActiveTrueAndFcmTokenIsNotNull(User.Role role);
+
     @Transactional
     @Modifying
     @Query("UPDATE User u SET u.failedLoginAttempts =:attempts WHERE u.username =:username")

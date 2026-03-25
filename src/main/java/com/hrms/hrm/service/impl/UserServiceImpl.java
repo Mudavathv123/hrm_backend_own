@@ -155,5 +155,19 @@ public void changeAdminPassword(AdminPasswordChangeDto request) {
     userRepository.save(user);
 }
 
+    @Override
+    public void saveFcmToken(String token) {
+
+        // Get logged-in user email from SecurityContext
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setFcmToken(token);
+        userRepository.save(user);
+    }
 
 }
