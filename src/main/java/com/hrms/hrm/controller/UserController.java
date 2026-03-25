@@ -47,6 +47,7 @@ public class UserController {
 
         String token = body.get("token");
 
+
         userService.saveFcmToken(token);
 
         return ResponseEntity.ok("Token saved");
