@@ -59,7 +59,35 @@ public class LeaveServiceImpl implements LeaveService {
                         request.getEndDate()
                 );
 
-                LeaveType leaveType = LeaveType.valueOf(request.getLeaveType().toUpperCase());
+                if (request.getHalfDayType() != null) {
+
+                        Attendance attendance = attendanceRepository
+                                .findByEmployeeIdAndDate(employee.getId(), request.getStartDate())
+                                .orElse(null);
+
+                        if (attendance == null || attendance.getCheckInTime() == null) {
+                                throw new IllegalStateException("Half-day leave requires check-in");
+                        }
+                }
+
+
+                LeaveType leaveType;
+                try {
+                        leaveType = LeaveType.valueOf(request.getLeaveType().toUpperCase());
+                } catch (Exception e) {
+                        throw new IllegalArgumentException("Invalid leave type");
+                }
+
+                if (leaveType == LeaveType.CASUAL) {
+
+                        if (request.getHalfDayType() == null) {
+                                // Full day → must be prior
+                                if (!request.getStartDate().isAfter(LocalDate.now())) {
+                                        throw new IllegalArgumentException("Casual leave must be applied in advance");
+                                }
+                        }
+
+                }
 
                 Leave leave = Leave.builder()
                                 .employee(employee)
@@ -114,7 +142,12 @@ public class LeaveServiceImpl implements LeaveService {
                                 throw new IllegalArgumentException("Cannot apply half day leave on holidays");
                         }
 
-                        leave.setHalfDayType(Leave.HalfDayType.valueOf(request.getHalfDayType()));
+                        try {
+                                leave.setHalfDayType(Leave.HalfDayType.valueOf(request.getHalfDayType().toUpperCase()));
+                        } catch (Exception e) {
+                                throw new IllegalArgumentException("Invalid half day type");
+                        }
+
                         leave.setDays(0.5);
 
                 } else {
@@ -149,8 +182,8 @@ public class LeaveServiceImpl implements LeaveService {
 //                        );
 //                });
 
-//                String hrEmail = "hr@raynxsystems.in";
-                String hrEmail = "vinodmudavath30@gmail.com";
+                String hrEmail = "hr@raynxsystems.in";
+//                String hrEmail = "vinodmudavath30@gmail.com";
 
                 leaveEmailService.sendLeaveEmail(
                         hrEmail,
@@ -228,6 +261,8 @@ public class LeaveServiceImpl implements LeaveService {
                                 .orElseThrow(() -> new ResourceNotFoundException("Actor (Manager/HR/Admin) not found"));
 
                 String action = actionRequest.getAction().toUpperCase();
+                Leave unpaidLeave = null;
+
                 switch (action) {
                         case "APPROVE" -> {
 
@@ -248,24 +283,57 @@ public class LeaveServiceImpl implements LeaveService {
 
 //                                        double  remainingCL = (accruedCL + carryForwardCL) - usedCL;
 
-                                        double remainingCL = Math.floor(accruedCL + carryForwardCL - usedCL);
-                                        if (remainingCL < requestedDays) {
-
+                                        double remainingCL = Math.max(accruedCL + carryForwardCL - usedCL, 0);
+                                        if (remainingCL <= 0) {
+                                                // No balance → full unpaid
                                                 leave.setLeaveType(LeaveType.UNPAID);
+                                        }
 
-                                                log.info("Casual leave exceeded. Converted to UNPAID leave. Employee: {}", employeeId);
+                                        else if (remainingCL < requestedDays && remainingCL > 0) {
 
-                                                NotificationRequestDto notification = NotificationRequestDto.builder()
-                                                        .type("ALERT")
-                                                        .title("Leave Converted to Unpaid")
-                                                        .message("Your casual leave exceeded the allowed limit and has been converted to UNPAID leave.")
-                                                        .date(LocalDate.now())
-                                                        .senderId(actor.getId())
-                                                        .receiverId(leave.getEmployee().getId())
-                                                        .targetRole("ROLE_EMPLOYEE")
-                                                        .build();
+                                                double unpaidDays = requestedDays - remainingCL;
+                                                LocalDate originalEndDate = leave.getEndDate();
 
-                                                notificationService.sendNotification(notification);
+                                                // Handle paid portion
+                                                if (remainingCL >= 1) {
+
+                                                        LocalDate paidEndDate = leave.getStartDate()
+                                                                .plusDays((long) remainingCL - 1);
+
+                                                        leave.setEndDate(paidEndDate);
+                                                        leave.setDays(remainingCL);
+
+                                                        unpaidLeave = Leave.builder()
+                                                                .employee(leave.getEmployee())
+                                                                .startDate(paidEndDate.plusDays(1))
+                                                                .endDate(originalEndDate)
+                                                                .leaveType(LeaveType.UNPAID)
+                                                                .days(unpaidDays)
+                                                                .status(LeaveStatus.APPROVED)
+                                                                .appliedOn(leave.getAppliedOn())
+                                                                .reason("Auto-converted due to insufficient balance")
+                                                                .build();
+
+                                                } else {
+                                                        // remainingCL = 0.5 case
+
+                                                        leave.setEndDate(leave.getStartDate());
+                                                        leave.setDays(remainingCL);
+
+
+                                                        unpaidLeave = Leave.builder()
+                                                                .employee(leave.getEmployee())
+                                                                .startDate(leave.getStartDate().plusDays(1))
+                                                                .endDate(originalEndDate)
+                                                                .leaveType(LeaveType.UNPAID)
+                                                                .days(unpaidDays)
+                                                                .status(LeaveStatus.APPROVED)
+                                                                .appliedOn(leave.getAppliedOn())
+                                                                .reason("Auto-converted due to insufficient balance")
+                                                                .build();
+                                                }
+
+                                                leaveRepository.save(unpaidLeave);
                                         }
 
                                 } else if (leave.getLeaveType() == LeaveType.SICK) {
@@ -294,7 +362,24 @@ public class LeaveServiceImpl implements LeaveService {
 
                                 leave.setStatus(LeaveStatus.APPROVED);
 
-                                markAttendanceAsLeave(leave);
+
+                                if (unpaidLeave != null) {
+                                        markAttendanceAsLeave(leave);
+                                        markAttendanceAsLeave(unpaidLeave);
+                                        notificationService.sendNotification(
+                                                NotificationRequestDto.builder()
+                                                        .type("ALERT")
+                                                        .title("Partial Leave Converted")
+                                                        .message("Part of your leave has been converted to UNPAID due to insufficient balance.")
+                                                        .date(LocalDate.now())
+                                                        .senderId(actor.getId())
+                                                        .receiverId(leave.getEmployee().getId())
+                                                        .targetRole("ROLE_EMPLOYEE")
+                                                        .build()
+                                        );
+                                } else {
+                                        markAttendanceAsLeave(leave);
+                                }
                         }
                         case "REJECT" -> leave.setStatus(LeaveStatus.REJECTED);
                         case "CANCEL" -> leave.setStatus(LeaveStatus.CANCELLED);
@@ -425,52 +510,47 @@ public class LeaveServiceImpl implements LeaveService {
         private void markAttendanceAsLeave(Leave leave) {
 
                 Employee employee = leave.getEmployee();
-
                 LocalDate start = leave.getStartDate();
                 LocalDate end = leave.getEndDate();
 
                 for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
 
-                        // Skip weekends
                         boolean isWeekend =
                                 date.getDayOfWeek() == DayOfWeek.SATURDAY ||
                                         date.getDayOfWeek() == DayOfWeek.SUNDAY;
 
-                        boolean isHoliday =
-                                holidayRepository.existsByDate(date);
+                        boolean isHoliday = holidayRepository.existsByDate(date);
 
-                        if(isWeekend || isHoliday){
-                                continue;
-                        }
+                        if (isWeekend || isHoliday) continue;
 
                         Attendance attendance = attendanceRepository
-                                        .findByEmployeeIdAndDate(employee.getId(), date)
-                                        .orElse(new Attendance());
+                                .findByEmployeeIdAndDate(employee.getId(), date)
+                                .orElse(new Attendance());
 
                         attendance.setEmployee(employee);
                         attendance.setDate(date);
+
                         if (leave.getHalfDayType() != null) {
 
-                                attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_LEAVE);
-                                attendance.setWorkedTime("04:00");
+                                boolean hasWorked =
+                                        attendance.getCheckInTime() != null &&
+                                                attendance.getCheckOutTime() != null;
+
+                                if (hasWorked) {
+                                        attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_BOTH);
+                                        attendance.setWorkedTime("04:00");
+                                } else {
+                                        attendance.setStatus(Attendance.AttendanceStatus.UNPAID);
+                                }
 
                         } else {
-
                                 attendance.setStatus(Attendance.AttendanceStatus.ON_LEAVE);
                                 attendance.setWorkedTime("00:00");
                         }
-                        attendance.setTotalMinutes(0L);
-                        attendance.setBreakMinutes(0L);
-                        attendance.setOvertimeMinutes(0L);
-                        attendance.setCheckInTime(null);
-                        attendance.setCheckOutTime(null);
-                        attendance.setLate(false);
-                        attendance.setWorkMode(null);
 
                         attendanceRepository.save(attendance);
                 }
         }
-
 
         private double getUsedLeaves(UUID employeeId, LeaveType type, int year) {
 

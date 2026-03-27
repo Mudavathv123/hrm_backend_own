@@ -68,7 +68,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
                             SELECT COUNT(a)
                             FROM Attendance a
                             WHERE a.employee.id = :employeeId
-                              AND a.status IN ('PRESENT', 'ONLINE', 'HALF_DAY')
+                              AND a.status IN ('PRESENT', 'ONLINE', 'HALF_DAY', 'HALF_DAY_BOTH')
                               AND MONTH(a.date) = :month
                               AND YEAR(a.date) = :year
                         """)

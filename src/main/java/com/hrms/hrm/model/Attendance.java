@@ -84,7 +84,10 @@ public class Attendance {
         ON_LEAVE,
         WEEKEND,
         HOLIDAY,
-        HALF_DAY_LEAVE
+        HALF_DAY_LEAVE,
+        HALF_DAY_BOTH,
+        HALF_DAY_PRESENT,
+        UNPAID
     }
 
     public enum WorkMode {
