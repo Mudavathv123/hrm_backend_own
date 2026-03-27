@@ -725,7 +725,7 @@ public class LeaveServiceImpl implements LeaveService {
 
                         Attendance.AttendanceStatus status = attendance.getStatus();
 
-                        // ✅ FULL DAY LEAVE
+                        // FULL DAY LEAVE
                         if (halfDayType == null || halfDayType.isBlank()) {
 
                                 if (hasCheckIn || hasCheckOut ||
@@ -740,7 +740,7 @@ public class LeaveServiceImpl implements LeaveService {
                                 }
                         }
 
-                        // ✅ HALF DAY LEAVE
+                        // HALF DAY LEAVE
                         else {
 
                                 if (status == Attendance.AttendanceStatus.ON_LEAVE) {
@@ -755,6 +755,9 @@ public class LeaveServiceImpl implements LeaveService {
 //                                        );
 //                                }
 
+                                double workedHours = getWorkedHours(attendance.getWorkedTime());
+
+
                                 if ("AFTERNOON".equalsIgnoreCase(halfDayType)) {
 
                                         if (!hasCheckIn) {
@@ -763,13 +766,25 @@ public class LeaveServiceImpl implements LeaveService {
                                                 );
                                         }
 
+                                        if (workedHours > 6) {
+                                                throw new IllegalStateException(
+                                                        "Cannot apply half-day leave after working more than 6 hours on " + date
+                                                );
+                                        }
+
+                                        if (hasCheckOut && workedHours < 4) {
+                                                throw new IllegalStateException(
+                                                        "Minimum 4 hours required for half-day leave on " + date
+                                                );
+                                        }
+
                                         if (status == Attendance.AttendanceStatus.HALF_DAY_AFTERNOON) {
                                                 throw new IllegalStateException(
                                                         "Afternoon leave already applied for " + date
                                                 );
                                         }
-
-                                } else if ("MORNING".equalsIgnoreCase(halfDayType)) {
+                                }
+                                else if ("MORNING".equalsIgnoreCase(halfDayType)) {
 
                                         if (hasCheckIn) {
                                                 throw new IllegalStateException(
@@ -785,6 +800,16 @@ public class LeaveServiceImpl implements LeaveService {
                                 }
                         }
                 }
+        }
+
+        private double getWorkedHours(String workedTime) {
+                if (workedTime == null || workedTime.isBlank()) return 0;
+
+                String[] parts = workedTime.split(":");
+                int hours = Integer.parseInt(parts[0]);
+                int minutes = Integer.parseInt(parts[1]);
+
+                return hours + (minutes / 60.0);
         }
 
 }
