@@ -749,11 +749,11 @@ public class LeaveServiceImpl implements LeaveService {
                                         );
                                 }
 
-                                if (hasCheckIn && hasCheckOut) {
-                                        throw new IllegalStateException(
-                                                "Cannot apply half-day leave. Full attendance already exists for " + date
-                                        );
-                                }
+//                                if (hasCheckIn && hasCheckOut) {
+//                                        throw new IllegalStateException(
+//                                                "Cannot apply half-day leave. Full attendance already exists for " + date
+//                                        );
+//                                }
 
                                 if ("AFTERNOON".equalsIgnoreCase(halfDayType)) {
 
