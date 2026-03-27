@@ -16,6 +16,7 @@ import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -56,18 +57,24 @@ public class LeaveServiceImpl implements LeaveService {
                 validateAttendanceConflict(
                         employee.getId(),
                         request.getStartDate(),
-                        request.getEndDate()
+                        request.getEndDate(),
+                        request.getHalfDayType()
                 );
 
-                if (request.getHalfDayType() != null) {
+                if (request.getHalfDayType() != null && !request.getHalfDayType().isBlank()) {
 
                         Attendance attendance = attendanceRepository
                                 .findByEmployeeIdAndDate(employee.getId(), request.getStartDate())
                                 .orElse(null);
 
-                        if (attendance == null || attendance.getCheckInTime() == null) {
-                                throw new IllegalStateException("Half-day leave requires check-in");
+                        if ("AFTERNOON".equalsIgnoreCase(request.getHalfDayType())) {
+
+                                if (attendance == null || attendance.getCheckInTime() == null) {
+                                        throw new IllegalStateException("Check-in required for afternoon half-day leave");
+                                }
+
                         }
+
                 }
 
 
@@ -239,6 +246,7 @@ public class LeaveServiceImpl implements LeaveService {
                 return DtoMapper.toDto(savedLeave);
         }
 
+        @Transactional
         @Override
         public LeaveResponseDto actOnLeave(UUID leaveId, LeaveActionRequestDto actionRequest) {
                 Leave leave = leaveRepository.findById(leaveId)
@@ -263,6 +271,10 @@ public class LeaveServiceImpl implements LeaveService {
                 String action = actionRequest.getAction().toUpperCase();
                 Leave unpaidLeave = null;
 
+                UUID employeeId = leave.getEmployee().getId();
+                int year = leave.getStartDate().getYear();
+                double requestedDays = leave.getDays();
+
                 switch (action) {
                         case "APPROVE" -> {
 
@@ -271,9 +283,9 @@ public class LeaveServiceImpl implements LeaveService {
                                         throw new IllegalStateException("Approval time expired. Cannot approve.");
                                 }
 
-                                UUID employeeId = leave.getEmployee().getId();
-                                int year = leave.getStartDate().getYear();
-                                double requestedDays = leave.getDays();
+//                                UUID employeeId = leave.getEmployee().getId();
+//                                int year = leave.getStartDate().getYear();
+//                                double requestedDays = leave.getDays();
 
                                 if (leave.getLeaveType() == LeaveType.CASUAL) {
 
@@ -532,17 +544,21 @@ public class LeaveServiceImpl implements LeaveService {
 
                         if (leave.getHalfDayType() != null) {
 
-                                boolean hasWorked =
-                                        attendance.getCheckInTime() != null &&
-                                                attendance.getCheckOutTime() != null;
+                                boolean hasCheckIn = attendance.getCheckInTime() != null;
 
-                                if (hasWorked) {
-                                        attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_BOTH);
-                                        attendance.setWorkedTime("04:00");
-                                } else {
+                                if (!hasCheckIn) {
                                         attendance.setStatus(Attendance.AttendanceStatus.UNPAID);
-                                }
+                                        attendance.setWorkedTime("00:00");
+                                } else {
 
+                                        if (leave.getHalfDayType() == Leave.HalfDayType.MORNING) {
+                                                attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_AFTERNOON);
+                                                attendance.setWorkedTime("04:00");
+                                        } else {
+                                                attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_MORNING);
+                                                attendance.setWorkedTime("03:30");
+                                        }
+                                }
                         } else {
                                 attendance.setStatus(Attendance.AttendanceStatus.ON_LEAVE);
                                 attendance.setWorkedTime("00:00");
@@ -691,7 +707,10 @@ public class LeaveServiceImpl implements LeaveService {
                 return (int) Math.max(remaining, 0);
         }
 
-        private void validateAttendanceConflict(UUID employeeId, LocalDate start, LocalDate end) {
+        private void validateAttendanceConflict(UUID employeeId,
+                                                LocalDate start,
+                                                LocalDate end,
+                                                String halfDayType) {
 
                 for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
 
@@ -703,13 +722,80 @@ public class LeaveServiceImpl implements LeaveService {
                                 continue;
                         }
 
-                        if (attendance.getCheckInTime() != null ||  attendance.getCheckOutTime() != null ||
-                                attendance.getStatus() == Attendance.AttendanceStatus.PRESENT ||
-                                attendance.getStatus() == Attendance.AttendanceStatus.ON_LEAVE) {
+                        boolean hasCheckIn = attendance.getCheckInTime() != null;
+                        boolean hasCheckOut = attendance.getCheckOutTime() != null;
 
-                                throw new IllegalStateException(
-                                        "Leave cannot be applied because attendance already exists for " + date
-                                );
+                        Attendance.AttendanceStatus status = attendance.getStatus();
+
+
+                        if (halfDayType == null || halfDayType.isBlank()) {
+
+                                if (hasCheckIn || hasCheckOut ||
+                                        status == Attendance.AttendanceStatus.PRESENT ||
+                                        status == Attendance.AttendanceStatus.ON_LEAVE) {
+
+                                        throw new IllegalStateException(
+                                                "Cannot apply full-day leave. Attendance already exists for " + date
+                                        );
+                                }
+                        }
+
+
+                        else {
+
+
+                                if (hasCheckIn && hasCheckOut) {
+                                        throw new IllegalStateException(
+                                                "Cannot apply half-day leave. Full attendance already exists for " + date
+                                        );
+                                }
+
+
+                                if (status == Attendance.AttendanceStatus.ON_LEAVE) {
+                                        throw new IllegalStateException(
+                                                "Full-day leave already applied for " + date
+                                        );
+                                }
+
+
+                                if (status == Attendance.AttendanceStatus.HALF_DAY_BOTH) {
+                                        throw new IllegalStateException(
+                                                "Both half-days already marked for " + date
+                                        );
+                                }
+
+
+                                if ("AFTERNOON".equalsIgnoreCase(halfDayType)) {
+
+
+                                        if (!hasCheckIn) {
+                                                throw new IllegalStateException(
+                                                        "Check-in required to apply afternoon half-day leave on " + date
+                                                );
+                                        }
+
+
+                                        if (status == Attendance.AttendanceStatus.HALF_DAY_AFTERNOON) {
+                                                throw new IllegalStateException(
+                                                        "Afternoon half-day leave already applied for " + date
+                                                );
+                                        }
+
+                                } else if ("MORNING".equalsIgnoreCase(halfDayType)) {
+
+
+                                        if (status == Attendance.AttendanceStatus.HALF_DAY_MORNING) {
+                                                throw new IllegalStateException(
+                                                        "Morning half-day leave already applied for " + date
+                                                );
+                                        }
+
+                                        if (hasCheckIn) {
+                                                throw new IllegalStateException(
+                                                        "Cannot apply morning leave after check-in for " + date
+                                                );
+                                        }
+                                }
                         }
                 }
         }

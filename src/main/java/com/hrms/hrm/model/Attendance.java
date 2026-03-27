@@ -87,7 +87,9 @@ public class Attendance {
         HALF_DAY_LEAVE,
         HALF_DAY_BOTH,
         HALF_DAY_PRESENT,
-        UNPAID
+        UNPAID,
+        HALF_DAY_AFTERNOON,
+        HALF_DAY_MORNING
     }
 
     public enum WorkMode {
