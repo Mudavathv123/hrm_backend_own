@@ -718,21 +718,21 @@ public class LeaveServiceImpl implements LeaveService {
                                 .findByEmployeeIdAndDate(employeeId, date)
                                 .orElse(null);
 
-                        if (attendance == null) {
-                                continue;
-                        }
+                        if (attendance == null) continue;
 
                         boolean hasCheckIn = attendance.getCheckInTime() != null;
                         boolean hasCheckOut = attendance.getCheckOutTime() != null;
 
                         Attendance.AttendanceStatus status = attendance.getStatus();
 
-
+                        // ✅ FULL DAY LEAVE
                         if (halfDayType == null || halfDayType.isBlank()) {
 
                                 if (hasCheckIn || hasCheckOut ||
                                         status == Attendance.AttendanceStatus.PRESENT ||
-                                        status == Attendance.AttendanceStatus.ON_LEAVE) {
+                                        status == Attendance.AttendanceStatus.ON_LEAVE ||
+                                        status == Attendance.AttendanceStatus.HALF_DAY_MORNING ||
+                                        status == Attendance.AttendanceStatus.HALF_DAY_AFTERNOON) {
 
                                         throw new IllegalStateException(
                                                 "Cannot apply full-day leave. Attendance already exists for " + date
@@ -740,16 +740,8 @@ public class LeaveServiceImpl implements LeaveService {
                                 }
                         }
 
-
+                        // ✅ HALF DAY LEAVE
                         else {
-
-
-                                if (hasCheckIn && hasCheckOut) {
-                                        throw new IllegalStateException(
-                                                "Cannot apply half-day leave. Full attendance already exists for " + date
-                                        );
-                                }
-
 
                                 if (status == Attendance.AttendanceStatus.ON_LEAVE) {
                                         throw new IllegalStateException(
@@ -757,42 +749,37 @@ public class LeaveServiceImpl implements LeaveService {
                                         );
                                 }
 
-
-                                if (status == Attendance.AttendanceStatus.HALF_DAY_BOTH) {
+                                if (hasCheckIn && hasCheckOut) {
                                         throw new IllegalStateException(
-                                                "Both half-days already marked for " + date
+                                                "Cannot apply half-day leave. Full attendance already exists for " + date
                                         );
                                 }
 
-
                                 if ("AFTERNOON".equalsIgnoreCase(halfDayType)) {
-
 
                                         if (!hasCheckIn) {
                                                 throw new IllegalStateException(
-                                                        "Check-in required to apply afternoon half-day leave on " + date
+                                                        "Check-in required for afternoon half-day leave on " + date
                                                 );
                                         }
 
-
                                         if (status == Attendance.AttendanceStatus.HALF_DAY_AFTERNOON) {
                                                 throw new IllegalStateException(
-                                                        "Afternoon half-day leave already applied for " + date
+                                                        "Afternoon leave already applied for " + date
                                                 );
                                         }
 
                                 } else if ("MORNING".equalsIgnoreCase(halfDayType)) {
 
-
-                                        if (status == Attendance.AttendanceStatus.HALF_DAY_MORNING) {
-                                                throw new IllegalStateException(
-                                                        "Morning half-day leave already applied for " + date
-                                                );
-                                        }
-
                                         if (hasCheckIn) {
                                                 throw new IllegalStateException(
                                                         "Cannot apply morning leave after check-in for " + date
+                                                );
+                                        }
+
+                                        if (status == Attendance.AttendanceStatus.HALF_DAY_MORNING) {
+                                                throw new IllegalStateException(
+                                                        "Morning leave already applied for " + date
                                                 );
                                         }
                                 }
