@@ -13,18 +13,26 @@ import java.util.UUID;
 @Repository
 public interface EmployeeRepository extends JpaRepository<Employee, UUID> {
 
-    Employee findByEmail(String email);
+    // JOIN FETCH department so it loads in a single query
+    @Query("SELECT e FROM Employee e LEFT JOIN FETCH e.department WHERE e.email = :email")
+    Employee findByEmail(@Param("email") String email);
 
-    List<Employee> findByDepartment(Department department);
+    // JOIN FETCH department for department-filtered list
+    @Query("SELECT e FROM Employee e LEFT JOIN FETCH e.department WHERE e.department = :department")
+    List<Employee> findByDepartment(@Param("department") Department department);
 
+    // JOIN FETCH department in single query instead of N separate queries
+    @Query("SELECT e FROM Employee e LEFT JOIN FETCH e.department WHERE e.isActive = true")
     List<Employee> findAllByIsActiveTrue();
 
+    @Query("SELECT e FROM Employee e LEFT JOIN FETCH e.department WHERE e.isActive = false")
     List<Employee> findAllByIsActiveFalse();
 
     boolean existsByEmployeeId(String employeeId);
 
     @Query("""
             SELECT e FROM Employee e
+            LEFT JOIN FETCH e.department
             WHERE e.isActive = true
             AND e.dateOfBirth IS NOT NULL
             AND EXTRACT(MONTH FROM e.dateOfBirth) = :month

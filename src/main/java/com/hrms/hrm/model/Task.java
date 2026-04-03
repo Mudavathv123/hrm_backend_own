@@ -47,7 +47,7 @@ public class Task {
     @Column(name = "employee_name", nullable = false)
     private String employeeName;
     
-    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<FileAttachment> attachments;
 
     public enum TaskPriority {

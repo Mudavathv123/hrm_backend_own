@@ -17,31 +17,40 @@ import java.util.UUID;
 @Repository
 public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
 
-        List<Attendance> findByEmployeeId(UUID employeeId);
+        // JOIN FETCH employee to load in one query
+        @Query("SELECT a FROM Attendance a JOIN FETCH a.employee WHERE a.employee.id = :employeeId")
+        List<Attendance> findByEmployeeId(@Param("employeeId") UUID employeeId);
 
-        List<Attendance> findByDate(LocalDate date);
+        // JOIN FETCH employee for date-based list
+        @Query("SELECT a FROM Attendance a JOIN FETCH a.employee WHERE a.date = :date")
+        List<Attendance> findByDate(@Param("date") LocalDate date);
 
         boolean existsByEmployeeIdAndDate(UUID employeeId, LocalDate date);
 
-        @Query("SELECT a FROM Attendance a WHERE a.date = :date AND a.checkInTime IS NOT NULL AND a.checkOutTime IS NULL")
+        // JOIN FETCH employee — avoids N extra queries for each row
+        @Query("SELECT a FROM Attendance a JOIN FETCH a.employee " +
+               "WHERE a.date = :date AND a.checkInTime IS NOT NULL AND a.checkOutTime IS NULL")
         List<Attendance> findByDateAndCheckedInWithoutCheckout(@Param("date") LocalDate date);
 
-        List<Attendance> findByDateLessThanEqualOrderByDateDesc(LocalDate date);
+        // JOIN FETCH employee for ordered list
+        @Query("SELECT a FROM Attendance a JOIN FETCH a.employee " +
+               "WHERE a.date <= :date ORDER BY a.date DESC")
+        List<Attendance> findByDateLessThanEqualOrderByDateDesc(@Param("date") LocalDate date);
 
         Optional<Attendance> findByEmployeeIdAndDate(UUID employeeId, LocalDate date);
 
         Optional<Attendance> findFirstByEmployeeIdAndDate(UUID employeeId, LocalDate date);
 
-        // List<Attendance> findByEmployeeIdAndDateBetween(UUID employeeId, LocalDate
-        // start, LocalDate end);
-
-        // Object getWeeklyAttendance(UUID employeeId, LocalDate weekStart);
-
+        // JOIN FETCH employee for date-range list
+        @Query("SELECT a FROM Attendance a JOIN FETCH a.employee e " +
+               "WHERE e.id = :employeeId AND a.date BETWEEN :startDate AND :endDate")
         List<Attendance> findByEmployee_IdAndDateBetween(
-                        UUID employeeId,
-                        LocalDate startDate,
-                        LocalDate endDate);
+                        @Param("employeeId") UUID employeeId,
+                        @Param("startDate") LocalDate startDate,
+                        @Param("endDate") LocalDate endDate);
 
+        // Paginated — JOIN FETCH not allowed with pagination,
+        // employee is LAZY and only loaded when actually accessed
         Page<Attendance> findByEmployee_IdAndDateBetween(
                         UUID employeeId,
                         LocalDate start,
@@ -52,9 +61,11 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
                         UUID employeeId,
                         LocalDate date);
 
+        // JOIN FETCH employee
         @Query("""
                             SELECT a
                             FROM Attendance a
+                            JOIN FETCH a.employee
                             WHERE a.date = (
                                 SELECT MAX(a2.date)
                                 FROM Attendance a2
@@ -77,7 +88,9 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
                         @Param("month") int month,
                         @Param("year") int year);
 
-        @Query("SELECT a FROM Attendance a WHERE a.employee.id = :employeeId AND a.date BETWEEN :start AND :end")
+        // JOIN FETCH employee for weekly attendance
+        @Query("SELECT a FROM Attendance a JOIN FETCH a.employee " +
+               "WHERE a.employee.id = :employeeId AND a.date BETWEEN :start AND :end")
         List<Attendance> findWeeklyAttendance(
                         @Param("employeeId") UUID employeeId,
                         @Param("start") LocalDate start,

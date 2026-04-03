@@ -62,8 +62,9 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public List<EmployeeResponseDto> getAllEmployees() {
-        return employeeRepository.findAll().stream()
-                .filter(Employee::getIsActive)
+
+
+        return employeeRepository.findAllByIsActiveTrue().stream()
                 .map(DtoMapper::toDto)
                 .toList();
     }
@@ -406,18 +407,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             return 0L;
         }
 
-        return employeeRepository.findAllByIsActiveTrue()
-                .stream()
-                .filter(e -> e.getDateOfBirth() != null)
-                .filter(e -> e.getDateOfBirth().getMonthValue() == targetMonth)
-                .filter(e -> {
-
-                    if (targetMonth == currentMonth) {
-                        return e.getDateOfBirth().getDayOfMonth() >= today.getDayOfMonth();
-                    }
-                    return true;
-                })
-                .count();
+        return employeeRepository.countBirthdaysByMonth(targetMonth);
     }
 
     @Override

@@ -112,7 +112,7 @@ public class Payroll {
 
     private LocalDateTime approvedAt;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "approved_by")
     private User approvedBy;
 

@@ -25,23 +25,27 @@ public interface PayrollRepository extends JpaRepository<Payroll, UUID> {
 
     long countByStatus(Payroll.PayrollStatus string);
 
-    List<Payroll> findByEmployeeId(UUID employeeId);
+    // JOIN FETCH approvedBy so no extra SELECT per row
+    @Query("SELECT p FROM Payroll p LEFT JOIN FETCH p.approvedBy WHERE p.employeeId = :employeeId")
+    List<Payroll> findByEmployeeId(@Param("employeeId") UUID employeeId);
 
-    List<Payroll> findByStatus(PayrollStatus status);
+    // JOIN FETCH approvedBy
+    @Query("SELECT p FROM Payroll p LEFT JOIN FETCH p.approvedBy WHERE p.status = :status")
+    List<Payroll> findByStatus(@Param("status") PayrollStatus status);
 
     Page<Payroll> findAll(Pageable pageable);
 
     Page<Payroll> findByStatus(Payroll.PayrollStatus status, Pageable pageable);
 
+    // JOIN FETCH approvedBy
     @Query("""
-                SELECT p
-                FROM Payroll p
+                SELECT p FROM Payroll p
+                LEFT JOIN FETCH p.approvedBy
                 WHERE p.year = :year
             """)
     List<Payroll> findByYear(@Param("year") int year);
 
     List<Payroll> findByEmployeeIdAndYear(UUID employeeId, int year);
-
 
     @Query("""
 SELECT COALESCE(SUM(p.basicSalary),0)

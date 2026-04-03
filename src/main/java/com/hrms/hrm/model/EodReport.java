@@ -37,7 +37,7 @@ public class EodReport {
     private Status status;
 
     @Builder.Default
-    @OneToMany(mappedBy = "eodReport", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "eodReport", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<FileAttachment> attachments = new java.util.ArrayList<>();
 
     public enum Status {

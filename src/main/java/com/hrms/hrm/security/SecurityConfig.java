@@ -180,6 +180,25 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/notifications/**")
                         .authenticated()
 
+                        // ---------------- ANNOUNCEMENTS ----------------
+                        .requestMatchers(HttpMethod.POST, "/api/announcements")
+                        .hasAnyRole("ADMIN", "HR")
+
+                        .requestMatchers(HttpMethod.GET, "/api/announcements/all")
+                        .hasAnyRole("ADMIN", "HR")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/announcements/**")
+                        .hasAnyRole("ADMIN", "HR")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/announcements/**")
+                        .hasAnyRole("ADMIN", "HR")
+
+                        .requestMatchers(HttpMethod.PATCH, "/api/announcements/**")
+                        .hasAnyRole("ADMIN", "HR")
+
+                        .requestMatchers(HttpMethod.GET, "/api/announcements", "/api/announcements/**")
+                        .authenticated()
+
                         // ---------------- EOD ----------------
                         .requestMatchers(HttpMethod.POST, "/api/eod")
                         .hasAnyRole("EMPLOYEE", "HR", "TEAM_LEADER")

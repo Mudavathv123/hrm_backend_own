@@ -18,9 +18,17 @@ import java.util.UUID;
 @Repository
 public interface LeaveRepository extends JpaRepository<Leave, UUID> {
 
-  List<Leave> findByEmployeeId(UUID employeeId, org.springframework.data.domain.Sort sort);
+  // JOIN FETCH employee so all leave rows + their employees load in one query
+  @Query("SELECT l FROM Leave l JOIN FETCH l.employee WHERE l.employee.id = :employeeId " +
+         "ORDER BY l.appliedOn DESC")
+  List<Leave> findByEmployeeId(@Param("employeeId") UUID employeeId,
+                               org.springframework.data.domain.Sort sort);
 
-  List<Leave> findByStatus(Leave.LeaveStatus status, org.springframework.data.domain.Sort sort);
+  // JOIN FETCH employee so each status-filtered leave doesn't re-query employee
+  @Query("SELECT l FROM Leave l JOIN FETCH l.employee WHERE l.status = :status " +
+         "ORDER BY l.appliedOn DESC")
+  List<Leave> findByStatus(@Param("status") Leave.LeaveStatus status,
+                           org.springframework.data.domain.Sort sort);
 
   List<Leave> findByEmployeeIdAndStatus(UUID employeeId, LeaveStatus status);
 
