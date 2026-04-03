@@ -24,7 +24,7 @@ public class AnnouncementController {
     private final AnnouncementService announcementService;
     private final UserRepository userRepository;
 
-    @GetMapping
+    @GetMapping(value = {"", "/"})
     public List<AnnouncementDto> getAnnouncements(@RequestParam("empId") UUID empId, 
             @RequestParam(value = "role", required = false) User.Role role,
             @RequestParam(value = "departmentId", required = false) UUID departmentId) {
@@ -43,7 +43,7 @@ public class AnnouncementController {
     }
 
     // created announcements from this api
-    @PostMapping
+    @PostMapping(value = {"", "/"})
     public Announcement create(@Valid @RequestBody AnnouncementCreateDto dto) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         User currentUser = null;
