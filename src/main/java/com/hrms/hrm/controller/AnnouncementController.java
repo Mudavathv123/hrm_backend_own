@@ -42,6 +42,7 @@ public class AnnouncementController {
         return announcementService.getAllForAdmin();
     }
 
+    // created announcements from this api
     @PostMapping
     public Announcement create(@Valid @RequestBody AnnouncementCreateDto dto) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
