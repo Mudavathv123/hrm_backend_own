@@ -1365,4 +1365,23 @@ public class AttendanceServiceImpl implements AttendanceService {
         return DtoMapper.toDto(attendance);
     }
 
+    @Override
+    public void deleteAttendance(UUID employeeId, LocalDate date) {
+
+        if (employeeId == null || date == null) {
+            throw new IllegalArgumentException("EmployeeId and Date are required");
+        }
+
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+        Attendance attendance = attendanceRepository
+                .findByEmployeeIdAndDate(employeeId, date)
+                .orElseThrow(() -> new ResourceNotFoundException("Attendance not found"));
+
+        attendanceRepository.delete(attendance);
+
+        sendNotification(employee, "Attendance Deleted");
+    }
+
 }

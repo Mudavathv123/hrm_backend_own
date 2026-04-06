@@ -58,4 +58,6 @@ public interface AttendanceService {
 
     AttendanceResponseDto updateAttendance(UpdateAttendanceRequest request);
 
+    void deleteAttendance(UUID employeeId, LocalDate date);
+
 }

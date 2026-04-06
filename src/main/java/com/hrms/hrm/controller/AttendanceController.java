@@ -35,6 +35,7 @@ public class AttendanceController {
         }
 
         @PutMapping("/update")
+        @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
         public ResponseEntity<AttendanceResponseDto> updateAttendance(
                 @RequestBody UpdateAttendanceRequest request) {
 
@@ -244,6 +245,19 @@ public class AttendanceController {
         @GetMapping("/today/all-employees")
         public ResponseEntity<List<EmployeeTodayDto>> getAllEmployeesToday() {
                 return ResponseEntity.ok(attendanceService.getAllEmployeesTodayStatus());
+        }
+
+
+        @DeleteMapping("/delete")
+        @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+        public ResponseEntity<ApiResponse<String>> deleteAttendance(
+                @RequestParam UUID employeeId,
+                @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+
+                attendanceService.deleteAttendance(employeeId, date);
+
+                return ResponseEntity.ok(
+                        ApiResponse.success("Attendance deleted successfully"));
         }
 
 
