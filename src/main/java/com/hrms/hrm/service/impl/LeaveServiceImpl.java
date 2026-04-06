@@ -233,7 +233,8 @@ public class LeaveServiceImpl implements LeaveService {
                                                         employee.getLastName(),
                                                         request.getStartDate(),
                                                         request.getEndDate()
-                                                )
+                                                ),
+                                                "/leaves"
                                         );
                                 }
 
@@ -463,7 +464,8 @@ public class LeaveServiceImpl implements LeaveService {
                                 fcmService.sendPushNotification(
                                         user.getFcmToken(),
                                         title,
-                                        message
+                                        message,
+                                        "/leaves"
                                 );
                         }
                         log.debug("Leave action notification sent to employee: {}", leave.getEmployee().getId());
@@ -997,7 +999,8 @@ public class LeaveServiceImpl implements LeaveService {
                                 fcmService.sendPushNotification(
                                         user.getFcmToken(),
                                         "Leave Approved",
-                                        message
+                                        message,
+                                        "/leaves"
                                 );
                         }
 
