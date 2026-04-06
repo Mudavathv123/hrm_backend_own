@@ -151,6 +151,7 @@ public class TaskServiceImpl implements TaskService {
                                                 .senderId(senderId)
                                                 .receiverId(assignedEmployee.getId())
                                                 .targetRole("ROLE_EMPLOYEE")
+                                                .clickAction("/tasks")
                                                 .build());
 
                 log.info("Task created by {} and assigned to {}", senderName, assignedEmployee.getId());
@@ -244,9 +245,10 @@ public class TaskServiceImpl implements TaskService {
                                                 .date(LocalDate.now())
                                                 .message("Your task '" + updated.getTitle()
                                                                 + "' has been updated by " + senderName)
-                                                .senderId(senderId) // NULL if ADMIN
+                                                .senderId(senderId)
                                                 .receiverId(updated.getAssignedTo().getId())
                                                 .targetRole("ROLE_EMPLOYEE")
+                                                .clickAction("/tasks")
                                                 .build());
 
                 log.info("Task updated by {} - TaskID: {}", senderName, updated.getId());
@@ -303,6 +305,7 @@ public class TaskServiceImpl implements TaskService {
                                                                                         ? admin.getEmployee().getId()
                                                                                         : null)
                                                         .targetRole("ROLE_ADMIN")
+                                                        .clickAction("/tasks")
                                                         .build()));
 
                 } else {
@@ -317,9 +320,10 @@ public class TaskServiceImpl implements TaskService {
                                                         .message("Your task '" + task.getTitle()
                                                                         + "' updated to " + updated.getStatus()
                                                                         + " by " + senderName)
-                                                        .senderId(senderId) // null for ADMIN
+                                                        .senderId(senderId)
                                                         .receiverId(employee.getId())
                                                         .targetRole("ROLE_EMPLOYEE")
+                                                        .clickAction("/tasks")
                                                         .build());
                 }
 

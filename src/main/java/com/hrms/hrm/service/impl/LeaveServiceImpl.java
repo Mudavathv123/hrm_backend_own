@@ -218,6 +218,7 @@ public class LeaveServiceImpl implements LeaveService {
                                                 .senderId(employee.getId())
                                                 .receiverId(admin.getEmployee().getId())
                                                 .targetRole("ROLE_ADMIN")
+                                        .clickAction("/leaves")
                                                 .build();
 
                                 notificationService.sendNotification(notification);
@@ -366,6 +367,7 @@ public class LeaveServiceImpl implements LeaveService {
                                                         .senderId(actor.getId())
                                                         .receiverId(leave.getEmployee().getId())
                                                         .targetRole("ROLE_EMPLOYEE")
+                                                        .clickAction("/leaves")
                                                         .build();
 
                                                 notificationService.sendNotification(notification);
@@ -387,6 +389,7 @@ public class LeaveServiceImpl implements LeaveService {
                                                         .senderId(actor.getId())
                                                         .receiverId(leave.getEmployee().getId())
                                                         .targetRole("ROLE_EMPLOYEE")
+                                                        .clickAction("/leaves")
                                                         .build()
                                         );
                                 } else {
@@ -440,6 +443,7 @@ public class LeaveServiceImpl implements LeaveService {
                                         .senderId(actor.getId())
                                         .receiverId(leave.getEmployee().getId())
                                         .targetRole("ROLE_EMPLOYEE")
+                                .clickAction("/leaves")
                                         .build();
 
                         notificationService.sendNotification(notification);
@@ -980,6 +984,7 @@ public class LeaveServiceImpl implements LeaveService {
                                 .senderId(hr.getId())
                                 .receiverId(employee.getId())
                                 .targetRole("ROLE_EMPLOYEE")
+                                .clickAction("/leaves")
                                 .build();
 
                         notificationService.sendNotification(notification);

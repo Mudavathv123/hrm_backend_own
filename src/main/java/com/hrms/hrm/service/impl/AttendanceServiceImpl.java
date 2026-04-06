@@ -249,6 +249,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                             .message("Employee " + emp.getFirstName() + " " + emp.getLastName())
                             .senderId(emp.getId())
                             .targetRole("ROLE_ADMIN")
+                            .clickAction("/attendance")
                             .build());
         } catch (Exception e) {
             log.error("Notification failed", e);

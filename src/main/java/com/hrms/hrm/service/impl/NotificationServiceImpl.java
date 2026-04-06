@@ -104,7 +104,7 @@ public class NotificationServiceImpl implements NotificationService {
 
                 userRepository.findByEmployee(receiver).ifPresent(user -> {
                     if (user.getFcmToken() != null && !user.getFcmToken().isEmpty()) {
-                        fcmService.sendPushNotification(user.getFcmToken(), dto.getTitle(), dto.getMessage());
+                        fcmService.sendPushNotification(user.getFcmToken(), dto.getTitle(), dto.getMessage(), dto.getClickAction());
                     }
                 });
             } else if (targetRole != null) {
@@ -118,7 +118,7 @@ public class NotificationServiceImpl implements NotificationService {
                     User.Role roleEnum = User.Role.valueOf(targetRole.name());
                     List<User> targetUsers = userRepository.findByRoleAndIsActiveTrueAndFcmTokenIsNotNull(roleEnum);
                     targetUsers.forEach(user -> {
-                        fcmService.sendPushNotification(user.getFcmToken(), dto.getTitle(), dto.getMessage());
+                        fcmService.sendPushNotification(user.getFcmToken(), dto.getTitle(), dto.getMessage(), dto.getClickAction());
                     });
                 } catch (IllegalArgumentException e) {
                     log.warn("Could not map TargetRole to User.Role for FCM push: {}", targetRole.name());

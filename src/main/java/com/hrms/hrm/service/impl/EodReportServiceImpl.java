@@ -196,7 +196,7 @@ public class EodReportServiceImpl implements EodReportService {
                 .findById(UUID.fromString(report.getEmployeeId()))
                 .orElseThrow();
 
-        sendAdminNotification(emp, report.getDate(), "EOD Report Updated");
+        sendAdminNotification(emp, report.getDate(), "EOD Report Updated" );
 
         return DtoMapper.toDto(updated, fileStorageService);
     }

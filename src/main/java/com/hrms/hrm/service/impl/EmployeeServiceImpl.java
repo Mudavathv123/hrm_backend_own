@@ -123,6 +123,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                             .senderId(null)
                             .receiverId(null)
                             .targetRole("ROLE_ADMIN")
+                            .clickAction("/employees")
                             .build());
             log.info("Notification sent for new employee: {}", employee.getEmail());
         } catch (Exception e) {
@@ -211,6 +212,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                             .senderId(null)
                             .receiverId(null)
                             .targetRole("ROLE_ADMIN")
+                            .clickAction("/employees")
                             .build());
             log.info("Notification sent for updated employee: {}", employee.getEmail());
         } catch (Exception e) {
@@ -257,6 +259,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                             .senderId(null)
                             .receiverId(null)
                             .targetRole("ROLE_ADMIN")
+                            .clickAction("/employees")
                             .build());
         } catch (Exception e) {
             log.error("Notification failed for employee deactivation {}", employee.getEmail(), e);
