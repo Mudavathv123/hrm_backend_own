@@ -286,6 +286,7 @@ public class EodReportServiceImpl implements EodReportService {
                             .senderId(emp.getId())
                             .receiverId(admin.getEmployee().getId())
                             .targetRole("ROLE_ADMIN")
+                            .clickAction("/eod-report")
                             .build());
         });
     }
@@ -309,6 +310,7 @@ public class EodReportServiceImpl implements EodReportService {
                         .senderId(null)
                         .receiverId(emp.getId())
                         .targetRole(employeeUser.getRole().name())
+                        .clickAction("/eod-report")
                         .build());
     }
 

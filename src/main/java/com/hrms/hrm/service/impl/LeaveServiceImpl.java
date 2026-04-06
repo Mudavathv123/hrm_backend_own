@@ -366,7 +366,6 @@ public class LeaveServiceImpl implements LeaveService {
                                                         .senderId(actor.getId())
                                                         .receiverId(leave.getEmployee().getId())
                                                         .targetRole("ROLE_EMPLOYEE")
-                                                        .clickAction("/eod-report/" + report.getId())
                                                         .build();
 
                                                 notificationService.sendNotification(notification);
@@ -388,7 +387,6 @@ public class LeaveServiceImpl implements LeaveService {
                                                         .senderId(actor.getId())
                                                         .receiverId(leave.getEmployee().getId())
                                                         .targetRole("ROLE_EMPLOYEE")
-                                                        .clickAction("/eod-report/" + report.getId())
                                                         .build()
                                         );
                                 } else {
@@ -442,7 +440,6 @@ public class LeaveServiceImpl implements LeaveService {
                                         .senderId(actor.getId())
                                         .receiverId(leave.getEmployee().getId())
                                         .targetRole("ROLE_EMPLOYEE")
-                                        .clickAction("/eod-report/" + report.getId())
                                         .build();
 
                         notificationService.sendNotification(notification);
@@ -983,7 +980,6 @@ public class LeaveServiceImpl implements LeaveService {
                                 .senderId(hr.getId())
                                 .receiverId(employee.getId())
                                 .targetRole("ROLE_EMPLOYEE")
-                                .clickAction("/eod-report/" + report.getId())
                                 .build();
 
                         notificationService.sendNotification(notification);
