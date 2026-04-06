@@ -51,7 +51,12 @@ public class AnnouncementController {
             String email = ((UserDetails) auth.getPrincipal()).getUsername();
             currentUser = userRepository.findByEmail(email).orElse(null);
         }
-        return announcementService.createAnnouncement(dto, currentUser != null ? currentUser : new User());
+
+        if (currentUser == null) {
+            throw new RuntimeException("User not authenticated");
+        }
+
+        return announcementService.createAnnouncement(dto, currentUser);
     }
 
     @PatchMapping("/{id}/deactivate")

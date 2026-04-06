@@ -181,7 +181,7 @@ public class SecurityConfig {
                         .authenticated()
 
                         // ---------------- ANNOUNCEMENTS ----------------
-                        .requestMatchers(HttpMethod.POST, "/api/announcements", "/api/announcements/")
+                        .requestMatchers(HttpMethod.POST, "/api/announcements")
                         .hasAnyRole("ADMIN", "HR")
 
                         .requestMatchers(HttpMethod.GET, "/api/announcements/all")
