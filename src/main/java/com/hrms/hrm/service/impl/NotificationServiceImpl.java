@@ -56,7 +56,8 @@ public class NotificationServiceImpl implements NotificationService {
             notificationType = Notification.NotificationType.valueOf(req.getType().toUpperCase());
         } catch (IllegalArgumentException e) {
             log.warn("Invalid notification type: {}", req.getType());
-            throw new IllegalArgumentException("Invalid notification type. Must be one of: INFO, WARNING, ALERT");
+            throw new IllegalArgumentException("Invalid notification type. Must be one of: " +
+                    java.util.Arrays.toString(Notification.NotificationType.values()));
         }
 
         Notification.TargetRole targetRole = null;
@@ -68,7 +69,6 @@ public class NotificationServiceImpl implements NotificationService {
                 throw new IllegalArgumentException(
                         "Invalid target role. Allowed roles: " +
                                 java.util.Arrays.toString(Notification.TargetRole.values()));
-
             }
         }
 
@@ -93,7 +93,6 @@ public class NotificationServiceImpl implements NotificationService {
 
         try {
             if (receiver != null) {
-
                 String receiverEmail = receiver.getEmail();
                 if (receiverEmail != null && !receiverEmail.isEmpty()) {
                     messagingTemplate.convertAndSendToUser(
@@ -109,7 +108,6 @@ public class NotificationServiceImpl implements NotificationService {
                     }
                 });
             } else if (targetRole != null) {
-
                 messagingTemplate.convertAndSend(
                         "/topic/notifications/" + targetRole.name(),
                         dto);
@@ -118,15 +116,20 @@ public class NotificationServiceImpl implements NotificationService {
                 try {
                     User.Role roleEnum = User.Role.valueOf(targetRole.name());
                     List<User> targetUsers = userRepository.findByRoleAndIsActiveTrueAndFcmTokenIsNotNull(roleEnum);
-                    targetUsers.forEach(user -> {
-                        fcmService.sendPushNotification(user.getFcmToken(), dto.getTitle(), dto.getMessage(), dto.getClickAction());
-                    });
+
+                    List<String> tokens = targetUsers.stream()
+                            .map(User::getFcmToken)
+                            .filter(t -> t != null && !t.isBlank())
+                            .collect(Collectors.toList());
+
+                    if (!tokens.isEmpty()) {
+                        fcmService.sendPushNotificationToMultiple(tokens, dto.getTitle(), dto.getMessage(), dto.getClickAction());
+                    }
                 } catch (IllegalArgumentException e) {
                     log.warn("Could not map TargetRole to User.Role for FCM push: {}", targetRole.name());
                 }
             }
         } catch (Exception ex) {
-
             log.error(
                     "Failed to send WebSocket notification (ID: {}). Message will be available via REST endpoint. Error: {}",
                     saved.getId(), ex.getMessage(), ex);
@@ -137,7 +140,6 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public List<NotificationResponseDto> getUnreadNotifications(UUID employeeId) {
-        // ISSUE FIXED: Validate employee ID
         if (employeeId == null) {
             log.warn("Attempt to fetch unread notifications with null employeeId");
             return List.of();
@@ -152,7 +154,6 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public List<NotificationResponseDto> getNotificationsForUser(UUID employeeId) {
-        // ISSUE FIXED: Validate employee ID
         if (employeeId == null) {
             log.warn("Attempt to fetch notifications with null employeeId");
             throw new ResourceNotFoundException("Employee ID cannot be null");
@@ -174,7 +175,6 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public NotificationResponseDto markAsRead(UUID id) {
-
         if (id == null) {
             log.warn("Attempt to mark notification as read with null ID");
             throw new ResourceNotFoundException("Notification ID cannot be null");
@@ -194,8 +194,28 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    public void deleteNotification(UUID id) {
+    @Transactional
+    public void markAllAsRead(UUID employeeId) {
+        if (employeeId == null) {
+            log.warn("Attempt to mark all notifications as read with null employeeId");
+            throw new ResourceNotFoundException("Employee ID cannot be null");
+        }
 
+        int updatedCount = notificationRepository.markAllReadByReceiverId(employeeId);
+        log.info("Marked {} notifications as read for employee: {}", updatedCount, employeeId);
+    }
+
+    @Override
+    public long getUnreadCount(UUID employeeId) {
+        if (employeeId == null) {
+            log.warn("Attempt to get unread count with null employeeId");
+            return 0;
+        }
+        return notificationRepository.countUnreadByReceiverId(employeeId);
+    }
+
+    @Override
+    public void deleteNotification(UUID id) {
         if (id == null) {
             log.warn("Attempt to delete notification with null ID");
             throw new ResourceNotFoundException("Notification ID cannot be null");

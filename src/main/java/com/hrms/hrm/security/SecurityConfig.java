@@ -85,7 +85,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/avatars/**").permitAll()
 
-                        .requestMatchers(HttpMethod.POST,"/api/users/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/users/save-fcm-token").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/users/remove-fcm-token").authenticated()
                         .requestMatchers(HttpMethod.POST, "/auth/signup").hasRole("ADMIN")
                         .requestMatchers("/api/users/admin/**")
                         .hasRole("ADMIN")
@@ -172,13 +173,13 @@ public class SecurityConfig {
 
                         // ---------------- NOTIFICATIONS ----------------
                         .requestMatchers(HttpMethod.POST, "/api/notifications/**")
-                        .hasRole("HR")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/notifications/**")
-                        .hasAnyRole("ADMIN", "EMPLOYEE", "HR", "TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "EMPLOYEE", "HR", "TEAM_LEADER", "MANAGER")
 
                         .requestMatchers(HttpMethod.PATCH, "/api/notifications/**")
-                        .hasAnyRole("ADMIN", "HR", "EMPLOYEE", "TEAM_LEADER")
+                        .authenticated()
 
                         .requestMatchers(HttpMethod.GET, "/api/notifications/**")
                         .authenticated()

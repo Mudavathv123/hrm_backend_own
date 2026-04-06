@@ -23,6 +23,12 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success(null, "Token saved successfully"));
     }
 
+    @DeleteMapping("/remove-fcm-token")
+    public ResponseEntity<ApiResponse<?>> removeFcmToken() {
+        userService.removeFcmToken();
+        return ResponseEntity.ok(ApiResponse.success(null, "FCM token removed successfully"));
+    }
+
     @PutMapping("/update-profile")
     public ResponseEntity<ApiResponse<UpdateProfileResponseDto>> updateProfile(
             @RequestBody UpdateProfileRequestDto request) {

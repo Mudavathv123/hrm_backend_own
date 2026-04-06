@@ -170,4 +170,18 @@ public void changeAdminPassword(AdminPasswordChangeDto request) {
         userRepository.save(user);
     }
 
+    @Override
+    @Transactional
+    public void removeFcmToken() {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setFcmToken(null);
+        userRepository.save(user);
+    }
+
 }

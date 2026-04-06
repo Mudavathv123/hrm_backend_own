@@ -17,6 +17,10 @@ public interface NotificationService {
 
     NotificationResponseDto markAsRead(UUID notificationId);
 
+    void markAllAsRead(UUID employeeId);
+
+    long getUnreadCount(UUID employeeId);
+
     void deleteNotification(UUID id);
 
 }

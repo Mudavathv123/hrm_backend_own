@@ -40,7 +40,6 @@ public class NotificationController {
                         .body(ApiResponse.error("Authentication required", 401));
             }
 
-
             String email = authentication.getName();
             if (email == null || email.isEmpty()) {
                 log.warn("Authentication principal has no email");
@@ -48,13 +47,11 @@ public class NotificationController {
                         .body(ApiResponse.error("Authentication email not found", 401));
             }
 
-
             Employee sender = employeeRepository.findByEmail(email);
             if (sender == null) {
                 log.warn("Sender employee not found for email: {}", email);
                 throw new ResourceNotFoundException("Sender not found for email: " + email);
             }
-
 
             req.setSenderId(sender.getId());
 
@@ -82,7 +79,6 @@ public class NotificationController {
         try {
             log.info("Fetching notifications for authenticated user");
 
-
             if (authentication == null) {
                 log.warn("User notifications request without authentication");
                 return ResponseEntity.status(401)
@@ -90,7 +86,6 @@ public class NotificationController {
             }
 
             String email = authentication.getName();
-            
 
             if (email == null || email.isEmpty()) {
                 log.warn("Authentication principal has no email");
@@ -108,7 +103,6 @@ public class NotificationController {
             }
 
             UUID employeeId = user.getEmployee().getId();
-
 
             List<NotificationResponseDto> notifications = notificationService.getNotificationsForUser(employeeId);
             log.info("Retrieved {} notifications for user: {}", notifications.size(), email);
@@ -137,7 +131,6 @@ public class NotificationController {
             }
 
             String email = authentication.getName();
-            
 
             if (email == null || email.isEmpty()) {
                 log.warn("Authentication principal has no email");
@@ -166,10 +159,34 @@ public class NotificationController {
         }
     }
 
+    @GetMapping("/unread-count")
+    public ResponseEntity<ApiResponse<Long>> getUnreadCount(Authentication authentication) {
+        try {
+            if (authentication == null) {
+                return ResponseEntity.status(401)
+                        .body(ApiResponse.error("Authentication required", 401));
+            }
+
+            String email = authentication.getName();
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+            if (user.getEmployee() == null) {
+                return ResponseEntity.ok(ApiResponse.success(0L, "No notifications"));
+            }
+
+            long count = notificationService.getUnreadCount(user.getEmployee().getId());
+            return ResponseEntity.ok(ApiResponse.success(count, "Unread count retrieved"));
+        } catch (Exception e) {
+            log.error("Error fetching unread count: ", e);
+            return ResponseEntity.status(500)
+                    .body(ApiResponse.error("Failed to get unread count: " + e.getMessage(), 500));
+        }
+    }
+
     @PatchMapping("/{notificationId}/read")
     public ResponseEntity<ApiResponse<NotificationResponseDto>> markAsRead(@PathVariable UUID notificationId) {
         try {
-
             if (notificationId == null) {
                 log.warn("Mark as read request with null notification ID");
                 return ResponseEntity.status(400)
@@ -192,10 +209,34 @@ public class NotificationController {
         }
     }
 
+    @PatchMapping("/read-all")
+    public ResponseEntity<ApiResponse<String>> markAllAsRead(Authentication authentication) {
+        try {
+            if (authentication == null) {
+                return ResponseEntity.status(401)
+                        .body(ApiResponse.error("Authentication required", 401));
+            }
+
+            String email = authentication.getName();
+            User user = userRepository.findByEmail(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+            if (user.getEmployee() == null) {
+                return ResponseEntity.ok(ApiResponse.success("No notifications to mark"));
+            }
+
+            notificationService.markAllAsRead(user.getEmployee().getId());
+            return ResponseEntity.ok(ApiResponse.success("All notifications marked as read"));
+        } catch (Exception e) {
+            log.error("Error marking all notifications as read: ", e);
+            return ResponseEntity.status(500)
+                    .body(ApiResponse.error("Failed to mark all as read: " + e.getMessage(), 500));
+        }
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<String>> delete(@PathVariable UUID id) {
         try {
-
             if (id == null) {
                 log.warn("Delete notification request with null ID");
                 return ResponseEntity.status(400)

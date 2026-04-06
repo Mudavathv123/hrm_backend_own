@@ -66,7 +66,9 @@ public class Notification {
         ATTENDANCE,
         INFO,
         WARNING,
-        ALERT
+        ALERT,
+        BIRTHDAY,
+        ANNOUNCEMENT
     }
 
     public enum TargetRole {
