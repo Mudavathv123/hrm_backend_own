@@ -26,4 +26,6 @@ public class NotificationRequestDto {
     private LocalDate date;
 
     private UUID senderId;
+
+    private String clickAction;
 }
