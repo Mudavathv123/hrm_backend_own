@@ -49,6 +49,9 @@ jobs:
               --name hrms-container \
               -p 8080:8080 \
               --restart unless-stopped \
+              -e SPRING_DATASOURCE_URL=${{ secrets.DB_URL }} \
+              -e SPRING_DATASOURCE_USERNAME=${{ secrets.DB_USERNAME }} \
+              -e SPRING_DATASOURCE_PASSWORD=${{ secrets.DB_PASSWORD }} \
               -e S3_BUCKET_NAME=${{ secrets.S3_BUCKET_NAME }} \
               -e PAYROLL_BUCKET_NAME=${{ secrets.PAYROLL_BUCKET_NAME }} \
               -e AWS_CLOUDFRONT_DOMAIN=${{ secrets.AWS_CLOUDFRONT_DOMAIN }} \
