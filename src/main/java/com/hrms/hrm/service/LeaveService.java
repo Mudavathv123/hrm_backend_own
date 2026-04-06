@@ -23,5 +23,5 @@ public interface LeaveService {
 
     void deleteLeave(UUID leaveId);
 
-    LeaveResponseDto applyLeaveByHR(LeaveRequestDto request, UUID hrEmployeeId)
+    LeaveResponseDto applyLeaveByHR(LeaveRequestDto request, UUID hrEmployeeId);
 }
