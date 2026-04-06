@@ -812,7 +812,6 @@ public class LeaveServiceImpl implements LeaveService {
                 return hours + (minutes / 60.0);
         }
 
-
         @Override
         public LeaveResponseDto applyLeaveByHR(LeaveRequestDto request, UUID hrEmployeeId) {
 
@@ -826,9 +825,7 @@ public class LeaveServiceImpl implements LeaveService {
                 Employee hr = employeeRepository.findById(hrEmployeeId)
                         .orElseThrow(() -> new ResourceNotFoundException("HR not found"));
 
-                // Skip advance validation (HR can apply past leave)
-
-                // Still validate attendance conflicts
+                // Validate attendance conflicts
                 validateAttendanceConflict(
                         employee.getId(),
                         request.getStartDate(),
@@ -849,11 +846,11 @@ public class LeaveServiceImpl implements LeaveService {
                         .endDate(request.getEndDate())
                         .leaveType(leaveType)
                         .reason(request.getReason())
-                        .status(LeaveStatus.APPROVED) // HR directly approves
+                        .status(LeaveStatus.APPROVED)
                         .appliedOn(LocalDate.now())
                         .build();
 
-                // Handle half-day
+                // Handle half-day or full-day
                 if (request.getHalfDayType() != null && !request.getHalfDayType().isBlank()) {
 
                         if (!request.getStartDate().isEqual(request.getEndDate())) {
@@ -879,20 +876,132 @@ public class LeaveServiceImpl implements LeaveService {
                         throw new IllegalArgumentException("Leave already exists for selected date");
                 }
 
-                //  Mark action details
+                // CASUAL LEAVE BALANCE HANDLING =====
+                UUID employeeId = employee.getId();
+                int year = request.getStartDate().getYear();
+                double requestedDays = leave.getDays();
+
+                Leave unpaidLeave = null;
+
+                if (leaveType == LeaveType.CASUAL) {
+
+                        double usedCL = getUsedLeaves(employeeId, LeaveType.CASUAL, year);
+                        double accruedCL = calculateCasualAccruedLeaves();
+                        int carryForwardCL = getCarryForwardCasual(employeeId, year);
+
+                        double remainingCL = Math.max(accruedCL + carryForwardCL - usedCL, 0);
+
+                        if (remainingCL <= 0) {
+                                leave.setLeaveType(LeaveType.UNPAID);
+                        }
+
+                        else if (remainingCL < requestedDays) {
+
+                                double unpaidDays = requestedDays - remainingCL;
+                                LocalDate originalEndDate = leave.getEndDate();
+
+                                if (remainingCL >= 1) {
+
+                                        LocalDate paidEndDate = leave.getStartDate()
+                                                .plusDays((long) remainingCL - 1);
+
+                                        leave.setEndDate(paidEndDate);
+                                        leave.setDays(remainingCL);
+
+                                        unpaidLeave = Leave.builder()
+                                                .employee(employee)
+                                                .startDate(paidEndDate.plusDays(1))
+                                                .endDate(originalEndDate)
+                                                .leaveType(LeaveType.UNPAID)
+                                                .days(unpaidDays)
+                                                .status(LeaveStatus.APPROVED)
+                                                .appliedOn(LocalDate.now())
+                                                .reason("Auto-converted due to insufficient balance")
+                                                .build();
+
+                                } else {
+
+                                        leave.setEndDate(leave.getStartDate());
+                                        leave.setDays(remainingCL);
+
+                                        unpaidLeave = Leave.builder()
+                                                .employee(employee)
+                                                .startDate(leave.getStartDate().plusDays(1))
+                                                .endDate(originalEndDate)
+                                                .leaveType(LeaveType.UNPAID)
+                                                .days(unpaidDays)
+                                                .status(LeaveStatus.APPROVED)
+                                                .appliedOn(LocalDate.now())
+                                                .reason("Auto-converted due to insufficient balance")
+                                                .build();
+                                }
+                        }
+                }
+
+                // Set action details
                 leave.setActionById(hr.getId());
                 leave.setActionByName(hr.getFirstName() + " " + hr.getLastName());
                 leave.setActionOn(LocalDate.now());
 
+                // Save leave
                 Leave savedLeave = leaveRepository.save(leave);
 
-                // Mark attendance immediately
-                markAttendanceAsLeave(savedLeave);
+                if (unpaidLeave != null) {
+                        leaveRepository.save(unpaidLeave);
+                        markAttendanceAsLeave(savedLeave);
+                        markAttendanceAsLeave(unpaidLeave);
+                } else {
+                        markAttendanceAsLeave(savedLeave);
+                }
 
                 log.info("HR applied leave - Employee: {} | Period: {} to {}",
                         employee.getId(), request.getStartDate(), request.getEndDate());
 
+                // EMAIL NOTIFICATION
+                if (employee.getEmail() != null) {
+                        leaveEmailService.sendLeaveEmail(
+                                employee.getEmail(),
+                                savedLeave,
+                                hr.getFirstName() + " " + hr.getLastName(),
+                                "APPROVED"
+                        );
+                }
+
+                //  SYSTEM NOTIFICATION
+                try {
+                        String message = "Your leave has been approved by HR (" +
+                                hr.getFirstName() + ")";
+
+                        NotificationRequestDto notification = NotificationRequestDto.builder()
+                                .type("ALERT")
+                                .title("Leave Approved")
+                                .message(message)
+                                .date(LocalDate.now())
+                                .senderId(hr.getId())
+                                .receiverId(employee.getId())
+                                .targetRole("ROLE_EMPLOYEE")
+                                .build();
+
+                        notificationService.sendNotification(notification);
+
+                        // FCM PUSH
+                        User user = userRepository.findByEmployee(employee)
+                                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+                        if (user.getFcmToken() != null) {
+                                fcmService.sendPushNotification(
+                                        user.getFcmToken(),
+                                        "Leave Approved",
+                                        message
+                                );
+                        }
+
+                } catch (Exception e) {
+                        log.error("Failed to send notification: {}", e.getMessage(), e);
+                }
+
                 return DtoMapper.toDto(savedLeave);
         }
+
 
 }
