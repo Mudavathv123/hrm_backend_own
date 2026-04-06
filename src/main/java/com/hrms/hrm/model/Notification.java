@@ -57,6 +57,8 @@ public class Notification {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
+    private String clickAction;
+
     public enum NotificationType {
         TASK,
         EOD,

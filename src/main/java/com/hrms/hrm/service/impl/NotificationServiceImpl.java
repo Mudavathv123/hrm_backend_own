@@ -84,6 +84,7 @@ public class NotificationServiceImpl implements NotificationService {
                 .receiver(receiver)
                 .targetRole(targetRole)
                 .createdDate(now)
+                .clickAction(req.getClickAction())
                 .build();
 
         Notification saved = notificationRepository.save(n);
