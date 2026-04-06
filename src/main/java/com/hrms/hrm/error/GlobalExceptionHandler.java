@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Map;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -215,8 +217,18 @@ public class GlobalExceptionHandler {
 
                 ex.printStackTrace();
 
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                        .body(ApiResponse.error("Something went wrong. Please try again."));
+//                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                        .body(ApiResponse.error("Something went wrong. Please try again."));
+
+                log.error("Exception occurred: ", ex);
+
+                return ResponseEntity.status(500).body(
+                        (ApiResponse<?>) Map.of(
+                                "message", ex.getMessage(),
+                                "error", ex.getClass().getSimpleName(),
+                                "statusCode", 500
+                        )
+                );
         }
 
 
