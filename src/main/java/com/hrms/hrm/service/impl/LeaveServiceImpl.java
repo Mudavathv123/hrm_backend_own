@@ -812,4 +812,87 @@ public class LeaveServiceImpl implements LeaveService {
                 return hours + (minutes / 60.0);
         }
 
+
+        @Override
+        public LeaveResponseDto applyLeaveByHR(LeaveRequestDto request, UUID hrEmployeeId) {
+
+                if (request.getEndDate().isBefore(request.getStartDate())) {
+                        throw new IllegalArgumentException("End date cannot be before start date");
+                }
+
+                Employee employee = employeeRepository.findById(request.getEmployeeId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+                Employee hr = employeeRepository.findById(hrEmployeeId)
+                        .orElseThrow(() -> new ResourceNotFoundException("HR not found"));
+
+                // Skip advance validation (HR can apply past leave)
+
+                // Still validate attendance conflicts
+                validateAttendanceConflict(
+                        employee.getId(),
+                        request.getStartDate(),
+                        request.getEndDate(),
+                        request.getHalfDayType()
+                );
+
+                LeaveType leaveType;
+                try {
+                        leaveType = LeaveType.valueOf(request.getLeaveType().toUpperCase());
+                } catch (Exception e) {
+                        throw new IllegalArgumentException("Invalid leave type");
+                }
+
+                Leave leave = Leave.builder()
+                        .employee(employee)
+                        .startDate(request.getStartDate())
+                        .endDate(request.getEndDate())
+                        .leaveType(leaveType)
+                        .reason(request.getReason())
+                        .status(LeaveStatus.APPROVED) // HR directly approves
+                        .appliedOn(LocalDate.now())
+                        .build();
+
+                // Handle half-day
+                if (request.getHalfDayType() != null && !request.getHalfDayType().isBlank()) {
+
+                        if (!request.getStartDate().isEqual(request.getEndDate())) {
+                                throw new IllegalArgumentException("Half day leave must be single day");
+                        }
+
+                        leave.setHalfDayType(Leave.HalfDayType.valueOf(request.getHalfDayType().toUpperCase()));
+                        leave.setDays(0.5);
+
+                } else {
+                        int days = calculateWorkingDays(request.getStartDate(), request.getEndDate());
+                        leave.setDays(days);
+                }
+
+                // Prevent overlap
+                boolean overlap = leaveRepository.existsByEmployeeIdAndDateRange(
+                        employee.getId(),
+                        request.getStartDate(),
+                        request.getEndDate()
+                );
+
+                if (overlap) {
+                        throw new IllegalArgumentException("Leave already exists for selected date");
+                }
+
+                //  Mark action details
+                leave.setActionById(hr.getId());
+                leave.setActionByName(hr.getFirstName() + " " + hr.getLastName());
+                leave.setActionOn(LocalDate.now());
+
+                Leave savedLeave = leaveRepository.save(leave);
+
+                // Mark attendance immediately
+                markAttendanceAsLeave(savedLeave);
+
+                log.info("HR applied leave - Employee: {} | Period: {} to {}",
+                        employee.getId(), request.getStartDate(), request.getEndDate());
+
+                return DtoMapper.toDto(savedLeave);
+        }
+
 }

@@ -110,4 +110,12 @@ public class LeaveController {
                 ApiResponse.success("Leave deleted successfully")
         );
     }
+
+    @PostMapping("/apply-by-hr")
+    public LeaveResponseDto applyLeaveByHR(
+            @RequestBody LeaveRequestDto request,
+            @RequestParam UUID hrEmployeeId
+    ) {
+        return leaveService.applyLeaveByHR(request, hrEmployeeId);
+    }
 }

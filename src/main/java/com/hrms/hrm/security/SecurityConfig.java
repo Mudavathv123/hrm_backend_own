@@ -153,6 +153,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/leaves")
                         .hasAnyRole("EMPLOYEE", "TEAM_LEADER", "HR")
 
+                        .requestMatchers(HttpMethod.POST, "/api/leaves/apply-by-hr")
+                        .hasAnyRole("ADMIN", "HR")
+
                         .requestMatchers(HttpMethod.POST, "/api/leaves/*/action")
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 

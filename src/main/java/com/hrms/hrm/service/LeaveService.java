@@ -22,4 +22,6 @@ public interface LeaveService {
     LeaveSummaryDto getLeaveSummary();
 
     void deleteLeave(UUID leaveId);
+
+    LeaveResponseDto applyLeaveByHR(LeaveRequestDto request, UUID hrEmployeeId)
 }
