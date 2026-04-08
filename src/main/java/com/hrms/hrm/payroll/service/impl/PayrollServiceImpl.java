@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+import com.hrms.hrm.repository.*;
 import com.hrms.hrm.service.FileStorageService;
 import com.hrms.hrm.util.FileUtils;
 import org.springframework.data.domain.Page;
@@ -42,10 +43,6 @@ import com.hrms.hrm.payroll.repository.PayrollRepository;
 import com.hrms.hrm.payroll.repository.PayslipRepository;
 import com.hrms.hrm.payroll.repository.SalaryStructureRepository;
 import com.hrms.hrm.payroll.service.PayrollService;
-import com.hrms.hrm.repository.AttendanceRepository;
-import com.hrms.hrm.repository.EmployeeRepository;
-import com.hrms.hrm.repository.LeaveRepository;
-import com.hrms.hrm.repository.UserRepository;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -69,6 +66,7 @@ public class PayrollServiceImpl implements PayrollService {
         private final UserRepository userRepository;
         private final EmailService emailService;
         private final FileStorageService fileStorageService;
+        private final HolidayRepository holidayRepository;
 
         // private static final int WORKING_DAYS = 22;
 
@@ -110,7 +108,9 @@ public class PayrollServiceImpl implements PayrollService {
 
                 int weekendDays = calculateWeekendDays(monthStart, monthEnd);
 
-                int paidDays = presentDays + paidLeaveDays + weekendDays;
+                int holidayDays = holidayRepository.countHolidaysBetween(monthStart, monthEnd);
+
+                int paidDays = presentDays + paidLeaveDays + weekendDays + holidayDays;
 
                 if (paidDays <= 0) {
                         throw new PayrollException("Payroll cannot be generated when Paid Days is 0");
