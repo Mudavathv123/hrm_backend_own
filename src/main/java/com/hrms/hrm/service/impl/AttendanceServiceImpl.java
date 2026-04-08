@@ -1437,9 +1437,21 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             attendanceRepository.save(attendance);
 
-            AttendanceBreak b = new AttendanceBreak();
-            b.setAttendance(attendance);
-            breakRepository.save(b);
+
+            if (dto.getBreakStart() != null && dto.getBreakEnd() != null) {
+                AttendanceBreak b = new AttendanceBreak();
+                b.setAttendance(attendance);
+                b.setBreakStart(
+                        dto.getBreakStart().atDate(dto.getDate()).atZone(zone).toInstant()
+                );
+                b.setBreakEnd(
+                        dto.getBreakEnd().atDate(dto.getDate()).atZone(zone).toInstant()
+                );
+                b.setType(dto.getBreakType());
+                breakRepository.save(b);
+            }
+
+
         }
 
         sendNotification(employee, "Monthly Attendance Added");
