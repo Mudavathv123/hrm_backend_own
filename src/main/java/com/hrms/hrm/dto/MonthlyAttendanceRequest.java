@@ -1,4 +1,6 @@
 package com.hrms.hrm.dto;
+ 
+import com.hrms.hrm.model.AttendanceBreak;
 
 
 import lombok.Data;
@@ -23,5 +25,8 @@ public class MonthlyAttendanceRequest {
         private LocalTime checkIn;
         private LocalTime checkOut;
         private String status;
+        private LocalTime breakStart;
+        private LocalTime breakEnd;
+        private AttendanceBreak.BreakType breakType;
     }
 }

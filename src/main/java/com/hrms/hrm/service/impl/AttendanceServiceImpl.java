@@ -1434,13 +1434,19 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             attendance.setLate(dto.getCheckIn() != null &&
                     dto.getCheckIn().isAfter(OFFICE_START_TIME));
-
-            attendanceRepository.save(attendance);
-
-
+ 
+            attendance = attendanceRepository.save(attendance);
+ 
+ 
             if (dto.getBreakStart() != null && dto.getBreakEnd() != null) {
-                AttendanceBreak b = new AttendanceBreak();
-                b.setAttendance(attendance);
+                final Attendance finalAttendance = attendance;
+                AttendanceBreak b = breakRepository.findByAttendance(attendance)
+                        .orElseGet(() -> {
+                            AttendanceBreak newBreak = new AttendanceBreak();
+                            newBreak.setAttendance(finalAttendance);
+                            return newBreak;
+                        });
+ 
                 b.setBreakStart(
                         dto.getBreakStart().atDate(dto.getDate()).atZone(zone).toInstant()
                 );
