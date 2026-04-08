@@ -35,6 +35,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.*;
 import java.util.*;
@@ -1385,7 +1386,9 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
 
+
     @Override
+    @Transactional
     public void addEmployeeMonthlyAttendance(MonthlyAttendanceRequest request) {
 
         if (request.getEmployeeId() == null) {
@@ -1403,52 +1406,36 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             Attendance attendance = attendanceRepository
                     .findByEmployeeIdAndDate(request.getEmployeeId(), dto.getDate())
-                    .orElse(new Attendance());
+                    .orElseGet(Attendance::new);
 
             attendance.setEmployee(employee);
             attendance.setDate(dto.getDate());
 
-            // Check-In
             if (dto.getCheckIn() != null) {
                 attendance.setCheckInTime(
-                        dto.getCheckIn()
-                                .atDate(dto.getDate())
-                                .atZone(zone)
-                                .toInstant());
+                        dto.getCheckIn().atDate(dto.getDate()).atZone(zone).toInstant());
             }
 
-            // Check-Out
             if (dto.getCheckOut() != null) {
                 attendance.setCheckOutTime(
-                        dto.getCheckOut()
-                                .atDate(dto.getDate())
-                                .atZone(zone)
-                                .toInstant());
+                        dto.getCheckOut().atDate(dto.getDate()).atZone(zone).toInstant());
             }
 
             if (attendance.getCheckInTime() != null && attendance.getCheckOutTime() != null) {
                 calculateFinalAttendance(attendance);
             }
 
-
             if (dto.getStatus() != null) {
-                try {
-                    attendance.setStatus(
-                            Attendance.AttendanceStatus.valueOf(dto.getStatus().toUpperCase()));
-                } catch (Exception e) {
-                    throw new IllegalArgumentException("Invalid status: " + dto.getStatus());
-                }
+                attendance.setStatus(
+                        Attendance.AttendanceStatus.valueOf(dto.getStatus().toUpperCase()));
             }
 
-            // Late logic
-            if (dto.getCheckIn() != null) {
-                attendance.setLate(dto.getCheckIn().isAfter(OFFICE_START_TIME));
-            }
+            attendance.setLate(dto.getCheckIn() != null &&
+                    dto.getCheckIn().isAfter(OFFICE_START_TIME));
 
             attendanceRepository.save(attendance);
         }
 
         sendNotification(employee, "Monthly Attendance Added");
     }
-
 }
