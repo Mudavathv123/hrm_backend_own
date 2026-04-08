@@ -10,10 +10,7 @@ import com.hrms.hrm.error.InvalidLocationException;
 import com.hrms.hrm.error.LocationPermissionException;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.error.UserNotFoundException;
-import com.hrms.hrm.model.AllowedLocation;
-import com.hrms.hrm.model.Attendance;
-import com.hrms.hrm.model.Employee;
-import com.hrms.hrm.model.User;
+import com.hrms.hrm.model.*;
 import com.hrms.hrm.repository.AllowedLocationRepository;
 import com.hrms.hrm.repository.AttendanceBreakRepository;
 import com.hrms.hrm.repository.AttendanceRepository;
@@ -1406,9 +1403,14 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             Attendance attendance = attendanceRepository
                     .findByEmployeeIdAndDate(request.getEmployeeId(), dto.getDate())
-                    .orElseGet(Attendance::new);
+                    .orElseGet(() -> {
+                        Attendance a = new Attendance();
+                        a.setEmployee(employee);
+                        a.setDate(dto.getDate());
+                        return a;
+                    });
 
-            attendance.setEmployee(employee);
+//            attendance.setEmployee(employee);
             attendance.setDate(dto.getDate());
 
             if (dto.getCheckIn() != null) {
@@ -1434,6 +1436,10 @@ public class AttendanceServiceImpl implements AttendanceService {
                     dto.getCheckIn().isAfter(OFFICE_START_TIME));
 
             attendanceRepository.save(attendance);
+
+            AttendanceBreak b = new AttendanceBreak();
+            b.setAttendance(attendance);
+            breakRepository.save(b);
         }
 
         sendNotification(employee, "Monthly Attendance Added");
