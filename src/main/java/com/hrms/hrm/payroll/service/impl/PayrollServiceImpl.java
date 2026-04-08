@@ -305,14 +305,28 @@ public class PayrollServiceImpl implements PayrollService {
                                                         "Employee not found with id: " + payroll.getEmployeeId()));
 
                         return PayrollHistoryResponseDto.builder()
-                                        .payroll(payroll)
-                                        .firstName(employee.getFirstName())
-                                        .lastName(employee.getLastName())
-                                        .email(employee.getEmail())
-                                        .employeeCode(employee.getEmployeeId())
-                                        .department(employee.getDepartment().getName())
-                                        .designation(employee.getDesignation())
-                                        .build();
+                                .payrollId(payroll.getId())
+                                .employeeId(payroll.getEmployeeId())
+                                .month(payroll.getMonth())
+                                .year(payroll.getYear())
+                                .grossSalary(payroll.getGrossSalary())
+                                .netSalary(payroll.getNetSalary())
+                                .status(payroll.getStatus().name())
+                                .approvedAt(payroll.getApprovedAt())
+
+                                .approvedByName(
+                                        payroll.getApprovedBy() != null
+                                                ? payroll.getApprovedBy().getUsername()
+                                                : null
+                                )
+
+                                .firstName(employee.getFirstName())
+                                .lastName(employee.getLastName())
+                                .email(employee.getEmail())
+                                .employeeCode(employee.getEmployeeId())
+                                .department(employee.getDepartment().getName())
+                                .designation(employee.getDesignation())
+                                .build();
                 });
         }
 

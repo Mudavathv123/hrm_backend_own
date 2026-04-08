@@ -1335,7 +1335,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             calculateFinalAttendance(attendance);
         }
 
-        // Manual Status Override (optional)
+        // Manual Status Override
         if (request.getStatus() != null) {
             try {
                 attendance.setStatus(
