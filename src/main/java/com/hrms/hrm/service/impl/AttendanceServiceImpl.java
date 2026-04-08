@@ -1417,24 +1417,28 @@ public class AttendanceServiceImpl implements AttendanceService {
                 attendance.setCheckInTime(
                         dto.getCheckIn().atDate(dto.getDate()).atZone(zone).toInstant());
             }
-
+ 
             if (dto.getCheckOut() != null) {
                 attendance.setCheckOutTime(
                         dto.getCheckOut().atDate(dto.getDate()).atZone(zone).toInstant());
             }
-
+ 
+            // Save here to ensure entity is managed before calculateFinalAttendance (which performs DB queries)
+            attendance = attendanceRepository.save(attendance);
+ 
             if (attendance.getCheckInTime() != null && attendance.getCheckOutTime() != null) {
                 calculateFinalAttendance(attendance);
             }
-
+ 
             if (dto.getStatus() != null) {
                 attendance.setStatus(
                         Attendance.AttendanceStatus.valueOf(dto.getStatus().toUpperCase()));
             }
-
+ 
             attendance.setLate(dto.getCheckIn() != null &&
                     dto.getCheckIn().isAfter(OFFICE_START_TIME));
  
+            // Second save to capture status and late updates
             attendance = attendanceRepository.save(attendance);
  
  
