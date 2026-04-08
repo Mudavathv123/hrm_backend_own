@@ -45,4 +45,23 @@ public class EmployeeBankDetailsServiceImpl
 
         return bank;
     }
+
+
+    @Override
+    public EmployeeBankDetails updateBankDetails(UUID employeeId, EmployeeBankDetails request) {
+
+        EmployeeBankDetails existing = bankRepo.findByEmployeeId(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bank details not found"));
+
+        existing.setBankName(request.getBankName());
+        existing.setAccountNumber(request.getAccountNumber());
+        existing.setIfscCode(request.getIfscCode());
+        existing.setBranch(request.getBranch());
+        existing.setUan(request.getUan());
+        existing.setPan(request.getPan());
+
+        // existing.setApprovalStatus("PENDING");
+
+        return bankRepo.save(existing);
+    }
 }

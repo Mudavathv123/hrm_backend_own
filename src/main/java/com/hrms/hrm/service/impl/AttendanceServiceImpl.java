@@ -1384,4 +1384,71 @@ public class AttendanceServiceImpl implements AttendanceService {
         sendNotification(employee, "Attendance Deleted");
     }
 
+
+    @Override
+    public void addEmployeeMonthlyAttendance(MonthlyAttendanceRequest request) {
+
+        if (request.getEmployeeId() == null) {
+            throw new IllegalArgumentException("EmployeeId is required");
+        }
+
+        Employee employee = employeeRepository.findById(request.getEmployeeId())
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+        ZoneId zone = ZoneId.systemDefault();
+
+        for (MonthlyAttendanceRequest.DailyAttendanceDto dto : request.getRecords()) {
+
+            if (dto.getDate() == null) continue;
+
+            Attendance attendance = attendanceRepository
+                    .findByEmployeeIdAndDate(request.getEmployeeId(), dto.getDate())
+                    .orElse(new Attendance());
+
+            attendance.setEmployee(employee);
+            attendance.setDate(dto.getDate());
+
+            // Check-In
+            if (dto.getCheckIn() != null) {
+                attendance.setCheckInTime(
+                        dto.getCheckIn()
+                                .atDate(dto.getDate())
+                                .atZone(zone)
+                                .toInstant());
+            }
+
+            // Check-Out
+            if (dto.getCheckOut() != null) {
+                attendance.setCheckOutTime(
+                        dto.getCheckOut()
+                                .atDate(dto.getDate())
+                                .atZone(zone)
+                                .toInstant());
+            }
+
+            if (attendance.getCheckInTime() != null && attendance.getCheckOutTime() != null) {
+                calculateFinalAttendance(attendance);
+            }
+
+
+            if (dto.getStatus() != null) {
+                try {
+                    attendance.setStatus(
+                            Attendance.AttendanceStatus.valueOf(dto.getStatus().toUpperCase()));
+                } catch (Exception e) {
+                    throw new IllegalArgumentException("Invalid status: " + dto.getStatus());
+                }
+            }
+
+            // Late logic
+            if (dto.getCheckIn() != null) {
+                attendance.setLate(dto.getCheckIn().isAfter(OFFICE_START_TIME));
+            }
+
+            attendanceRepository.save(attendance);
+        }
+
+        sendNotification(employee, "Monthly Attendance Added");
+    }
+
 }

@@ -26,4 +26,6 @@ public interface PayrollService {
 
     List<DeductionSummaryDTO> getEmployeeMonthlyDeductionSummary(UUID employeeId, int month, int year);
 
+    void deletePayroll(UUID payrollId);
+
 }

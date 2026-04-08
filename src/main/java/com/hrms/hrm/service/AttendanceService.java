@@ -60,4 +60,6 @@ public interface AttendanceService {
 
     void deleteAttendance(UUID employeeId, LocalDate date);
 
+    void addEmployeeMonthlyAttendance(MonthlyAttendanceRequest request);
+
 }

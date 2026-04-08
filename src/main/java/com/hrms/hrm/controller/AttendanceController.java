@@ -260,5 +260,16 @@ public class AttendanceController {
                         ApiResponse.success("Attendance deleted successfully"));
         }
 
+        @PostMapping("/monthly/add")
+        @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+        public ResponseEntity<ApiResponse<String>> addEmployeeMonthlyAttendance(
+                @RequestBody MonthlyAttendanceRequest request) {
+
+                attendanceService.addEmployeeMonthlyAttendance(request);
+
+                return ResponseEntity.ok(
+                        ApiResponse.success("Monthly attendance added successfully"));
+        }
+
 
 }

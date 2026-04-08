@@ -10,4 +10,6 @@ public interface EmployeeBankDetailsService {
 
     EmployeeBankDetails getBankDetails(UUID employeeId);
 
+    EmployeeBankDetails updateBankDetails(UUID employeeId, EmployeeBankDetails request);
+
 }

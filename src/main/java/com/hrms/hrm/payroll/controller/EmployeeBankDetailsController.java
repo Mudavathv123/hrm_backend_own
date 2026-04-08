@@ -40,6 +40,15 @@ public class EmployeeBankDetailsController {
 
         return bankService.getBankDetails(employeeId);
     }
+
+    @PutMapping("/{employeeId}")
+    public EmployeeBankDetails updateBankDetails(
+            @PathVariable UUID employeeId,
+            @RequestBody EmployeeBankDetails request) {
+
+        return bankService.updateBankDetails(employeeId, request);
+    }
+
 //
 //    @PostMapping("/request-update")
 //    public EmployeeBankDetails requestUpdate(

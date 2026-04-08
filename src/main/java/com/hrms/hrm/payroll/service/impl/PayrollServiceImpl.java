@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.hrms.hrm.service.FileStorageService;
@@ -462,6 +463,43 @@ public class PayrollServiceImpl implements PayrollService {
                 log.info("Payroll {} approved by {}", payrollId, approver.getEmail());
 
         }
+
+
+        @Override
+        public void deletePayroll(UUID payrollId) {
+
+                Payroll payroll = payrollRepository.findById(payrollId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Payroll not found"));
+
+
+                log.warn("Deleting payroll (including PAID): {}", payrollId);
+
+                List<PayrollDeduction> deductions = payrollDeductionRepository.findByPayrollId(payrollId);
+                if (!deductions.isEmpty()) {
+                        payrollDeductionRepository.deleteAll(deductions);
+                }
+
+
+                Optional<PaySlip> paySlipOpt = payslipRepository.findByPayrollId(payrollId);
+                if (paySlipOpt.isPresent()) {
+                        PaySlip paySlip = paySlipOpt.get();
+
+                        if (paySlip.getPdfUrl() != null && !paySlip.getPdfUrl().isBlank()) {
+                                try {
+                                        fileStorageService.deleteFile(paySlip.getPdfUrl());
+                                } catch (Exception e) {
+                                        log.error("Failed to delete payslip file", e);
+                                }
+                        }
+
+                        payslipRepository.delete(paySlip);
+                }
+
+
+                payrollRepository.delete(payroll);
+        }
+
+
 
         @Override
         public List<DeductionSummaryDTO> getEmployeeYearlyDeductionSummary(UUID employeeId, int year) {
