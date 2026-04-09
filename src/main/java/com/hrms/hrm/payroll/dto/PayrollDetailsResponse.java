@@ -3,6 +3,7 @@ package com.hrms.hrm.payroll.dto;
 import java.math.BigDecimal;
 import java.util.UUID;
 
+import jakarta.persistence.Column;
 import lombok.Data;
 
 @Data
@@ -13,11 +14,6 @@ public class PayrollDetailsResponse {
 
     private int month;
     private int year;
-
-    private int workingDays;
-    private int presentDays;
-    private int paidLeaveDays;
-    private int unpaidLeaveDays;
 
     private Earnings earnings;
     private Deductions deductions;
@@ -31,6 +27,21 @@ public class PayrollDetailsResponse {
     private String bankAccountNumber;
     private String ifscCode;
     private String uanNumber;
+
+    private int totalWorkingDays;
+
+    private int workingDays;
+
+    private int presentDays;
+
+    private int paidLeaveDays;
+
+    private int unpaidLeaveDays;
+
+    private int paidDays;
+
+    private int lopDays;
+
 
     @Data
     public static class Earnings {

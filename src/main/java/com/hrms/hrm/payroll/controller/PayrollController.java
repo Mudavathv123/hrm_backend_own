@@ -103,10 +103,13 @@
             res.setEmployeeId(payroll.getEmployeeId());
             res.setMonth(payroll.getMonth());
             res.setYear(payroll.getYear());
+            res.setTotalWorkingDays(payroll.getTotalWorkingDays());
+            res.setPaidDays(payroll.getPaidDays());
             res.setWorkingDays(payroll.getWorkingDays());
             res.setPresentDays(payroll.getPresentDays());
             res.setPaidLeaveDays(payroll.getPaidLeaveDays());
             res.setUnpaidLeaveDays(payroll.getUnpaidLeaveDays());
+            res.setLopDays(payroll.getLopDays());
             res.setGrossSalary(payroll.getGrossSalary());
             res.setNetSalary(payroll.getNetSalary());
             res.setStatus(payroll.getStatus().name());
