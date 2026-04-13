@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -106,7 +107,17 @@ public class PerformanceServiceImpl implements PerformanceService {
         double score = 100.0;
         
         // 1. Attendance & Late Login Evaluation
-        List<Attendance> attendances = attendanceRepository.findByEmployeeId(target.getId());
+//        List<Attendance> attendances = attendanceRepository.findByEmployeeId(target.getId());
+        LocalDate joiningDate = target.getJoiningDate();
+
+        List<Attendance> attendances = attendanceRepository
+                .findByEmployeeIdAndDateAfter(target.getId(), joiningDate);
+        LocalDate today = LocalDate.now();
+
+        attendances = attendances.stream()
+                .filter(a -> !a.getDate().isAfter(today))
+                .toList();
+
         long lateCount = attendances.stream().filter(a -> Boolean.TRUE.equals(a.getLate()) || Boolean.TRUE.equals(a.getLateLogin())).count();
         long absentCount = attendances.stream().filter(a -> Attendance.AttendanceStatus.ABSENT.equals(a.getStatus())).count();
         
@@ -140,6 +151,11 @@ public class PerformanceServiceImpl implements PerformanceService {
 
         // Clamp final score
         score = Math.max(0.0, Math.min(100.0, score));
+
+        if (attendances.isEmpty()) {
+            review.setOverallScore(50.0);
+            return;
+        }
         
         review.setOverallScore(score);
         review.setGoalsTotal((int)totalTasks);

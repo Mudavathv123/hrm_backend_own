@@ -96,4 +96,7 @@ public interface AttendanceRepository extends JpaRepository<Attendance, UUID> {
                         @Param("start") LocalDate start,
                         @Param("end") LocalDate end);
 
+
+        List<Attendance> findByEmployeeIdAndDateAfter(UUID employeeId, LocalDate date);
+
 }
