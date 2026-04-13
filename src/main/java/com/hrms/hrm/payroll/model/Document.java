@@ -40,7 +40,7 @@ public class Document {
 
     private String s3Url;
 
-    private Long uploadedBy;
+    private UUID uploadedBy;
 
     private LocalDateTime uploadedAt;
 

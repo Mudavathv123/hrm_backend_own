@@ -22,6 +22,7 @@ public class TaskRequestDto {
     private String priority;
     private String assignedToEmployeeId;
     private LocalDate startDate;
+    private String projectName;
 
     private List<MultipartFile> attachments;
 

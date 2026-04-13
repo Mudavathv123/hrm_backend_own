@@ -6,6 +6,7 @@ import com.hrms.hrm.dto.UpdateProfileRequestDto;
 import com.hrms.hrm.dto.UpdateProfileResponseDto;
 import com.hrms.hrm.error.InactiveUserException;
 import com.hrms.hrm.error.ResourceNotFoundException;
+
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.EmployeeRepository;
@@ -33,6 +34,7 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmployeeRepository employeeRepository;
+
 
     @Override
     public UpdateProfileResponseDto updateProfile(UpdateProfileRequestDto request) {
@@ -105,6 +107,7 @@ public class UserServiceImpl implements UserService {
 
         employeeRepository.save(employee);
         userRepository.save(user);
+
     }
 
     @Transactional

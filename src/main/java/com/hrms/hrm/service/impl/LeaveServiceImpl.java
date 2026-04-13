@@ -973,6 +973,15 @@ public class LeaveServiceImpl implements LeaveService {
                         );
                 }
 
+                if (hr.getEmail() != null) {
+                        leaveEmailService.sendLeaveEmail(
+                                hr.getEmail(),
+                                savedLeave,
+                                hr.getFirstName() + " " + hr.getLastName(),
+                                "APPLIED_BY_HR"
+                        );
+                }
+
                 //  SYSTEM NOTIFICATION
                 try {
                         String message = "Your leave has been approved by HR (" +

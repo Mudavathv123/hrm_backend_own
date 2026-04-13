@@ -153,6 +153,7 @@ public class DtoMapper {
                                 .assignedToEmployeeId(task.getAssignedTo().getId())
                                 .assignedToEmployeeName(task.getEmployeeName())
                                 .employeeCode(task.getAssignedTo().getEmployeeId())
+                                .projectName(task.getProjectName())
                                 .attachments(
                                                 task.getAttachments() != null
                                                                 ? task.getAttachments().stream()

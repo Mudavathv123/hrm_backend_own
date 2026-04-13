@@ -8,6 +8,7 @@ import com.hrms.hrm.error.EmployeeAlreadyExistException;
 import com.hrms.hrm.error.FileUploadException;
 import com.hrms.hrm.error.InactiveEmployeeException;
 import com.hrms.hrm.error.ResourceNotFoundException;
+
 import com.hrms.hrm.model.Department;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
@@ -53,6 +54,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final DepartmentRepository departmentRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
+
 
     @Value("${aws.s3.bucket}")
     private String bucketName;
@@ -111,6 +113,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .build();
 
         userRepository.save(user);
+
 
         try {
             notificationService.sendNotification(

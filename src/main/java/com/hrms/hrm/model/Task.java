@@ -46,6 +46,9 @@ public class Task {
 
     @Column(name = "employee_name", nullable = false)
     private String employeeName;
+
+    @Column(name = "project_name")
+    private String projectName;
     
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<FileAttachment> attachments;

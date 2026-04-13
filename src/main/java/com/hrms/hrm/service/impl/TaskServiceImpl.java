@@ -95,6 +95,7 @@ public class TaskServiceImpl implements TaskService {
                                 .status(Task.TaskStatus.TODO)
                                 .assignedTo(assignedEmployee)
                                 .employeeName(assignedEmployee.getFirstName() + " " + assignedEmployee.getLastName())
+                                .projectName(request.getProjectName())
                                 .build();
 
                 Task savedTask = taskRepository.save(task);
@@ -209,6 +210,10 @@ public class TaskServiceImpl implements TaskService {
 
                         task.setAssignedTo(employee);
                         task.setEmployeeName(employee.getFirstName() + " " + employee.getLastName());
+                }
+
+                if (request.getProjectName() != null) {
+                        task.setProjectName(request.getProjectName());
                 }
 
                 // Add new attachments if provided
