@@ -61,6 +61,24 @@ public class PerformanceReview {
     @Column(name = "calibration_status")
     private String calibrationStatus;
 
+    @Column(name = "attendance_score")
+    private Double attendanceScore;
+
+    @Column(name = "tasks_score")
+    private Double tasksScore;
+
+    @Column(name = "eod_score")
+    private Double eodScore;
+
+    @Column(name = "attendance_remarks", length = 500)
+    private String attendanceRemarks;
+
+    @Column(name = "tasks_remarks", length = 500)
+    private String tasksRemarks;
+
+    @Column(name = "eod_remarks", length = 500)
+    private String eodRemarks;
+
     @ElementCollection
     @CollectionTable(name = "performance_review_strengths", joinColumns = @JoinColumn(name = "review_id"))
     @Column(name = "strength")
