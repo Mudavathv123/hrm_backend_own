@@ -939,7 +939,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                                 .title("Checkout Reminder")
                                 .message(message)
                                 .senderId(emp.getId())
-                                .targetUserId(emp.getId())
+                                .receiverId(emp.getId())
                                 .clickAction("/attendance")
                                 .build());
 
