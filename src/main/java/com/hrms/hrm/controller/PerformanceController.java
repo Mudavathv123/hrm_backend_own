@@ -1,8 +1,10 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
+import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.PerformanceReview;
 import com.hrms.hrm.model.User;
+import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.service.PerformanceService;
 import lombok.RequiredArgsConstructor;
@@ -20,10 +22,12 @@ public class PerformanceController {
 
     private final PerformanceService service;
     private final AuditLogService auditLogService;
+    private final UserRepository userRepository;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<PerformanceReview>>> getAll(Authentication authentication) {
-        User user = (User) authentication.getPrincipal();
+        User user = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         boolean isPrivileged = user.getRole() == User.Role.ROLE_ADMIN || 
                              user.getRole() == User.Role.ROLE_HR || 
                              user.getRole() == User.Role.ROLE_MANAGER ||
