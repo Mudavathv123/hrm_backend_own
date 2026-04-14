@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/audit-logs")
@@ -62,5 +63,15 @@ public class AuditLogController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=audit_logs.csv")
                 .contentType(MediaType.parseMediaType("text/csv"))
                 .body(data);
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Map<String, String>> deleteLog(@PathVariable UUID id) {
+        auditLogService.deleteAuditLog(id);
+        Map<String, String> response = new HashMap<>();
+        response.put("status", "success");
+        response.put("message", "Audit log deleted successfully");
+        return ResponseEntity.ok(response);
     }
 }

@@ -15,6 +15,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -72,5 +73,10 @@ public class AuditLogServiceImpl implements AuditLogService {
         } else {
             return auditLogRepository.findAllByOrderByTimestampDesc();
         }
+    }
+
+    @Override
+    public void deleteAuditLog(UUID id) {
+        auditLogRepository.deleteById(id);
     }
 }
