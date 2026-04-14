@@ -83,16 +83,16 @@ public class PerformanceServiceImpl implements PerformanceService {
     @Transactional
     public PerformanceReview updatePerformanceReview(UUID id, PerformanceReview reviewDetails) {
         PerformanceReview existing = getPerformanceReviewById(id);
-        existing.setEmployeeName(reviewDetails.getEmployeeName());
-        existing.setReviewer(reviewDetails.getReviewer());
-        existing.setReviewType(reviewDetails.getReviewType());
-        existing.setCycle(reviewDetails.getCycle());
-        existing.setStatus(reviewDetails.getStatus());
-        existing.setDueDate(reviewDetails.getDueDate());
-        existing.setNextReviewDate(reviewDetails.getNextReviewDate());
-        existing.setManagerComments(reviewDetails.getManagerComments());
-        existing.setStrengths(reviewDetails.getStrengths());
-        existing.setFocusAreas(reviewDetails.getFocusAreas());
+        if (reviewDetails.getEmployeeName() != null) existing.setEmployeeName(reviewDetails.getEmployeeName());
+        if (reviewDetails.getReviewer() != null) existing.setReviewer(reviewDetails.getReviewer());
+        if (reviewDetails.getReviewType() != null) existing.setReviewType(reviewDetails.getReviewType());
+        if (reviewDetails.getCycle() != null) existing.setCycle(reviewDetails.getCycle());
+        if (reviewDetails.getStatus() != null) existing.setStatus(reviewDetails.getStatus());
+        if (reviewDetails.getDueDate() != null) existing.setDueDate(reviewDetails.getDueDate());
+        if (reviewDetails.getNextReviewDate() != null) existing.setNextReviewDate(reviewDetails.getNextReviewDate());
+        if (reviewDetails.getManagerComments() != null) existing.setManagerComments(reviewDetails.getManagerComments());
+        if (reviewDetails.getStrengths() != null) existing.setStrengths(reviewDetails.getStrengths());
+        if (reviewDetails.getFocusAreas() != null) existing.setFocusAreas(reviewDetails.getFocusAreas());
         
         // Recalculate based on recent data
         calculateDynamicScore(existing);
