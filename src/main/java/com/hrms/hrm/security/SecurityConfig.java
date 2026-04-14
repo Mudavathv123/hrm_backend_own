@@ -225,6 +225,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/audit-logs/**")
                         .hasAnyRole("ADMIN", "HR")
 
+                        // ---------------- AI ----------------
+                        .requestMatchers("/api/ai/**")
+                        .authenticated()
+
                         // DEFAULT
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())
