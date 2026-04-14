@@ -549,21 +549,13 @@ public class LeaveServiceImpl implements LeaveService {
                         attendance.setDate(date);
 
                         if (leave.getHalfDayType() != null) {
-
                                 boolean hasCheckIn = attendance.getCheckInTime() != null;
 
                                 if (!hasCheckIn) {
-                                        attendance.setStatus(Attendance.AttendanceStatus.UNPAID);
+                                        attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_LEAVE);
                                         attendance.setWorkedTime("00:00");
                                 } else {
-
-                                        if (leave.getHalfDayType() == Leave.HalfDayType.MORNING) {
-                                                attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_AFTERNOON);
-                                                attendance.setWorkedTime("04:00");
-                                        } else {
-                                                attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_MORNING);
-                                                attendance.setWorkedTime("03:30");
-                                        }
+                                        attendance.setStatus(Attendance.AttendanceStatus.HALF_DAY_BOTH);
                                 }
                         } else {
                                 attendance.setStatus(Attendance.AttendanceStatus.ON_LEAVE);
