@@ -43,17 +43,36 @@ public class PerformanceServiceImpl implements PerformanceService {
 
     @Override
     public List<PerformanceReview> getAllPerformanceReviews() {
-        return repository.findAll();
+        return repository.findAll().stream()
+                .map(this::enrichAvatar)
+                .toList();
     }
 
     @Override
     public List<PerformanceReview> getPerformanceReviewsByEmployeeId(UUID employeeId) {
-        return repository.findByEmployeeId(employeeId);
+        return repository.findByEmployeeId(employeeId).stream()
+                .map(this::enrichAvatar)
+                .toList();
     }
 
     @Override
     public PerformanceReview getPerformanceReviewById(UUID id) {
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Performance Review not found"));
+        return enrichAvatar(repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Performance Review not found")));
+    }
+
+    /** Fills employeeAvatar from the Employee table if not already set. */
+    private PerformanceReview enrichAvatar(PerformanceReview review) {
+        if (review.getEmployeeAvatar() == null && review.getEmployeeId() != null) {
+            employeeRepository.findById(review.getEmployeeId()).ifPresent(emp -> {
+                String avatar = emp.getAvatar();
+                if (avatar == null || avatar.isBlank()) {
+                    avatar = "https://d1ujpx8cjlbvx.cloudfront.net/defaults/avatar.png";
+                }
+                review.setEmployeeAvatar(avatar);
+            });
+        }
+        return review;
     }
 
     @Override
