@@ -11,6 +11,7 @@ import com.hrms.hrm.repository.AttendanceRepository;
 import com.hrms.hrm.repository.EodReportRepository;
 import com.hrms.hrm.repository.TaskRepository;
 import com.hrms.hrm.service.PerformanceService;
+import com.hrms.hrm.service.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,9 +38,17 @@ public class PerformanceServiceImpl implements PerformanceService {
     @Autowired
     private TaskRepository taskRepository;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
     @Override
     public List<PerformanceReview> getAllPerformanceReviews() {
         return repository.findAll();
+    }
+
+    @Override
+    public List<PerformanceReview> getPerformanceReviewsByEmployeeId(UUID employeeId) {
+        return repository.findByEmployeeId(employeeId);
     }
 
     @Override
@@ -50,8 +59,24 @@ public class PerformanceServiceImpl implements PerformanceService {
     @Override
     @Transactional
     public PerformanceReview createPerformanceReview(PerformanceReview review) {
+        resolveEmployee(review);
         calculateDynamicScore(review);
-        return repository.save(review);
+        PerformanceReview saved = repository.save(review);
+        auditLogService.log("CREATE", "PERFORMANCE", "Created performance review cycle for " + saved.getEmployeeName());
+        return saved;
+    }
+
+    private void resolveEmployee(PerformanceReview review) {
+        if (review.getEmployeeName() != null && review.getEmployeeId() == null) {
+            List<Employee> allEmployees = employeeRepository.findAll();
+            for (Employee e : allEmployees) {
+                String fullName = e.getFirstName() + " " + e.getLastName();
+                if (fullName.equalsIgnoreCase(review.getEmployeeName())) {
+                    review.setEmployeeId(e.getId());
+                    break;
+                }
+            }
+        }
     }
 
     @Override
@@ -72,13 +97,17 @@ public class PerformanceServiceImpl implements PerformanceService {
         // Recalculate based on recent data
         calculateDynamicScore(existing);
         
-        return repository.save(existing);
+        PerformanceReview saved = repository.save(existing);
+        auditLogService.log("UPDATE", "PERFORMANCE", "Updated performance review for " + saved.getEmployeeName() + " (Score: " + saved.getOverallScore() + ")");
+        return saved;
     }
 
     @Override
     @Transactional
     public void deletePerformanceReview(UUID id) {
+        PerformanceReview review = getPerformanceReviewById(id);
         repository.deleteById(id);
+        auditLogService.log("DELETE", "PERFORMANCE", "Deleted performance review for " + review.getEmployeeName());
     }
 
     @Override

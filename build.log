@@ -1,0 +1,630 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< com.hrms:backend >--------------------------
+[INFO] Building backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 2 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ backend ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 214 source files with javac [debug release 17] to target\classes
+[INFO] Some messages have been simplified; recompile with -Xdiags:verbose to get full output
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/DepartmentServiceImpl.java:[9,28] cannot access com.hrms.hrm.service.AuditLogService
+  bad source file: D:\raynx_hrms\hrm_backend\src\main\java\com\hrms\hrm\service\AuditLogService.java
+    file does not contain class com.hrms.hrm.service.AuditLogService
+    Please remove or make sure it appears in the correct subdirectory of the sourcepath.
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/AuditLogService.java:[4,8] duplicate class: AuditLogService
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/DepartmentServiceImpl.java:[22,19] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.service.impl.DepartmentServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/OffboardingServiceImpl.java:[21,13] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.service.impl.OffboardingServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/PerformanceController.java:[20,19] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.controller.PerformanceController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/EmployeeServiceImpl.java:[58,19] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.service.impl.EmployeeServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/AuditLogServiceImpl.java:[22,45] cannot find symbol
+  symbol: class AuditLogService
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/OnboardingController.java:[20,19] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.controller.OnboardingController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/OnboardingServiceImpl.java:[21,13] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.service.impl.OnboardingServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/ProjectController.java:[20,19] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.controller.ProjectController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/AuditLogController.java:[20,19] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.controller.AuditLogController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/EmployeeController.java:[28,19] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.controller.EmployeeController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/ProjectServiceImpl.java:[21,13] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.service.impl.ProjectServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/PerformanceServiceImpl.java:[42,13] cannot find symbol
+  symbol:   class AuditLogService
+  location: class com.hrms.hrm.service.impl.PerformanceServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[44,38] cannot find symbol
+  symbol:   method getIsActive()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[48,33] cannot find symbol
+  symbol:   method getName()
+  location: variable request of type com.hrms.hrm.dto.UpdateProfileRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[49,30] cannot find symbol
+  symbol:   method getEmail()
+  location: variable request of type com.hrms.hrm.dto.UpdateProfileRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[52,40] cannot find symbol
+  symbol:   method builder()
+  location: class com.hrms.hrm.dto.UpdateProfileResponseDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[53,25] cannot find symbol
+  symbol:   method getId()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[54,28] cannot find symbol
+  symbol:   method getEmail()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[55,27] cannot find symbol
+  symbol:   method getUsername()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[63,38] cannot find symbol
+  symbol:   method getIsActive()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[67,45] cannot find symbol
+  symbol:   method getCurrentPassword()
+  location: variable request of type com.hrms.hrm.dto.ChangePasswordRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[67,72] cannot find symbol
+  symbol:   method getPassword()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[71,21] cannot find symbol
+  symbol:   method getNewPassword()
+  location: variable request of type com.hrms.hrm.dto.ChangePasswordRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[71,53] cannot find symbol
+  symbol:   method getConfirmPassword()
+  location: variable request of type com.hrms.hrm.dto.ChangePasswordRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[75,56] cannot find symbol
+  symbol:   method getNewPassword()
+  location: variable request of type com.hrms.hrm.dto.ChangePasswordRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[89,17] cannot find symbol
+  symbol:   method getId()
+  location: class com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[98,17] cannot find symbol
+  symbol:   method setIsActive(boolean)
+  location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[99,17] cannot find symbol
+  symbol:   method setResignationDate(java.time.LocalDate)
+  location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[100,17] cannot find symbol
+  symbol:   method setResignationReason(java.lang.String)
+  location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[105,13] cannot find symbol
+  symbol:   method setIsActive(boolean)
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[106,13] cannot find symbol
+  symbol:   method setLockedUntil(java.time.LocalDateTime)
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[119,17] cannot find symbol
+  symbol:   method setIsActive(boolean)
+  location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[120,17] cannot find symbol
+  symbol:   method setResignationDate(<nulltype>)
+  location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[121,17] cannot find symbol
+  symbol:   method setResignationReason(<nulltype>)
+  location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[126,13] cannot find symbol
+  symbol:   method setIsActive(boolean)
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[127,13] cannot find symbol
+  symbol:   method setLockedUntil(<nulltype>)
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[128,13] cannot find symbol
+  symbol:   method setFailedLoginAttempts(int)
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[147,13] cannot find symbol
+  symbol:   method getRole()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[152,41] cannot find symbol
+  symbol:   method getOldPassword()
+  location: variable request of type com.hrms.hrm.dto.AdminPasswordChangeDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[152,64] cannot find symbol
+  symbol:   method getPassword()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[157,52] cannot find symbol
+  symbol:   method getNewPassword()
+  location: variable request of type com.hrms.hrm.dto.AdminPasswordChangeDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[172,13] cannot find symbol
+  symbol:   method setFcmToken(java.lang.String)
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[186,13] cannot find symbol
+  symbol:   method setFcmToken(<nulltype>)
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[60,25] cannot find symbol
+  symbol:   method getEmployee()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[61,25] cannot find symbol
+  symbol:   variable log
+  location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[61,83] cannot find symbol
+  symbol:   method getEmail()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[65,48] cannot find symbol
+  symbol:   method getEmployee()
+  location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[72,66] cannot find symbol
+  symbol:   method getAssignedToEmployeeId()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[74,89] cannot find symbol
+  symbol:   method getAssignedToEmployeeId()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[83,44] cannot find symbol
+  symbol:   method getFirstName()
+  location: variable sender of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[84,42] cannot find symbol
+  symbol:   method getId()
+  location: variable sender of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[97,63] cannot find symbol
+  symbol:   method getFirstName()
+  location: variable assignedEmployee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[97,103] cannot find symbol
+  symbol:   method getLastName()
+  location: variable assignedEmployee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[89,33] cannot find symbol
+  symbol:   method builder()
+  location: class com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[90,47] cannot find symbol
+  symbol:   method getTitle()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[91,53] cannot find symbol
+  symbol:   method getDescription()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[93,49] cannot find symbol
+  symbol:   method getDueDate()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[94,76] cannot find symbol
+  symbol:   method getPriority()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[98,53] cannot find symbol
+  symbol:   method getProjectName()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[104,28] cannot find symbol
+  symbol:   method getAttachments()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[104,65] cannot find symbol
+  symbol:   method getAttachments()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[105,58] cannot find symbol
+  symbol:   method getAttachments()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[127,83] cannot find symbol
+  symbol:   method builder()
+  location: class com.hrms.hrm.model.FileAttachment
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[139,41] cannot find symbol
+  symbol:   variable log
+  location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[150,79] cannot find symbol
+  symbol:   method getTitle()
+  location: variable task of type com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[146,55] cannot find symbol
+  symbol:   method builder()
+  location: class com.hrms.hrm.dto.NotificationRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[153,77] cannot find symbol
+  symbol:   method getId()
+  location: variable assignedEmployee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[158,17] cannot find symbol
+  symbol:   variable log
+  location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[158,95] cannot find symbol
+  symbol:   method getId()
+  location: variable assignedEmployee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[183,53] cannot find symbol
+  symbol:   method getFirstName()
+  location: class com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[184,51] cannot find symbol
+  symbol:   method getId()
+  location: class com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[189,28] cannot find symbol
+  symbol:   method getTitle()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[190,46] cannot find symbol
+  symbol:   method getTitle()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[192,28] cannot find symbol
+  symbol:   method getDescription()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[193,52] cannot find symbol
+  symbol:   method getDescription()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[195,28] cannot find symbol
+  symbol:   method getStartDate()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[196,50] cannot find symbol
+  symbol:   method getStartDate()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[198,28] cannot find symbol
+  symbol:   method getDueDate()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[199,48] cannot find symbol
+  symbol:   method getDueDate()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[201,28] cannot find symbol
+  symbol:   method getPriority()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[202,75] cannot find symbol
+  symbol:   method getPriority()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[203,28] cannot find symbol
+  symbol:   method getAssignedToEmployeeId()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[206,74] cannot find symbol
+  symbol:   method getAssignedToEmployeeId()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[209,82] cannot find symbol
+  symbol:   method getAssignedToEmployeeId()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[211,29] cannot find symbol
+  symbol:   method setAssignedTo(com.hrms.hrm.model.Employee)
+  location: variable task of type com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[212,54] cannot find symbol
+  symbol:   method getFirstName()
+  location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[212,86] cannot find symbol
+  symbol:   method getLastName()
+  location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[215,28] cannot find symbol
+  symbol:   method getProjectName()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[216,52] cannot find symbol
+  symbol:   method getProjectName()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[220,28] cannot find symbol
+  symbol:   method getAttachments()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[220,65] cannot find symbol
+  symbol:   method getAttachments()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[221,58] cannot find symbol
+  symbol:   method getAttachments()
+  location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[226,83] cannot find symbol
+  symbol:   method builder()
+  location: class com.hrms.hrm.model.FileAttachment
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[238,41] cannot find symbol
+  symbol:   variable log
+  location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[251,81] cannot find symbol
+  symbol:   method getTitle()
+  location: variable updated of type com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[247,55] cannot find symbol
+  symbol:   method builder()
+  location: class com.hrms.hrm.dto.NotificationRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[254,68] cannot find symbol
+  symbol:   method getAssignedTo()
+  location: variable updated of type com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[259,17] cannot find symbol
+  symbol:   variable log
+  location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[INFO] 100 errors 
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.797 s
+[INFO] Finished at: 2026-04-14T10:31:40+05:30
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.11.0:compile (default-compile) on project backend: Compilation failure: Compilation failure: 
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/DepartmentServiceImpl.java:[9,28] cannot access com.hrms.hrm.service.AuditLogService
+[ERROR]   bad source file: D:\raynx_hrms\hrm_backend\src\main\java\com\hrms\hrm\service\AuditLogService.java
+[ERROR]     file does not contain class com.hrms.hrm.service.AuditLogService
+[ERROR]     Please remove or make sure it appears in the correct subdirectory of the sourcepath.
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/AuditLogService.java:[4,8] duplicate class: AuditLogService
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/DepartmentServiceImpl.java:[22,19] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.service.impl.DepartmentServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/OffboardingServiceImpl.java:[21,13] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.service.impl.OffboardingServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/PerformanceController.java:[20,19] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.controller.PerformanceController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/EmployeeServiceImpl.java:[58,19] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.service.impl.EmployeeServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/AuditLogServiceImpl.java:[22,45] cannot find symbol
+[ERROR]   symbol: class AuditLogService
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/OnboardingController.java:[20,19] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.controller.OnboardingController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/OnboardingServiceImpl.java:[21,13] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.service.impl.OnboardingServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/ProjectController.java:[20,19] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.controller.ProjectController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/AuditLogController.java:[20,19] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.controller.AuditLogController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/controller/EmployeeController.java:[28,19] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.controller.EmployeeController
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/ProjectServiceImpl.java:[21,13] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.service.impl.ProjectServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/PerformanceServiceImpl.java:[42,13] cannot find symbol
+[ERROR]   symbol:   class AuditLogService
+[ERROR]   location: class com.hrms.hrm.service.impl.PerformanceServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[44,38] cannot find symbol
+[ERROR]   symbol:   method getIsActive()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[48,33] cannot find symbol
+[ERROR]   symbol:   method getName()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.UpdateProfileRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[49,30] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.UpdateProfileRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[52,40] cannot find symbol
+[ERROR]   symbol:   method builder()
+[ERROR]   location: class com.hrms.hrm.dto.UpdateProfileResponseDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[53,25] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[54,28] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[55,27] cannot find symbol
+[ERROR]   symbol:   method getUsername()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[63,38] cannot find symbol
+[ERROR]   symbol:   method getIsActive()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[67,45] cannot find symbol
+[ERROR]   symbol:   method getCurrentPassword()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.ChangePasswordRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[67,72] cannot find symbol
+[ERROR]   symbol:   method getPassword()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[71,21] cannot find symbol
+[ERROR]   symbol:   method getNewPassword()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.ChangePasswordRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[71,53] cannot find symbol
+[ERROR]   symbol:   method getConfirmPassword()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.ChangePasswordRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[75,56] cannot find symbol
+[ERROR]   symbol:   method getNewPassword()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.ChangePasswordRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[89,17] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: class com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[98,17] cannot find symbol
+[ERROR]   symbol:   method setIsActive(boolean)
+[ERROR]   location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[99,17] cannot find symbol
+[ERROR]   symbol:   method setResignationDate(java.time.LocalDate)
+[ERROR]   location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[100,17] cannot find symbol
+[ERROR]   symbol:   method setResignationReason(java.lang.String)
+[ERROR]   location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[105,13] cannot find symbol
+[ERROR]   symbol:   method setIsActive(boolean)
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[106,13] cannot find symbol
+[ERROR]   symbol:   method setLockedUntil(java.time.LocalDateTime)
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[119,17] cannot find symbol
+[ERROR]   symbol:   method setIsActive(boolean)
+[ERROR]   location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[120,17] cannot find symbol
+[ERROR]   symbol:   method setResignationDate(<nulltype>)
+[ERROR]   location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[121,17] cannot find symbol
+[ERROR]   symbol:   method setResignationReason(<nulltype>)
+[ERROR]   location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[126,13] cannot find symbol
+[ERROR]   symbol:   method setIsActive(boolean)
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[127,13] cannot find symbol
+[ERROR]   symbol:   method setLockedUntil(<nulltype>)
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[128,13] cannot find symbol
+[ERROR]   symbol:   method setFailedLoginAttempts(int)
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[147,13] cannot find symbol
+[ERROR]   symbol:   method getRole()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[152,41] cannot find symbol
+[ERROR]   symbol:   method getOldPassword()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.AdminPasswordChangeDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[152,64] cannot find symbol
+[ERROR]   symbol:   method getPassword()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[157,52] cannot find symbol
+[ERROR]   symbol:   method getNewPassword()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.AdminPasswordChangeDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[172,13] cannot find symbol
+[ERROR]   symbol:   method setFcmToken(java.lang.String)
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/UserServiceImpl.java:[186,13] cannot find symbol
+[ERROR]   symbol:   method setFcmToken(<nulltype>)
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[60,25] cannot find symbol
+[ERROR]   symbol:   method getEmployee()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[61,25] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[61,83] cannot find symbol
+[ERROR]   symbol:   method getEmail()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[65,48] cannot find symbol
+[ERROR]   symbol:   method getEmployee()
+[ERROR]   location: variable user of type com.hrms.hrm.model.User
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[72,66] cannot find symbol
+[ERROR]   symbol:   method getAssignedToEmployeeId()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[74,89] cannot find symbol
+[ERROR]   symbol:   method getAssignedToEmployeeId()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[83,44] cannot find symbol
+[ERROR]   symbol:   method getFirstName()
+[ERROR]   location: variable sender of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[84,42] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable sender of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[97,63] cannot find symbol
+[ERROR]   symbol:   method getFirstName()
+[ERROR]   location: variable assignedEmployee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[97,103] cannot find symbol
+[ERROR]   symbol:   method getLastName()
+[ERROR]   location: variable assignedEmployee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[89,33] cannot find symbol
+[ERROR]   symbol:   method builder()
+[ERROR]   location: class com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[90,47] cannot find symbol
+[ERROR]   symbol:   method getTitle()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[91,53] cannot find symbol
+[ERROR]   symbol:   method getDescription()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[93,49] cannot find symbol
+[ERROR]   symbol:   method getDueDate()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[94,76] cannot find symbol
+[ERROR]   symbol:   method getPriority()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[98,53] cannot find symbol
+[ERROR]   symbol:   method getProjectName()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[104,28] cannot find symbol
+[ERROR]   symbol:   method getAttachments()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[104,65] cannot find symbol
+[ERROR]   symbol:   method getAttachments()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[105,58] cannot find symbol
+[ERROR]   symbol:   method getAttachments()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[127,83] cannot find symbol
+[ERROR]   symbol:   method builder()
+[ERROR]   location: class com.hrms.hrm.model.FileAttachment
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[139,41] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[150,79] cannot find symbol
+[ERROR]   symbol:   method getTitle()
+[ERROR]   location: variable task of type com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[146,55] cannot find symbol
+[ERROR]   symbol:   method builder()
+[ERROR]   location: class com.hrms.hrm.dto.NotificationRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[153,77] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable assignedEmployee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[158,17] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[158,95] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: variable assignedEmployee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[183,53] cannot find symbol
+[ERROR]   symbol:   method getFirstName()
+[ERROR]   location: class com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[184,51] cannot find symbol
+[ERROR]   symbol:   method getId()
+[ERROR]   location: class com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[189,28] cannot find symbol
+[ERROR]   symbol:   method getTitle()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[190,46] cannot find symbol
+[ERROR]   symbol:   method getTitle()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[192,28] cannot find symbol
+[ERROR]   symbol:   method getDescription()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[193,52] cannot find symbol
+[ERROR]   symbol:   method getDescription()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[195,28] cannot find symbol
+[ERROR]   symbol:   method getStartDate()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[196,50] cannot find symbol
+[ERROR]   symbol:   method getStartDate()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[198,28] cannot find symbol
+[ERROR]   symbol:   method getDueDate()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[199,48] cannot find symbol
+[ERROR]   symbol:   method getDueDate()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[201,28] cannot find symbol
+[ERROR]   symbol:   method getPriority()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[202,75] cannot find symbol
+[ERROR]   symbol:   method getPriority()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[203,28] cannot find symbol
+[ERROR]   symbol:   method getAssignedToEmployeeId()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[206,74] cannot find symbol
+[ERROR]   symbol:   method getAssignedToEmployeeId()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[209,82] cannot find symbol
+[ERROR]   symbol:   method getAssignedToEmployeeId()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[211,29] cannot find symbol
+[ERROR]   symbol:   method setAssignedTo(com.hrms.hrm.model.Employee)
+[ERROR]   location: variable task of type com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[212,54] cannot find symbol
+[ERROR]   symbol:   method getFirstName()
+[ERROR]   location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[212,86] cannot find symbol
+[ERROR]   symbol:   method getLastName()
+[ERROR]   location: variable employee of type com.hrms.hrm.model.Employee
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[215,28] cannot find symbol
+[ERROR]   symbol:   method getProjectName()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[216,52] cannot find symbol
+[ERROR]   symbol:   method getProjectName()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[220,28] cannot find symbol
+[ERROR]   symbol:   method getAttachments()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[220,65] cannot find symbol
+[ERROR]   symbol:   method getAttachments()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[221,58] cannot find symbol
+[ERROR]   symbol:   method getAttachments()
+[ERROR]   location: variable request of type com.hrms.hrm.dto.TaskRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[226,83] cannot find symbol
+[ERROR]   symbol:   method builder()
+[ERROR]   location: class com.hrms.hrm.model.FileAttachment
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[238,41] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[251,81] cannot find symbol
+[ERROR]   symbol:   method getTitle()
+[ERROR]   location: variable updated of type com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[247,55] cannot find symbol
+[ERROR]   symbol:   method builder()
+[ERROR]   location: class com.hrms.hrm.dto.NotificationRequestDto
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[254,68] cannot find symbol
+[ERROR]   symbol:   method getAssignedTo()
+[ERROR]   location: variable updated of type com.hrms.hrm.model.Task
+[ERROR] /D:/raynx_hrms/hrm_backend/src/main/java/com/hrms/hrm/service/impl/TaskServiceImpl.java:[259,17] cannot find symbol
+[ERROR]   symbol:   variable log
+[ERROR]   location: class com.hrms.hrm.service.impl.TaskServiceImpl
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

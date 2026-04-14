@@ -2,6 +2,7 @@ package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
 import com.hrms.hrm.model.Project;
+import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.service.ProjectService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import java.util.UUID;
 public class ProjectController {
 
     private final ProjectService service;
+    private final AuditLogService auditLogService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<Project>>> getAll() {
@@ -29,17 +31,22 @@ public class ProjectController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<Project>> create(@RequestBody Project project) {
-        return ResponseEntity.ok(ApiResponse.success(service.createProject(project), "Project created successfully"));
+        Project saved = service.createProject(project);
+        auditLogService.log("CREATE", "PROJECTS", "Created project: " + saved.getName());
+        return ResponseEntity.ok(ApiResponse.success(saved, "Project created successfully"));
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<Project>> update(@PathVariable UUID id, @RequestBody Project project) {
-        return ResponseEntity.ok(ApiResponse.success(service.updateProject(id, project), "Project updated successfully"));
+        Project updated = service.updateProject(id, project);
+        auditLogService.log("UPDATE", "PROJECTS", "Updated project: " + updated.getName());
+        return ResponseEntity.ok(ApiResponse.success(updated, "Project updated successfully"));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID id) {
         service.deleteProject(id);
+        auditLogService.log("DELETE", "PROJECTS", "Deleted project with ID: " + id);
         return ResponseEntity.ok(ApiResponse.success(null, "Project deleted successfully"));
     }
 }

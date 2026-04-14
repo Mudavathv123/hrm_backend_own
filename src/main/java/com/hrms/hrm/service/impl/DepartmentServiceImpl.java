@@ -6,6 +6,7 @@ import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.Department;
 import com.hrms.hrm.repository.DepartmentRepository;
 import com.hrms.hrm.service.DepartmentService;
+import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.UUID;
 public class DepartmentServiceImpl implements DepartmentService {
 
     private final DepartmentRepository departmentRepository;
+    private final AuditLogService auditLogService;
     @Override
     public List<DepartmentResponseDto> getAllDepartments() {
         return departmentRepository.findAll().stream()
@@ -27,6 +29,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public DepartmentResponseDto createDepartment(DepartmentRequestDto request) {
         Department department = departmentRepository.save(DtoMapper.toEntity(request));
+        auditLogService.log("CREATE", "SYSTEM", "Created department: " + department.getName());
         return DtoMapper.toDto(department);
     }
 
@@ -37,14 +40,16 @@ public class DepartmentServiceImpl implements DepartmentService {
         if(request.getName() != null)
             department.setName(request.getName());
         department = departmentRepository.save(department);
+        auditLogService.log("UPDATE", "SYSTEM", "Updated department name to: " + department.getName());
 
         return DtoMapper.toDto(department);
     }
 
     @Override
     public Void deleteDepartmentById(UUID uuid) {
-        departmentRepository.findById(uuid).orElseThrow(() -> new ResourceNotFoundException("Department not found with id : " +uuid));
+        Department dept = departmentRepository.findById(uuid).orElseThrow(() -> new ResourceNotFoundException("Department not found with id : " +uuid));
         departmentRepository.deleteById(uuid);
+        auditLogService.log("DELETE", "SYSTEM", "Deleted department: " + dept.getName());
         return null;
     }
 }

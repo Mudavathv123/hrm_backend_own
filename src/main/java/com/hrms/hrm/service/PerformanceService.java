@@ -7,6 +7,7 @@ import java.util.UUID;
 
 public interface PerformanceService {
     List<PerformanceReview> getAllPerformanceReviews();
+    List<PerformanceReview> getPerformanceReviewsByEmployeeId(UUID employeeId);
     PerformanceReview getPerformanceReviewById(UUID id);
     PerformanceReview createPerformanceReview(PerformanceReview review);
     PerformanceReview updatePerformanceReview(UUID id, PerformanceReview review);

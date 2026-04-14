@@ -17,6 +17,7 @@ import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.EmployeeService;
 import com.hrms.hrm.service.NotificationService;
+import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,6 +55,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final DepartmentRepository departmentRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
+    private final AuditLogService auditLogService;
 
 
     @Value("${aws.s3.bucket}")
@@ -132,6 +134,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         } catch (Exception e) {
             log.error("Failed to send notification for new employee {}: {}", employee.getEmail(), e.getMessage(), e);
         }
+
+        auditLogService.log("CREATE", "EMPLOYEES", "Added new employee: " + employee.getFirstName() + " " + employee.getLastName() + " (ID: " + employee.getEmployeeId() + ")");
 
         return DtoMapper.toDto(employee);
     }
@@ -223,6 +227,8 @@ public class EmployeeServiceImpl implements EmployeeService {
                     e);
         }
 
+        auditLogService.log("UPDATE", "EMPLOYEES", "Updated employee details for: " + employee.getFirstName() + " " + employee.getLastName());
+
         return DtoMapper.toDto(employee);
     }
 
@@ -267,6 +273,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         } catch (Exception e) {
             log.error("Notification failed for employee deactivation {}", employee.getEmail(), e);
         }
+
+        auditLogService.log("DELETE", "EMPLOYEES", "Deactivated employee: " + employee.getFirstName() + " " + employee.getLastName());
 
         return null;
     }

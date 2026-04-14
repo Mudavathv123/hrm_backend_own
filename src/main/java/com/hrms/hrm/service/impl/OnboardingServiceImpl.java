@@ -3,6 +3,7 @@ package com.hrms.hrm.service.impl;
 import com.hrms.hrm.model.OnboardingPlan;
 import com.hrms.hrm.repository.OnboardingPlanRepository;
 import com.hrms.hrm.service.OnboardingService;
+import com.hrms.hrm.service.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,9 @@ public class OnboardingServiceImpl implements OnboardingService {
 
     @Autowired
     private OnboardingPlanRepository repository;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     @Override
     public List<OnboardingPlan> getAllOnboardingPlans() {
@@ -29,7 +33,9 @@ public class OnboardingServiceImpl implements OnboardingService {
     @Override
     @Transactional
     public OnboardingPlan createOnboardingPlan(OnboardingPlan plan) {
-        return repository.save(plan);
+        OnboardingPlan saved = repository.save(plan);
+        auditLogService.log("CREATE", "ONBOARDING", "Created onboarding plan for " + saved.getCandidateName());
+        return saved;
     }
 
     @Override
@@ -46,12 +52,16 @@ public class OnboardingServiceImpl implements OnboardingService {
         existing.setDocumentsReady(planDetails.getDocumentsReady());
         existing.setNextAction(planDetails.getNextAction());
         existing.setChecklist(planDetails.getChecklist());
-        return repository.save(existing);
+        OnboardingPlan saved = repository.save(existing);
+        auditLogService.log("UPDATE", "ONBOARDING", "Updated onboarding plan for " + saved.getCandidateName() + " to stage: " + saved.getStage());
+        return saved;
     }
 
     @Override
     @Transactional
     public void deleteOnboardingPlan(UUID id) {
+        OnboardingPlan plan = getOnboardingPlanById(id);
         repository.deleteById(id);
+        auditLogService.log("DELETE", "ONBOARDING", "Deleted onboarding plan for " + plan.getCandidateName());
     }
 }

@@ -3,6 +3,7 @@ package com.hrms.hrm.service.impl;
 import com.hrms.hrm.model.Project;
 import com.hrms.hrm.repository.ProjectRepository;
 import com.hrms.hrm.service.ProjectService;
+import com.hrms.hrm.service.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,6 +16,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Autowired
     private ProjectRepository repository;
+
+    @Autowired
+    private AuditLogService auditLogService;
 
     @Override
     public List<Project> getAllProjects() {
@@ -29,7 +33,9 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional
     public Project createProject(Project project) {
-        return repository.save(project);
+        Project saved = repository.save(project);
+        auditLogService.log("CREATE", "PROJECTS", "Created project: " + saved.getName());
+        return saved;
     }
 
     @Override
@@ -48,12 +54,16 @@ public class ProjectServiceImpl implements ProjectService {
         existing.setPriority(projectDetails.getPriority());
         existing.setRiskNotes(projectDetails.getRiskNotes());
         existing.setNextMilestone(projectDetails.getNextMilestone());
-        return repository.save(existing);
+        Project saved = repository.save(existing);
+        auditLogService.log("UPDATE", "PROJECTS", "Updated project: " + saved.getName() + " (Phase: " + saved.getPhase() + ")");
+        return saved;
     }
 
     @Override
     @Transactional
     public void deleteProject(UUID id) {
+        Project project = getProjectById(id);
         repository.deleteById(id);
+        auditLogService.log("DELETE", "PROJECTS", "Deleted project: " + project.getName());
     }
 }

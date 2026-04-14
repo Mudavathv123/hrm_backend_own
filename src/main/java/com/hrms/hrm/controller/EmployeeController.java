@@ -5,6 +5,7 @@ import com.hrms.hrm.dto.BirthdayDto;
 import com.hrms.hrm.dto.EmployeeRequestDto;
 import com.hrms.hrm.dto.EmployeeResponseDto;
 import com.hrms.hrm.dto.ResignEmployeeRequestDto;
+import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.service.EmployeeService;
 import com.hrms.hrm.service.impl.UserServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -23,8 +24,8 @@ import java.util.UUID;
 public class EmployeeController {
 
     private final UserServiceImpl userServiceImpl;
-
     private final EmployeeService employeeService;
+    private final AuditLogService auditLogService;
 
     @GetMapping("/active")
     public ResponseEntity<ApiResponse<List<EmployeeResponseDto>>> getActiveEmployees() {
@@ -48,14 +49,18 @@ public class EmployeeController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<EmployeeResponseDto>> createEmployee(@RequestBody EmployeeRequestDto request) {
+        EmployeeResponseDto saved = employeeService.createEmployee(request);
+        auditLogService.log("CREATE", "EMPLOYEES", "Created employee: " + saved.getFirstName() + " " + saved.getLastName());
         return ResponseEntity
-                .ok(ApiResponse.success(employeeService.createEmployee(request), "Employee added successfully.."));
+                .ok(ApiResponse.success(saved, "Employee added successfully.."));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<EmployeeResponseDto>> updateEmployee(@RequestBody EmployeeRequestDto request,
             @PathVariable("id") String id) {
-        return ResponseEntity.ok(ApiResponse.success(employeeService.updateEmployee(request, UUID.fromString(id))));
+        EmployeeResponseDto updated = employeeService.updateEmployee(request, UUID.fromString(id));
+        auditLogService.log("UPDATE", "EMPLOYEES", "Updated employee: " + updated.getFirstName() + " " + updated.getLastName());
+        return ResponseEntity.ok(ApiResponse.success(updated));
     }
 
     @GetMapping("/{id}")
@@ -66,8 +71,9 @@ public class EmployeeController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteMapping(@PathVariable String id) {
-        return ResponseEntity.ok(ApiResponse.success(employeeService.deleteEmployeeById(UUID.fromString(id)),
-                "The employee deleted successfully..."));
+        employeeService.deleteEmployeeById(UUID.fromString(id));
+        auditLogService.log("DELETE", "EMPLOYEES", "Deleted employee with ID: " + id);
+        return ResponseEntity.ok(ApiResponse.success(null, "The employee deleted successfully..."));
     }
 
     @GetMapping("/department/{id}")
@@ -94,6 +100,7 @@ public class EmployeeController {
                 request.getResignationDate(),
                 request.getReason());
 
+        auditLogService.log("RESIGN", "EMPLOYEES", "Employee resigned: " + request.getEmployeeId());
         return ResponseEntity.ok().build();
     }
 
@@ -101,6 +108,7 @@ public class EmployeeController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
     public ResponseEntity<Void> reactivate(@PathVariable("id") UUID id) {
         userServiceImpl.reactivateEmployee(id);
+        auditLogService.log("REACTIVATE", "EMPLOYEES", "Reactivated employee with ID: " + id);
         return ResponseEntity.ok().build();
     }
 

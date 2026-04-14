@@ -35,6 +35,8 @@ public interface AttendanceService {
 
     void autoCheckoutEndOfDay();
 
+    void notifyPendingCheckoutEmployees();
+
     List<WeeklyTimelineDto> getWeeklyTimeline(
             Authentication auth,
             UUID employeeId,

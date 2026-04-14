@@ -916,6 +916,63 @@ public class AttendanceServiceImpl implements AttendanceService {
         log.info("Auto checkout completed for {} records at end of day", records.size());
     }
 
+    @Override
+    public void notifyPendingCheckoutEmployees() {
+
+        LocalDate today = LocalDate.now();
+
+        List<Attendance> onlineEmployees = attendanceRepository.findByDateAndStatus(today, Attendance.AttendanceStatus.ONLINE);
+
+        for(Attendance attendance : onlineEmployees) {
+            Employee emp = attendance.getEmployee();
+            if(!emp.getIsActive()) continue;
+            if (attendance.getCheckOutTime() != null) continue;
+
+            String message = "You are still checked in. Please checkout.";
+
+
+            try {
+                notificationService.sendNotification(
+                        NotificationRequestDto.builder()
+                                .type("ATTENDANCE_REMINDER")
+                                .date(today)
+                                .title("Checkout Reminder")
+                                .message(message)
+                                .senderId(emp.getId())
+                                .targetUserId(emp.getId())
+                                .clickAction("/attendance")
+                                .build());
+
+                notificationService.sendNotification(
+                        NotificationRequestDto.builder()
+                                .type("ATTENDANCE_ALERT")
+                                .date(today)
+                                .title("Employee Not Checked Out")
+                                .message(emp.getFirstName() + " " + emp.getLastName() + " is still online")
+                                .senderId(emp.getId())
+                                .targetRole("ROLE_ADMIN") // Admin
+                                .clickAction("/attendance")
+                                .build());
+
+                notificationService.sendNotification(
+                        NotificationRequestDto.builder()
+                                .type("ATTENDANCE_ALERT")
+                                .date(today)
+                                .title("Employee Not Checked Out")
+                                .message(emp.getFirstName() + " " + emp.getLastName() + " is still online")
+                                .senderId(emp.getId())
+                                .targetRole("ROLE_HR") // HR
+                                .clickAction("/attendance")
+                                .build());
+            }catch (Exception e) {
+                log.error("Failed to send checkout reminder for {}", emp.getId(), e);
+            }
+        }
+
+        log.info("Checkout reminder sent to {} employees", onlineEmployees.size());
+
+    }
+
     private WeeklySummaryDto calculateWeeklySummary(UUID employeeId, LocalDate start, LocalDate end) {
 
         Employee emp = employeeRepository.findById(employeeId)

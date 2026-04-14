@@ -222,6 +222,9 @@ public class SecurityConfig {
                         .requestMatchers("/api/payroll/salary-structure")
                         .hasAnyRole("ADMIN", "HR", "TEAM_LEADER")
 
+                        .requestMatchers("/api/audit-logs/**")
+                        .hasAnyRole("ADMIN", "HR")
+
                         // DEFAULT
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider())

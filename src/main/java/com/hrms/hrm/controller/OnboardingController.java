@@ -2,6 +2,7 @@ package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
 import com.hrms.hrm.model.OnboardingPlan;
+import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.service.OnboardingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import java.util.UUID;
 public class OnboardingController {
 
     private final OnboardingService service;
+    private final AuditLogService auditLogService;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<OnboardingPlan>>> getAll() {
@@ -29,17 +31,22 @@ public class OnboardingController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<OnboardingPlan>> create(@RequestBody OnboardingPlan plan) {
-        return ResponseEntity.ok(ApiResponse.success(service.createOnboardingPlan(plan), "Onboarding plan created successfully"));
+        OnboardingPlan saved = service.createOnboardingPlan(plan);
+        auditLogService.log("CREATE", "ONBOARDING", "Created onboarding plan for: " + saved.getCandidateName());
+        return ResponseEntity.ok(ApiResponse.success(saved, "Onboarding plan created successfully"));
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<OnboardingPlan>> update(@PathVariable UUID id, @RequestBody OnboardingPlan plan) {
-        return ResponseEntity.ok(ApiResponse.success(service.updateOnboardingPlan(id, plan), "Onboarding plan updated successfully"));
+        OnboardingPlan updated = service.updateOnboardingPlan(id, plan);
+        auditLogService.log("UPDATE", "ONBOARDING", "Updated onboarding plan for: " + updated.getCandidateName());
+        return ResponseEntity.ok(ApiResponse.success(updated, "Onboarding plan updated successfully"));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID id) {
         service.deleteOnboardingPlan(id);
+        auditLogService.log("DELETE", "ONBOARDING", "Deleted onboarding plan with ID: " + id);
         return ResponseEntity.ok(ApiResponse.success(null, "Onboarding plan deleted successfully"));
     }
 }
