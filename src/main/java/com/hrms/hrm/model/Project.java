@@ -56,4 +56,12 @@ public class Project {
 
     @Column(name = "next_milestone")
     private String nextMilestone;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "project_assignments",
+        joinColumns = @JoinColumn(name = "project_id"),
+        inverseJoinColumns = @JoinColumn(name = "employee_id")
+    )
+    private java.util.List<Employee> assignedEmployees;
 }

@@ -43,6 +43,13 @@ public class ProjectController {
         return ResponseEntity.ok(ApiResponse.success(updated, "Project updated successfully"));
     }
 
+    @PutMapping("/{id}/assign")
+    public ResponseEntity<ApiResponse<Project>> assignEmployees(@PathVariable UUID id, @RequestBody List<UUID> employeeIds) {
+        Project updated = service.assignEmployees(id, employeeIds);
+        auditLogService.log("UPDATE", "PROJECTS", "Assigned members to project: " + updated.getName());
+        return ResponseEntity.ok(ApiResponse.success(updated, "Employees assigned successfully"));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID id) {
         service.deleteProject(id);

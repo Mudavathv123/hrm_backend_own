@@ -81,4 +81,7 @@ public class Employee {
     @JsonManagedReference
     private EmployeeBankDetails bankDetails;
 
+    @ManyToMany(mappedBy = "assignedEmployees")
+    @JsonIgnore
+    private java.util.List<Project> assignedProjects;
 }

@@ -73,6 +73,7 @@ public class PerformanceServiceImpl implements PerformanceService {
                 String fullName = e.getFirstName() + " " + e.getLastName();
                 if (fullName.equalsIgnoreCase(review.getEmployeeName())) {
                     review.setEmployeeId(e.getId());
+                    review.setEmployeeAvatar(e.getAvatar());
                     break;
                 }
             }
@@ -132,6 +133,8 @@ public class PerformanceServiceImpl implements PerformanceService {
         if (target == null) {
             return;
         }
+        
+        review.setEmployeeAvatar(target.getAvatar());
         
         // 1. Attendance & punctuality (Weight: 40%)
         double attPoints = 40.0;

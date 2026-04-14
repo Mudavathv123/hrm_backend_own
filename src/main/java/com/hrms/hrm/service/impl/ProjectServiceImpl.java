@@ -1,7 +1,9 @@
 package com.hrms.hrm.service.impl;
 
 import com.hrms.hrm.model.Project;
+import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.repository.ProjectRepository;
+import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.service.ProjectService;
 import com.hrms.hrm.service.AuditLogService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,6 +18,9 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Autowired
     private ProjectRepository repository;
+
+    @Autowired
+    private EmployeeRepository employeeRepository;
 
     @Autowired
     private AuditLogService auditLogService;
@@ -54,6 +59,11 @@ public class ProjectServiceImpl implements ProjectService {
         existing.setPriority(projectDetails.getPriority());
         existing.setRiskNotes(projectDetails.getRiskNotes());
         existing.setNextMilestone(projectDetails.getNextMilestone());
+        
+        if (projectDetails.getAssignedEmployees() != null) {
+            existing.setAssignedEmployees(projectDetails.getAssignedEmployees());
+        }
+        
         Project saved = repository.save(existing);
         auditLogService.log("UPDATE", "PROJECTS", "Updated project: " + saved.getName() + " (Phase: " + saved.getPhase() + ")");
         return saved;
@@ -65,5 +75,16 @@ public class ProjectServiceImpl implements ProjectService {
         Project project = getProjectById(id);
         repository.deleteById(id);
         auditLogService.log("DELETE", "PROJECTS", "Deleted project: " + project.getName());
+    }
+
+    @Override
+    @Transactional
+    public Project assignEmployees(UUID projectId, java.util.List<UUID> employeeIds) {
+        Project project = getProjectById(projectId);
+        java.util.List<Employee> employees = employeeRepository.findAllById(employeeIds);
+        project.setAssignedEmployees(employees);
+        Project saved = repository.save(project);
+        auditLogService.log("UPDATE", "PROJECTS", "Assigned " + employees.size() + " employee(s) to project: " + saved.getName());
+        return saved;
     }
 }

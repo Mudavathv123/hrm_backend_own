@@ -11,4 +11,5 @@ public interface ProjectService {
     Project createProject(Project project);
     Project updateProject(UUID id, Project project);
     void deleteProject(UUID id);
+    Project assignEmployees(UUID projectId, java.util.List<UUID> employeeIds);
 }
