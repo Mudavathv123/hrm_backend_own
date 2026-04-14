@@ -64,4 +64,13 @@ public class AuditLogServiceImpl implements AuditLogService {
             return auditLogRepository.findAllByOrderByTimestampDesc(pageRequest);
         }
     }
+
+    @Override
+    public java.util.List<AuditLog> getAllLogsList(String module) {
+        if (module != null && !module.isEmpty()) {
+            return auditLogRepository.findByModuleOrderByTimestampDesc(module);
+        } else {
+            return auditLogRepository.findAllByOrderByTimestampDesc();
+        }
+    }
 }

@@ -1,9 +1,8 @@
 package com.hrms.hrm.service;
 
 import com.hrms.hrm.model.AuditLog;
-import org.springframework.data.domain.Page;
-
 public interface AuditLogService {
     void log(String action, String module, String details);
-    Page<AuditLog> getAllLogs(int page, int size, String module);
+    org.springframework.data.domain.Page<AuditLog> getAllLogs(int page, int size, String module);
+    java.util.List<AuditLog> getAllLogsList(String module);
 }

@@ -4,11 +4,14 @@ import com.hrms.hrm.model.AuditLog;
 import com.hrms.hrm.service.AuditLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -35,5 +38,29 @@ public class AuditLogController {
         response.put("currentPage", logPage.getNumber());
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/export")
+    public ResponseEntity<byte[]> exportLogs(@RequestParam(required = false) String module) {
+        List<AuditLog> logs = auditLogService.getAllLogsList(module);
+        
+        StringBuilder csv = new StringBuilder();
+        csv.append("Timestamp,Module,Action,Performer,IP Address,Details\n");
+        
+        for (AuditLog log : logs) {
+            csv.append(String.format("%s,%s,%s,%s,%s,\"%s\"\n",
+                log.getTimestamp(),
+                log.getModule(),
+                log.getAction(),
+                log.getPerformerName() != null ? log.getPerformerName() : "SYSTEM",
+                log.getIpAddress(),
+                log.getDetails() != null ? log.getDetails().replace("\"", "\"\"") : ""));
+        }
+        
+        byte[] data = csv.toString().getBytes();
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=audit_logs.csv")
+                .contentType(MediaType.parseMediaType("text/csv"))
+                .body(data);
     }
 }

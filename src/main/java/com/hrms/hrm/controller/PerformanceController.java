@@ -56,21 +56,18 @@ public class PerformanceController {
     @PostMapping
     public ResponseEntity<ApiResponse<PerformanceReview>> create(@RequestBody PerformanceReview review) {
         PerformanceReview saved = service.createPerformanceReview(review);
-        auditLogService.log("CREATE", "PERFORMANCE", "Created performance review for: " + saved.getEmployeeName());
         return ResponseEntity.ok(ApiResponse.success(saved, "Performance review created successfully"));
     }
 
     @PatchMapping("/{id}")
     public ResponseEntity<ApiResponse<PerformanceReview>> update(@PathVariable UUID id, @RequestBody PerformanceReview review) {
         PerformanceReview updated = service.updatePerformanceReview(id, review);
-        auditLogService.log("UPDATE", "PERFORMANCE", "Updated performance review for: " + updated.getEmployeeName());
         return ResponseEntity.ok(ApiResponse.success(updated, "Performance review updated successfully"));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> delete(@PathVariable UUID id) {
         service.deletePerformanceReview(id);
-        auditLogService.log("DELETE", "PERFORMANCE", "Deleted performance review with ID: " + id);
         return ResponseEntity.ok(ApiResponse.success(null, "Performance review deleted successfully"));
     }
 
