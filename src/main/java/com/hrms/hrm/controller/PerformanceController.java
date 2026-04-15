@@ -2,6 +2,7 @@ package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
 import com.hrms.hrm.error.ResourceNotFoundException;
+import com.hrms.hrm.model.EmployeePerformanceMetrics;
 import com.hrms.hrm.model.PerformanceReview;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.UserRepository;
@@ -53,10 +54,21 @@ public class PerformanceController {
         return ResponseEntity.ok(ApiResponse.success(service.getPerformanceReviewById(id), "Performance review fetched successfully"));
     }
 
+    @GetMapping("/metrics")
+    public ResponseEntity<ApiResponse<List<EmployeePerformanceMetrics>>> getMetrics(
+            @RequestParam(required = false) String month) {
+        return ResponseEntity.ok(ApiResponse.success(service.getPerformanceMetrics(month), "Performance metrics fetched successfully"));
+    }
+
     @PostMapping
-    public ResponseEntity<ApiResponse<PerformanceReview>> create(@RequestBody PerformanceReview review) {
-        PerformanceReview saved = service.createPerformanceReview(review);
-        return ResponseEntity.ok(ApiResponse.success(saved, "Performance review created successfully"));
+    public ResponseEntity<ApiResponse<Object>> create(@RequestBody PerformanceReview review) {
+        if (review.getEmployeeName() == null || review.getEmployeeName().trim().isEmpty() || "All employees".equalsIgnoreCase(review.getEmployeeName())) {
+            List<PerformanceReview> saved = service.createBulkPerformanceReviews(review);
+            return ResponseEntity.ok(ApiResponse.success(saved, "Bulk performance reviews created successfully"));
+        } else {
+            PerformanceReview saved = service.createPerformanceReview(review);
+            return ResponseEntity.ok(ApiResponse.success(saved, "Performance review created successfully"));
+        }
     }
 
     @PatchMapping("/{id}")

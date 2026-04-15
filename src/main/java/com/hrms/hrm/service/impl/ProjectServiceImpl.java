@@ -10,6 +10,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -85,6 +88,20 @@ public class ProjectServiceImpl implements ProjectService {
         project.setAssignedEmployees(employees);
         Project saved = repository.save(project);
         auditLogService.log("UPDATE", "PROJECTS", "Assigned " + employees.size() + " employee(s) to project: " + saved.getName());
+        return saved;
+    }
+
+    @Override
+    @Transactional
+    public Project addProjectUpdate(UUID id, String updateText) {
+        Project project = getProjectById(id);
+        if (project.getRecentUpdates() == null) {
+            project.setRecentUpdates(new ArrayList<>());
+        }
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"));
+        project.getRecentUpdates().add(0, "[" + timestamp + "] " + updateText);
+        Project saved = repository.save(project);
+        auditLogService.log("UPDATE", "PROJECTS", "Added live tracking update to project: " + saved.getName());
         return saved;
     }
 }

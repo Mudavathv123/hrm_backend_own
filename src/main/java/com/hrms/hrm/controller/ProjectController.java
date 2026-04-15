@@ -56,4 +56,11 @@ public class ProjectController {
         auditLogService.log("DELETE", "PROJECTS", "Deleted project with ID: " + id);
         return ResponseEntity.ok(ApiResponse.success(null, "Project deleted successfully"));
     }
+
+    @PostMapping("/{id}/updates")
+    public ResponseEntity<ApiResponse<Project>> addUpdate(@PathVariable UUID id, @RequestBody java.util.Map<String, String> payload) {
+        String text = payload.get("text");
+        Project updated = service.addProjectUpdate(id, text);
+        return ResponseEntity.ok(ApiResponse.success(updated, "Live tracking update added successfully"));
+    }
 }

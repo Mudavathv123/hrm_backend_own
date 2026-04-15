@@ -12,13 +12,17 @@ import com.hrms.hrm.repository.EodReportRepository;
 import com.hrms.hrm.repository.TaskRepository;
 import com.hrms.hrm.service.PerformanceService;
 import com.hrms.hrm.service.AuditLogService;
+import com.hrms.hrm.model.EmployeePerformanceMetrics;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class PerformanceServiceImpl implements PerformanceService {
@@ -79,14 +83,14 @@ public class PerformanceServiceImpl implements PerformanceService {
     @Transactional
     public PerformanceReview createPerformanceReview(PerformanceReview review) {
         resolveEmployee(review);
-        calculateDynamicScore(review);
+        calculateDynamicScore(review, null);
         PerformanceReview saved = repository.save(review);
         auditLogService.log("CREATE", "PERFORMANCE", "Created performance review cycle for " + saved.getEmployeeName());
         return saved;
     }
 
     private void resolveEmployee(PerformanceReview review) {
-        if (review.getEmployeeName() != null && review.getEmployeeId() == null) {
+        if (review.getEmployeeName() != null && review.getEmployeeId() == null && !review.getEmployeeName().isEmpty() && !review.getEmployeeName().equalsIgnoreCase("All employees")) {
             List<Employee> allEmployees = employeeRepository.findAll();
             for (Employee e : allEmployees) {
                 String fullName = e.getFirstName() + " " + e.getLastName();
@@ -97,6 +101,34 @@ public class PerformanceServiceImpl implements PerformanceService {
                 }
             }
         }
+    }
+
+    @Override
+    @Transactional
+    public List<PerformanceReview> createBulkPerformanceReviews(PerformanceReview template) {
+        List<PerformanceReview> result = new ArrayList<>();
+        List<Employee> allEmployees = employeeRepository.findAll();
+        for (Employee e : allEmployees) {
+            String fullName = e.getFirstName() + " " + e.getLastName();
+            PerformanceReview review = PerformanceReview.builder()
+                .employeeId(e.getId())
+                .employeeAvatar(e.getAvatar())
+                .employeeName(fullName)
+                .reviewer(template.getReviewer())
+                .reviewType(template.getReviewType())
+                .cycle(template.getCycle())
+                .status(template.getStatus() == null ? "Draft" : template.getStatus())
+                .dueDate(template.getDueDate())
+                .nextReviewDate(template.getNextReviewDate())
+                .managerComments(template.getManagerComments())
+                .build();
+            calculateDynamicScore(review, null);
+            result.add(repository.save(review));
+        }
+        if (!result.isEmpty()) {
+            auditLogService.log("CREATE", "PERFORMANCE", "Created bulk " + template.getReviewType() + " reviews for " + result.size() + " employees.");
+        }
+        return result;
     }
 
     @Override
@@ -115,7 +147,7 @@ public class PerformanceServiceImpl implements PerformanceService {
         if (reviewDetails.getFocusAreas() != null) existing.setFocusAreas(reviewDetails.getFocusAreas());
         
         // Recalculate based on recent data
-        calculateDynamicScore(existing);
+        calculateDynamicScore(existing, null);
         
         PerformanceReview saved = repository.save(existing);
         auditLogService.log("UPDATE", "PERFORMANCE", "Updated performance review for " + saved.getEmployeeName() + " (Score: " + saved.getOverallScore() + ")");
@@ -136,16 +168,20 @@ public class PerformanceServiceImpl implements PerformanceService {
         System.out.println("Reminder sent for Performance Review ID: " + id);
     }
     
-    private void calculateDynamicScore(PerformanceReview review) {
-        if (review.getEmployeeName() == null) return;
+    private void calculateDynamicScore(PerformanceReview review, String filterMonth) {
+        if (review.getEmployeeId() == null && review.getEmployeeName() == null) return;
         
-        List<Employee> allEmployees = employeeRepository.findAll();
         Employee target = null;
-        for (Employee e : allEmployees) {
-            String fullName = e.getFirstName() + " " + e.getLastName();
-            if (fullName.equalsIgnoreCase(review.getEmployeeName())) {
-                target = e;
-                break;
+        if (review.getEmployeeId() != null) {
+            target = employeeRepository.findById(review.getEmployeeId()).orElse(null);
+        } else {
+            List<Employee> allEmployees = employeeRepository.findAll();
+            for (Employee e : allEmployees) {
+                String fullName = e.getFirstName() + " " + e.getLastName();
+                if (fullName.equalsIgnoreCase(review.getEmployeeName())) {
+                    target = e;
+                    break;
+                }
             }
         }
         
@@ -153,14 +189,39 @@ public class PerformanceServiceImpl implements PerformanceService {
             return;
         }
         
+        review.setEmployeeId(target.getId());
         review.setEmployeeAvatar(target.getAvatar());
         
+        // Check if Monthly Review
+        boolean isMonthly = "Monthly Review".equalsIgnoreCase(review.getReviewType());
+        LocalDate startFilter = target.getJoiningDate();
+        LocalDate endFilter = LocalDate.now();
+        
+        if (isMonthly) {
+            YearMonth currMonth;
+            try {
+                if (filterMonth != null && !filterMonth.trim().isEmpty()) {
+                    currMonth = YearMonth.parse(filterMonth);
+                } else {
+                    currMonth = YearMonth.now();
+                }
+            } catch (Exception e) {
+                currMonth = YearMonth.now();
+            }
+            startFilter = currMonth.atDay(1);
+            endFilter = currMonth.atEndOfMonth();
+        }
+        
+        final LocalDate startD = startFilter;
+        final LocalDate endD = endFilter;
+
         // 1. Attendance & punctuality (Weight: 40%)
         double attPoints = 40.0;
-        LocalDate joiningDate = target.getJoiningDate();
-        List<Attendance> attendances = attendanceRepository.findByEmployeeIdAndDateAfter(target.getId(), joiningDate);
-        LocalDate today = LocalDate.now();
-        attendances = attendances.stream().filter(a -> !a.getDate().isAfter(today)).toList();
+        List<Attendance> attendances = attendanceRepository.findByEmployeeIdAndDateAfter(target.getId(), startFilter.minusDays(1));
+        attendances = attendances.stream()
+            .filter(a -> !a.getDate().isAfter(endD))
+            .filter(a -> !a.getDate().isBefore(startD))
+            .toList();
 
         long lateCount = attendances.stream().filter(a -> Boolean.TRUE.equals(a.getLate()) || Boolean.TRUE.equals(a.getLateLogin())).count();
         long absentCount = attendances.stream().filter(a -> Attendance.AttendanceStatus.ABSENT.equals(a.getStatus())).count();
@@ -183,6 +244,8 @@ public class PerformanceServiceImpl implements PerformanceService {
         // 2. Task Completion (Weight: 40%)
         double taskPoints = 0.0;
         List<Task> tasks = taskRepository.findByAssignedToId(target.getId(), org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "dueDate"));
+        tasks = tasks.stream().filter(t -> t.getDueDate() != null && !t.getDueDate().isBefore(startD) && !t.getDueDate().isAfter(endD)).toList();
+        
         long completedTasks = tasks.stream().filter(t -> com.hrms.hrm.model.Task.TaskStatus.COMPLETED.equals(t.getStatus())).count();
         long totalTasks = tasks.size();
         
@@ -199,6 +262,7 @@ public class PerformanceServiceImpl implements PerformanceService {
         // 3. EOD Reporting Consistency (Weight: 20%)
         double eodPoints = 20.0;
         List<EodReport> eods = eodReportRepository.findByEmployeeId(target.getEmployeeId(), org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "date"));
+        eods = eods.stream().filter(e -> e.getDate() != null && !e.getDate().isBefore(startD) && !e.getDate().isAfter(endD)).toList();
         long presentDays = attendances.stream().filter(a -> a.getStatus() != Attendance.AttendanceStatus.ABSENT).count();
         double submissionRate = presentDays > 0 ? (double) eods.size() / presentDays : 1.0;
         
@@ -219,5 +283,54 @@ public class PerformanceServiceImpl implements PerformanceService {
         if (totalScore >= 90) review.setCalibrationStatus("Top Performer");
         else if (totalScore >= 70) review.setCalibrationStatus("Meets Expectations");
         else review.setCalibrationStatus("Needs Improvement");
+    }
+
+    @Override
+    public List<EmployeePerformanceMetrics> getPerformanceMetrics(String month) {
+        List<EmployeePerformanceMetrics> metricsList = new ArrayList<>();
+        List<Employee> employees = employeeRepository.findAll();
+        
+        for (Employee emp : employees) {
+            // For Overall
+            PerformanceReview overallTemp = new PerformanceReview();
+            overallTemp.setEmployeeId(emp.getId());
+            overallTemp.setEmployeeName(emp.getFirstName() + " " + emp.getLastName());
+            overallTemp.setReviewType("Overall Review");
+            calculateDynamicScore(overallTemp, null);
+            
+            // For Monthly
+            PerformanceReview monthlyTemp = new PerformanceReview();
+            monthlyTemp.setEmployeeId(emp.getId());
+            monthlyTemp.setEmployeeName(emp.getFirstName() + " " + emp.getLastName());
+            monthlyTemp.setReviewType("Monthly Review"); // This triggers the current month logic in calculateDynamicScore
+            monthlyTemp.setCycle("Monthly");
+            calculateDynamicScore(monthlyTemp, month);
+            
+            EmployeePerformanceMetrics metrics = EmployeePerformanceMetrics.builder()
+                .employeeId(emp.getId())
+                .employeeName(emp.getFirstName() + " " + emp.getLastName())
+                .employeeAvatar(emp.getAvatar())
+                .department(emp.getDepartment() != null ? emp.getDepartment().getName() : "N/A")
+                .title(emp.getDesignation() != null ? emp.getDesignation() : "N/A")
+                
+                .overallScore(overallTemp.getOverallScore())
+                .overallAttendanceScore(overallTemp.getAttendanceScore())
+                .overallTaskScore(overallTemp.getTasksScore())
+                .overallEodScore(overallTemp.getEodScore())
+                .overallRemarks("Att: " + overallTemp.getAttendanceRemarks() + " | Tasks: " + overallTemp.getTasksRemarks())
+                
+                .currentMonthScore(monthlyTemp.getOverallScore())
+                .currentMonthAttendanceScore(monthlyTemp.getAttendanceScore())
+                .currentMonthTaskScore(monthlyTemp.getTasksScore())
+                .currentMonthEodScore(monthlyTemp.getEodScore())
+                .currentMonthRemarks("Att: " + monthlyTemp.getAttendanceRemarks() + " | Tasks: " + monthlyTemp.getTasksRemarks())
+                
+                .goalsCompleted(overallTemp.getGoalsCompleted())
+                .goalsTotal(overallTemp.getGoalsTotal())
+                .build();
+                
+            metricsList.add(metrics);
+        }
+        return metricsList;
     }
 }

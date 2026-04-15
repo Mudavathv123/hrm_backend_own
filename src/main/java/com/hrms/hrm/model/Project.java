@@ -64,4 +64,9 @@ public class Project {
         inverseJoinColumns = @JoinColumn(name = "employee_id")
     )
     private java.util.List<Employee> assignedEmployees;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "project_updates", joinColumns = @JoinColumn(name = "project_id"))
+    @Column(name = "update_text", length = 1000)
+    private java.util.List<String> recentUpdates;
 }
