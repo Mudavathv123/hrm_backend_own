@@ -73,6 +73,9 @@ public class PerformanceReview {
     @Column(name = "eod_score")
     private Double eodScore;
 
+    @Column(name = "project_score")
+    private Double projectScore;
+
     @Column(name = "attendance_remarks", length = 500)
     private String attendanceRemarks;
 
@@ -81,6 +84,9 @@ public class PerformanceReview {
 
     @Column(name = "eod_remarks", length = 500)
     private String eodRemarks;
+
+    @Column(name = "project_remarks", length = 500)
+    private String projectRemarks;
 
     @ElementCollection
     @CollectionTable(name = "performance_review_strengths", joinColumns = @JoinColumn(name = "review_id"))

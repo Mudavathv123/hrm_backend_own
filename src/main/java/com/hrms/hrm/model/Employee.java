@@ -40,7 +40,7 @@ public class Employee {
 
     private String designation;
 
-    private Double salary;
+    private String gender;
 
     private LocalDate joiningDate;
 

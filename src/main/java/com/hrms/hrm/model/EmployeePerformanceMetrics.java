@@ -25,6 +25,10 @@ public class EmployeePerformanceMetrics {
     private Double currentMonthEodScore;
     private String currentMonthRemarks;
 
+    // Project Metrics
+    private Double currentMonthProjectScore;
+    private Double overallProjectScore;
+
     // Overall Metrics
     private Double overallScore;
     private Double overallAttendanceScore;

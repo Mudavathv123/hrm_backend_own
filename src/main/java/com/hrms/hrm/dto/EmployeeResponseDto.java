@@ -21,6 +21,7 @@ public class EmployeeResponseDto {
     private String designation;
     private String email;
     private String phone;
+    private String gender;
     private String address;
     private String avatar;
     private LocalDate joiningDate;

@@ -2,8 +2,14 @@ package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
 import com.hrms.hrm.model.Project;
-import com.hrms.hrm.service.AuditLogService;
+import com.hrms.hrm.model.User;
+import com.hrms.hrm.model.ProjectUpdate;
+import com.hrms.hrm.model.Employee;
+import com.hrms.hrm.repository.UserRepository;
+import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.service.ProjectService;
+import com.hrms.hrm.service.AuditLogService;
+import org.springframework.security.core.Authentication;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,10 +24,43 @@ public class ProjectController {
 
     private final ProjectService service;
     private final AuditLogService auditLogService;
+    private final UserRepository userRepository;
 
     @GetMapping
     public ResponseEntity<ApiResponse<List<Project>>> getAll() {
         return ResponseEntity.ok(ApiResponse.success(service.getAllProjects(), "Projects fetched successfully"));
+    }
+
+    @PostMapping("/{id}/updates")
+    public ResponseEntity<ApiResponse<Project>> addProjectUpdate(
+            @PathVariable UUID id, 
+            @RequestBody ProjectUpdate updateRequest,
+            Authentication authentication) {
+        
+        User user = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        
+        Project project = service.getProjectById(id);
+        
+        boolean isPrivileged = user.getRole() == User.Role.ROLE_ADMIN || user.getRole() == User.Role.ROLE_HR;
+        
+        Employee empObj = user.getEmployee();
+        String currentUserName = empObj != null ? (empObj.getFirstName() + " " + empObj.getLastName()) : user.getUsername();
+        boolean isOwner = project.getOwner() != null && project.getOwner().equalsIgnoreCase(currentUserName);
+        
+        // Check if assigned
+        boolean isAssigned = false;
+        if (empObj != null) {
+            UUID employeeId = empObj.getId();
+            isAssigned = project.getAssignedEmployees().stream()
+                    .anyMatch(e -> e.getId().equals(employeeId));
+        }
+        
+        if (!isPrivileged && !isOwner && !isAssigned) {
+            return ResponseEntity.status(403).body(ApiResponse.error("You are not authorized to post updates to this project. Only assigned employees can post."));
+        }
+        
+        return ResponseEntity.ok(ApiResponse.success(service.addProjectUpdate(id, updateRequest.getText()), "Update added successfully"));
     }
 
     @GetMapping("/{id}")
@@ -55,12 +94,5 @@ public class ProjectController {
         service.deleteProject(id);
         auditLogService.log("DELETE", "PROJECTS", "Deleted project with ID: " + id);
         return ResponseEntity.ok(ApiResponse.success(null, "Project deleted successfully"));
-    }
-
-    @PostMapping("/{id}/updates")
-    public ResponseEntity<ApiResponse<Project>> addUpdate(@PathVariable UUID id, @RequestBody java.util.Map<String, String> payload) {
-        String text = payload.get("text");
-        Project updated = service.addProjectUpdate(id, text);
-        return ResponseEntity.ok(ApiResponse.success(updated, "Live tracking update added successfully"));
     }
 }

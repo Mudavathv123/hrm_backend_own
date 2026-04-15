@@ -22,7 +22,8 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
+import com.hrms.hrm.model.Project;
+import com.hrms.hrm.repository.ProjectRepository;
 
 @Service
 public class PerformanceServiceImpl implements PerformanceService {
@@ -44,6 +45,9 @@ public class PerformanceServiceImpl implements PerformanceService {
 
     @Autowired
     private AuditLogService auditLogService;
+
+    @Autowired
+    private ProjectRepository projectRepository;
 
     @Override
     public List<PerformanceReview> getAllPerformanceReviews() {
@@ -274,8 +278,30 @@ public class PerformanceServiceImpl implements PerformanceService {
         }
         review.setEodScore((eodPoints / 20.0) * 5.0);
 
-        // Final Clamping & Mapping
-        double totalScore = attPoints + taskPoints + eodPoints;
+        // 4. Project Participation (Weight: 20%)
+        double projectPoints = 0.0;
+        List<Project> employeeProjects = projectRepository.findByAssignedEmployeesId(target.getId());
+        
+        if (!employeeProjects.isEmpty()) {
+            double avgProgress = employeeProjects.stream()
+                .mapToDouble(p -> p.getProgress() != null ? p.getProgress() : 0.0)
+                .average()
+                .orElse(0.0);
+            
+            // Base 10 points for being assigned + 10 points for progress
+            projectPoints = 10.0 + (avgProgress / 10.0);
+            review.setProjectRemarks(String.format("Assigned to %d project(s). Average progress: %.0f%%.", employeeProjects.size(), avgProgress));
+        } else {
+            review.setProjectRemarks("No projects assigned in this cycle.");
+        }
+        review.setProjectScore((projectPoints / 20.0) * 5.0);
+
+        // Final Clamping & Mapping (Weighted: 30/30/20/20)
+        // Redefining previous scores to fit new weights if they were mapped to 5.0 already
+        // But calculateDynamicScore for specific fields already does (points/weight)*5
+        // Let's recalculate the points based on new weights
+        
+        double totalScore = (attPoints * 30.0/40.0) + (taskPoints * 30.0/40.0) + eodPoints + projectPoints;
         review.setOverallScore(Math.max(0.0, Math.min(100.0, totalScore)));
         review.setGoalsTotal((int)totalTasks);
         review.setGoalsCompleted((int)completedTasks);
@@ -302,7 +328,7 @@ public class PerformanceServiceImpl implements PerformanceService {
             PerformanceReview monthlyTemp = new PerformanceReview();
             monthlyTemp.setEmployeeId(emp.getId());
             monthlyTemp.setEmployeeName(emp.getFirstName() + " " + emp.getLastName());
-            monthlyTemp.setReviewType("Monthly Review"); // This triggers the current month logic in calculateDynamicScore
+            monthlyTemp.setReviewType("Monthly Review"); 
             monthlyTemp.setCycle("Monthly");
             calculateDynamicScore(monthlyTemp, month);
             
@@ -317,12 +343,14 @@ public class PerformanceServiceImpl implements PerformanceService {
                 .overallAttendanceScore(overallTemp.getAttendanceScore())
                 .overallTaskScore(overallTemp.getTasksScore())
                 .overallEodScore(overallTemp.getEodScore())
-                .overallRemarks("Att: " + overallTemp.getAttendanceRemarks() + " | Tasks: " + overallTemp.getTasksRemarks())
+                .overallProjectScore(overallTemp.getProjectScore())
+                .overallRemarks("Att: " + overallTemp.getAttendanceRemarks() + " | Tasks: " + overallTemp.getTasksRemarks() + " | Proj: " + overallTemp.getProjectRemarks())
                 
                 .currentMonthScore(monthlyTemp.getOverallScore())
                 .currentMonthAttendanceScore(monthlyTemp.getAttendanceScore())
                 .currentMonthTaskScore(monthlyTemp.getTasksScore())
                 .currentMonthEodScore(monthlyTemp.getEodScore())
+                .currentMonthProjectScore(monthlyTemp.getProjectScore())
                 .currentMonthRemarks("Att: " + monthlyTemp.getAttendanceRemarks() + " | Tasks: " + monthlyTemp.getTasksRemarks())
                 
                 .goalsCompleted(overallTemp.getGoalsCompleted())

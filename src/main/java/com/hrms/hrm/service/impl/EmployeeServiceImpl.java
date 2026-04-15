@@ -170,8 +170,8 @@ public class EmployeeServiceImpl implements EmployeeService {
             employee.setPhone(request.getPhone());
         if (request.getDesignation() != null)
             employee.setDesignation(request.getDesignation());
-        if (request.getSalary() != null)
-            employee.setSalary(request.getSalary());
+        if (request.getGender() != null)
+            employee.setGender(request.getGender());
         if (request.getJoiningDate() != null)
             employee.setJoiningDate(request.getJoiningDate());
         if (request.getDateOfBirth() != null)

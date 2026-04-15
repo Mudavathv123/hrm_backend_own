@@ -169,7 +169,7 @@ public class AuthService {
                     .email(request.getEmail())
                     .phone("N/A")
                     .designation(role.name().replace("ROLE_", ""))
-                    .salary(0.0)
+                    .gender("Not Specified")
                     .joiningDate(LocalDate.now())
                     .build();
 

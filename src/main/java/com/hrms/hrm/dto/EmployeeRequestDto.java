@@ -19,7 +19,7 @@ public class EmployeeRequestDto {
     private String designation;
     private String email;
     private String phone;
-    private Double salary;
+    private String gender;
     private String address;
     private LocalDate joiningDate;
     private LocalDate dateOfBirth;
