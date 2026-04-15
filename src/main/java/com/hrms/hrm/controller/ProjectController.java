@@ -60,7 +60,7 @@ public class ProjectController {
             return ResponseEntity.status(403).body(ApiResponse.error("You are not authorized to post updates to this project. Only assigned employees can post."));
         }
         
-        return ResponseEntity.ok(ApiResponse.success(service.addProjectUpdate(id, updateRequest.getText()), "Update added successfully"));
+        return ResponseEntity.ok(ApiResponse.success(service.addProjectUpdate(id, updateRequest.getText(), currentUserName), "Update added successfully"));
     }
 
     @GetMapping("/{id}")

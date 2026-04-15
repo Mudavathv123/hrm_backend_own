@@ -93,13 +93,13 @@ public class ProjectServiceImpl implements ProjectService {
 
     @Override
     @Transactional
-    public Project addProjectUpdate(UUID id, String updateText) {
+    public Project addProjectUpdate(UUID id, String updateText, String userName) {
         Project project = getProjectById(id);
         if (project.getRecentUpdates() == null) {
             project.setRecentUpdates(new ArrayList<>());
         }
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"));
-        project.getRecentUpdates().add(0, "[" + timestamp + "] " + updateText);
+        project.getRecentUpdates().add(0, "[" + timestamp + "] " + userName + ": " + updateText);
         Project saved = repository.save(project);
         auditLogService.log("UPDATE", "PROJECTS", "Added live tracking update to project: " + saved.getName());
         return saved;
