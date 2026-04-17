@@ -20,4 +20,8 @@ public interface WfhPolicyRepository extends JpaRepository<WfhPolicy, UUID> {
     @Query("UPDATE WfhPolicy w SET w.enabled = false")
     void disableAll();
 
+    @Modifying
+    @Query("UPDATE WfhPolicy w SET w.enabled = false WHERE w.employee.id = :employeeId")
+    void disableByEmployeeId(UUID employeeId);
+
 }

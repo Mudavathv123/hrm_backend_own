@@ -32,6 +32,20 @@ public class WfhPolicyController {
         return ResponseEntity.ok("WFH enabled for employee");
     }
 
+    // Disable WFH for SPECIFIC employee
+    @PostMapping("/disable/{employeeId}")
+    public ResponseEntity<?> disableEmployeeWFH(@PathVariable UUID employeeId) {
+        wfhPolicyService.disableEmployeeWFH(employeeId);
+        return ResponseEntity.ok("WFH disabled for employee");
+    }
+
+    // Check WFH status
+    @GetMapping("/status/{employeeId}")
+    public ResponseEntity<?> checkWfhStatus(@PathVariable UUID employeeId) {
+        boolean status = wfhPolicyService.isWfhEnabledForEmployee(employeeId);
+        return ResponseEntity.ok(status);
+    }
+
     // Disable ALL WFH
     @PostMapping("/disable")
     public ResponseEntity<?> disableWFH() {

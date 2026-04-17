@@ -28,6 +28,8 @@ public interface EmployeeService {
 
     EmployeeResponseDto uploadAvatar(String employeeId, MultipartFile file);
 
+    EmployeeResponseDto deleteAvatar(String employeeId);
+
     List<EmployeeResponseDto> getBirthdaysByMonth(Integer month);
 
     Long getBirthdayCountByMonth(Integer month);

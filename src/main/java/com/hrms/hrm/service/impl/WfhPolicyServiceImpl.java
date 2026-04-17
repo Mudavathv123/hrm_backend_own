@@ -45,6 +45,17 @@ public class WfhPolicyServiceImpl implements WfhPolicyService {
     }
 
     @Override
+    public void disableEmployeeWFH(UUID employeeId) {
+        wfhPolicyRepository.disableByEmployeeId(employeeId);
+    }
+
+    @Override
+    public boolean isWfhEnabledForEmployee(UUID employeeId) {
+        return wfhPolicyRepository.existsByIsGlobalTrueAndEnabledTrue()
+                || wfhPolicyRepository.existsByEmployee_IdAndEnabledTrue(employeeId);
+    }
+
+    @Override
     public void disableAllWFH() {
         wfhPolicyRepository.disableAll();
     }

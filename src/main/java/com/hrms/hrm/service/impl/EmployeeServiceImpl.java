@@ -368,6 +368,36 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    public EmployeeResponseDto deleteAvatar(String employeeId) {
+        Employee employee = employeeRepository.findById(UUID.fromString(employeeId))
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id " + employeeId));
+
+        if (!employee.getIsActive()) {
+            throw new InactiveEmployeeException("Inactive employee cannot delete avatar");
+        }
+
+        String oldKey = null;
+        if (employee.getAvatar() != null && !employee.getAvatar().isBlank()) {
+            oldKey = employee.getAvatar()
+                    .replace(cloudFrontDomain + "/", "");
+        }
+
+        employee.setAvatar(null);
+        employeeRepository.save(employee);
+
+        if (oldKey != null && !oldKey.isBlank()) {
+            final String keyToDelete = oldKey;
+            s3Client.deleteObject(builder -> builder.bucket(bucketName)
+                    .key(keyToDelete)
+                    .build());
+        }
+
+        log.info("Avatar deleted successfully for employee {}", employee.getEmail());
+
+        return DtoMapper.toDto(employee);
+    }
+
+    @Override
     public List<EmployeeResponseDto> getActiveEmployees() {
         return employeeRepository.findAllByIsActiveTrue()
                 .stream()

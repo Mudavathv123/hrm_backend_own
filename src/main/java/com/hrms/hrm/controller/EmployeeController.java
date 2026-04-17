@@ -27,6 +27,11 @@ public class EmployeeController {
     private final EmployeeService employeeService;
     private final AuditLogService auditLogService;
 
+    @DeleteMapping("/{id}/avatar")
+    public ResponseEntity<EmployeeResponseDto> deleteAvatar(@PathVariable UUID id) {
+        return ResponseEntity.ok(employeeService.deleteAvatar(id.toString()));
+    }
+
     @GetMapping("/active")
     public ResponseEntity<ApiResponse<List<EmployeeResponseDto>>> getActiveEmployees() {
         List<EmployeeResponseDto> activeEmployees = employeeService.getActiveEmployees();
