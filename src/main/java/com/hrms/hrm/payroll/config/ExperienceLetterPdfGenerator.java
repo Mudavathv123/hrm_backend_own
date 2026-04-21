@@ -212,9 +212,8 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
                 "We appreciate his contributions to the organization and wish him all the best in his future endeavors."
         ).setTextAlignment(TextAlignment.JUSTIFIED));
 
-        document.add(new Paragraph("\nFor Raynx Systems Private Limited").setBold().setFontSize(10));
         document.add(new Paragraph("\n\n")); // Space for sign
-        document.add(new Paragraph("Authorised Signatory").setBold().setFontSize(10));
+        document.add(new Paragraph("Authorised Signatory").setBold().setFontSize(10)).setTextAlignment(TextAlignment.RIGHT);
     }
 
     private void addDigitalSignature(Document document) {

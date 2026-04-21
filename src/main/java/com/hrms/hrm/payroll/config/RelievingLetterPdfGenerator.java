@@ -190,10 +190,9 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         document.add(new Paragraph(
                 "We thank you for your contributions and wish you success in your future endeavors."
         ));
-        
-        document.add(new Paragraph("\nFor Raynx Systems Private Limited").setBold().setFontSize(10));
+
         document.add(new Paragraph("\n\n")); // Space for sign
-        document.add(new Paragraph("Authorised Signatory").setBold().setFontSize(10));
+        document.add(new Paragraph("Authorised Signatory").setBold().setFontSize(10)).setTextAlignment(TextAlignment.RIGHT);
     }
 
     private void addDigitalSignature(Document document) {

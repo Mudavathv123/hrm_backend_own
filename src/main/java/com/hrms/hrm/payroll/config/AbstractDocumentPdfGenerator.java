@@ -85,7 +85,7 @@ public abstract class AbstractDocumentPdfGenerator {
     }
 
     protected Image generateQrCode(Employee emp) throws Exception {
-        String url = "https://d26mxacz2d6zh9.cloudfront.net/verify/" + emp.getEmployeeId();
+        String url = "https://d26mxacz2d6zh9.cloudfront.net/verify/" + emp.getId();
 
         com.google.zxing.qrcode.QRCodeWriter writer = new com.google.zxing.qrcode.QRCodeWriter();
         var bitMatrix = writer.encode(url, com.google.zxing.BarcodeFormat.QR_CODE, 150, 150);
@@ -171,10 +171,10 @@ public abstract class AbstractDocumentPdfGenerator {
                 .setLayer2Text("Digitally signed by Raynx HR\nDate: " + java.time.LocalDate.now())
                 .setReuseAppearance(false);
 
-        URL signUrl = getClass().getClassLoader().getResource("static/logo/signature/hr-sign.png");
-        if (signUrl != null) {
-            appearance.setSignatureGraphic(ImageDataFactory.create(signUrl));
-        }
+//        URL signUrl = getClass().getClassLoader().getResource("static/logo/signature/hr-sign.png");
+//        if (signUrl != null) {
+//            appearance.setSignatureGraphic(ImageDataFactory.create(signUrl));
+//        }
 
         appearance.setRenderingMode(PdfSignatureAppearance.RenderingMode.GRAPHIC);
         signer.setFieldName("sig");
