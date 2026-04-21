@@ -138,7 +138,7 @@ public class UserServiceImpl implements UserService {
         String relKey = relievingGenerator.generateRelievingLetter(employeeId);
 
         // Send email using S3
-        sendEmail(employee, expKey, relKey);
+//        sendEmail(employee, expKey, relKey);
 
         // Save DB
         saveGeneratedDocument(employeeId, expKey, "EXPERIENCE");
