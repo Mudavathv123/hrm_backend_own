@@ -176,7 +176,8 @@ public abstract class AbstractDocumentPdfGenerator {
 //            appearance.setSignatureGraphic(ImageDataFactory.create(signUrl));
 //        }
 
-        appearance.setRenderingMode(PdfSignatureAppearance.RenderingMode.GRAPHIC);
+//        appearance.setRenderingMode(PdfSignatureAppearance.RenderingMode.GRAPHIC);
+        appearance.setRenderingMode(PdfSignatureAppearance.RenderingMode.DESCRIPTION);
         signer.setFieldName("sig");
 
         IExternalSignature pks = new PrivateKeySignature(pk, DigestAlgorithms.SHA256, null);
