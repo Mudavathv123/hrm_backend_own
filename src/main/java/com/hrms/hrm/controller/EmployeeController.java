@@ -97,16 +97,20 @@ public class EmployeeController {
 
     @PostMapping("/resign")
     @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
-    public ResponseEntity<Void> resignEmployee(
+    public ResponseEntity<String> resignEmployee(
             @RequestBody ResignEmployeeRequestDto request) {
+        try {
+            userServiceImpl.resignEmployee(
+                    request.getEmployeeId(),
+                    request.getResignationDate(),
+                    request.getReason());
 
-        userServiceImpl.resignEmployee(
-                request.getEmployeeId(),
-                request.getResignationDate(),
-                request.getReason());
-
-        auditLogService.log("RESIGN", "EMPLOYEES", "Employee resigned: " + request.getEmployeeId());
-        return ResponseEntity.ok().build();
+            auditLogService.log("RESIGN", "EMPLOYEES", "Employee resigned: " + request.getEmployeeId());
+            return ResponseEntity.ok().build();
+        }catch (Exception e) {
+            return ResponseEntity.internalServerError()
+                    .body("Error: " + e.getMessage());
+        }
     }
 
     @PostMapping("/{id}/reactivate")

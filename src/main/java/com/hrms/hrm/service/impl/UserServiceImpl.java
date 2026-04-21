@@ -9,17 +9,31 @@ import com.hrms.hrm.error.ResourceNotFoundException;
 
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
+import com.hrms.hrm.payroll.config.ExperienceLetterPdfGenerator;
+import com.hrms.hrm.payroll.config.RelievingLetterPdfGenerator;
+import com.hrms.hrm.payroll.model.Document;
+import com.hrms.hrm.payroll.repository.DocumentRepository;
+import com.hrms.hrm.payroll.service.impl.DocumentService;
 import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.UserRepository;
+import com.hrms.hrm.service.FileStorageService;
 import com.hrms.hrm.service.UserService;
 
+import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
@@ -34,6 +48,12 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmployeeRepository employeeRepository;
+    private final ExperienceLetterPdfGenerator experienceGenerator;
+    private final RelievingLetterPdfGenerator relievingGenerator;
+    private final JavaMailSender mailSender;
+    private final FileStorageService fileStorageService;
+    private  final DocumentService documentService;
+    private final DocumentRepository documentRepository;
 
 
     @Override
@@ -89,11 +109,16 @@ public class UserServiceImpl implements UserService {
                 .getId();
     }
 
+
     @Transactional
-    public void resignEmployee(UUID employeeId, LocalDate resignationDate, String reason) {
+    public void resignEmployee(UUID employeeId, LocalDate resignationDate, String reason) throws Exception {
 
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+        if (resignationDate == null) {
+            resignationDate = LocalDate.now();
+        }
 
         employee.setIsActive(false);
         employee.setResignationDate(resignationDate);
@@ -108,6 +133,31 @@ public class UserServiceImpl implements UserService {
         employeeRepository.save(employee);
         userRepository.save(user);
 
+        // Generate + Upload (returns S3 key)
+        String expKey = experienceGenerator.generateExperienceLetter(employeeId);
+        String relKey = relievingGenerator.generateRelievingLetter(employeeId);
+
+        // Send email using S3
+        sendEmail(employee, expKey, relKey);
+
+        // Save DB
+        saveGeneratedDocument(employeeId, expKey, "EXPERIENCE");
+        saveGeneratedDocument(employeeId, relKey, "RELIEVING");
+    }
+
+
+
+    public void saveGeneratedDocument(UUID empId, String s3Key, String type) {
+
+        Document doc = new Document();
+        doc.setEmployeeId(empId);
+        doc.setDocumentType(type);
+        doc.setS3Url(s3Key);
+        doc.setFileName(s3Key.substring(s3Key.lastIndexOf("/") + 1));
+        doc.setUploadedAt(LocalDateTime.now());
+        doc.setDownloadCount(0);
+
+        documentRepository.save(doc);
     }
 
     @Transactional
@@ -185,6 +235,26 @@ public void changeAdminPassword(AdminPasswordChangeDto request) {
 
         user.setFcmToken(null);
         userRepository.save(user);
+    }
+
+
+    private void sendEmail(Employee emp, String expKey, String relKey) throws Exception {
+
+        MimeMessage msg = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(msg, true);
+
+        helper.setTo(emp.getEmail());
+        helper.setSubject("Exit Documents");
+
+        helper.setText("Dear " + emp.getFirstName() + ",\n\nAttached documents.");
+
+        InputStream expStream = fileStorageService.downloadFile(expKey);
+        InputStream relStream = fileStorageService.downloadFile(relKey);
+
+        helper.addAttachment("Experience.pdf", new InputStreamResource(expStream));
+        helper.addAttachment("Relieving.pdf", new InputStreamResource(relStream));
+
+        mailSender.send(msg);
     }
 
 }

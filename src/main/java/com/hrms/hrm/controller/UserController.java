@@ -17,6 +17,7 @@ public class UserController {
 
     private final UserService userService;
 
+
     @PostMapping("/save-fcm-token")
     public ResponseEntity<ApiResponse<?>> saveFcmToken(@RequestBody com.hrms.hrm.dto.FcmTokenRequestDto request) {
         userService.saveFcmToken(request.getToken());

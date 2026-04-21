@@ -3,11 +3,7 @@ package com.hrms.hrm.payroll.model;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -43,5 +39,11 @@ public class Document {
     private UUID uploadedBy;
 
     private LocalDateTime uploadedAt;
+
+    @Column(name = "document_type")
+    private String documentType;
+
+    @Column(name = "download_count")
+    private int downloadCount;
 
 }

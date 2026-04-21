@@ -1,11 +1,14 @@
 package com.hrms.hrm.payroll.controller;
 
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Paths;
-import java.util.List;
-import java.util.UUID;
-
+import com.hrms.hrm.config.ApiResponse;
+import com.hrms.hrm.error.ResourceNotFoundException;
+import com.hrms.hrm.payroll.config.ExperienceLetterPdfGenerator;
+import com.hrms.hrm.payroll.config.RelievingLetterPdfGenerator;
+import com.hrms.hrm.payroll.model.Document;
+import com.hrms.hrm.payroll.repository.DocumentRepository;
+import com.hrms.hrm.payroll.service.impl.DocumentService;
+import com.hrms.hrm.service.FileStorageService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -16,14 +19,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.hrms.hrm.config.ApiResponse;
-import com.hrms.hrm.error.ResourceNotFoundException;
-import com.hrms.hrm.payroll.model.Document;
-import com.hrms.hrm.payroll.repository.DocumentRepository;
-import com.hrms.hrm.payroll.service.impl.DocumentService;
-import com.hrms.hrm.service.FileStorageService;
-
-import lombok.RequiredArgsConstructor;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/documents")
@@ -33,6 +33,8 @@ public class DocumentController {
     private final DocumentService documentService;
     private final DocumentRepository documentRepository;
     private final FileStorageService fileStorageService;
+    private final ExperienceLetterPdfGenerator experienceLetterPdfGenerator;
+    private final RelievingLetterPdfGenerator relievingLetterPdfGenerator;
 
     @PostMapping("/upload")
     @PreAuthorize("hasAnyRole('ADMIN','HR')")
@@ -106,5 +108,41 @@ public class DocumentController {
         return ResponseEntity.ok(
                 ApiResponse.success(null, "Document deleted successfully")
         );
+    }
+
+    @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+    @GetMapping("/experience/{employeeId}")
+    public ResponseEntity<Document> generateExperience(@PathVariable UUID employeeId, Authentication authentication) throws Exception {
+        String s3Url = experienceLetterPdfGenerator.generateExperienceLetter(employeeId);
+        
+        Document doc = Document.builder()
+                .employeeId(employeeId)
+                .documentType("EXPERIENCE_LETTER")
+                .documnetType("EXPERIENCE_LETTER")
+                .fileName("Experience_Letter_" + employeeId + ".pdf")
+                .contentType("application/pdf")
+                .s3Url(s3Url)
+                .uploadedAt(java.time.LocalDateTime.now())
+                .build();
+        
+        return ResponseEntity.ok(documentRepository.save(doc));
+    }
+
+    @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+    @GetMapping("/relieving/{employeeId}")
+    public ResponseEntity<Document> generateRelieving(@PathVariable UUID employeeId, Authentication authentication) throws Exception {
+        String s3Url = relievingLetterPdfGenerator.generateRelievingLetter(employeeId);
+        
+        Document doc = Document.builder()
+                .employeeId(employeeId)
+                .documentType("RELIEVING_LETTER")
+                .documnetType("RELIEVING_LETTER")
+                .fileName("Relieving_Letter_" + employeeId + ".pdf")
+                .contentType("application/pdf")
+                .s3Url(s3Url)
+                .uploadedAt(java.time.LocalDateTime.now())
+                .build();
+        
+        return ResponseEntity.ok(documentRepository.save(doc));
     }
 }
