@@ -128,15 +128,20 @@ public class FileStorageServiceImpl implements FileStorageService {
     public void deleteFile(String storedValue) {
 
         try {
-            // if (useS3) {
-            // s3Client.deleteObject(builder ->
-            // builder.bucket(bucketName).key(storedValue));
-            // } else {
-            // Path filePath = Paths.get(uploadDir).resolve(storedValue).normalize();
-            // Files.deleteIfExists(filePath);
-            // }
+            String key;
 
-            s3Client.deleteObject(builder -> builder.bucket(bucketName).key(storedValue));
+            if (storedValue.startsWith("http")) {
+                key = storedValue.substring(storedValue.indexOf(".com/") + 5);
+            } else {
+                key = storedValue;
+            }
+
+            s3Client.deleteObject(builder ->
+                    builder.bucket(bucketName).key(key)
+            );
+
+            log.info("Deleted file from S3: {}", key);
+
         } catch (Exception e) {
             log.error("Failed to delete file {}", storedValue, e);
         }

@@ -84,6 +84,7 @@ public class SecurityConfig {
                         // Auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/avatars/**").permitAll()
+                        .requestMatchers("/api/documents/verify/**").permitAll()
 
                         .requestMatchers(HttpMethod.POST, "/api/users/save-fcm-token").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/api/users/remove-fcm-token").authenticated()

@@ -85,7 +85,7 @@ public abstract class AbstractDocumentPdfGenerator {
     }
 
     protected Image generateQrCode(Employee emp) throws Exception {
-        String url = "https://d26mxacz2d6zh9.cloudfront.net/verify/" + emp.getId();
+        String url = "https://d26mxacz2d6zh9.cloudfront.net/api/documents/verify/" + emp.getId();
 
         com.google.zxing.qrcode.QRCodeWriter writer = new com.google.zxing.qrcode.QRCodeWriter();
         var bitMatrix = writer.encode(url, com.google.zxing.BarcodeFormat.QR_CODE, 150, 150);
