@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/users")
@@ -52,7 +54,6 @@ public class UserController {
         return ResponseEntity.ok(
                 ApiResponse.success(null, "Admin password updated successfully"));
     }
-
 
 
 }

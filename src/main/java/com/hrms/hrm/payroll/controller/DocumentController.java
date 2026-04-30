@@ -166,8 +166,8 @@ public class DocumentController {
 
         for (Document doc : docs) {
 
-            if ("EXPERIENCE_LETTER".equals(doc.getDocumentType()) ||
-                    "RELIEVING_LETTER".equals(doc.getDocumentType())) {
+            if ("EXPERIENCE".equals(doc.getDocumentType()) ||
+                    "RELIEVING".equals(doc.getDocumentType())) {
 
                 if (doc.getS3Url() != null && !doc.getS3Url().isBlank()) {
                     fileStorageService.deleteFile(doc.getS3Url());
@@ -202,6 +202,7 @@ public class DocumentController {
                 ? emp.getResignationDate().format(formatter) : "N/A";
 
         String employeeName = emp.getFirstName() + " " + emp.getLastName();
+        String employeeCode = emp.getEmployeeId();
 
 
         InputStream is = getClass().getClassLoader()
@@ -305,7 +306,7 @@ public class DocumentController {
 <body>
 
 <div class="container">
-
+  
     <div class="header">
         <!-- Replace with your real logo URL -->
        <img src="%s" class="logo"/>
@@ -358,7 +359,7 @@ public class DocumentController {
 </html>
 """.formatted(
                 logo,
-                employeeId,
+                employeeCode,
                 employeeName,
                 issuedDate,
                 joiningDate,
