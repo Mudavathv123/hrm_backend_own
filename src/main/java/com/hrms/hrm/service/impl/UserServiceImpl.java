@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -248,11 +249,12 @@ public void changeAdminPassword(AdminPasswordChangeDto request) {
 
         helper.setText("Dear " + emp.getFirstName() + ",\n\nAttached documents.");
 
-        InputStream expStream = fileStorageService.downloadFile(expKey);
-        InputStream relStream = fileStorageService.downloadFile(relKey);
+        // Convert InputStream → byte[]
+        byte[] expBytes = fileStorageService.downloadFile(expKey).readAllBytes();
+        byte[] relBytes = fileStorageService.downloadFile(relKey).readAllBytes();
 
-        helper.addAttachment("Experience.pdf", new InputStreamResource(expStream));
-        helper.addAttachment("Relieving.pdf", new InputStreamResource(relStream));
+        helper.addAttachment("Experience.pdf", new ByteArrayResource(expBytes));
+        helper.addAttachment("Relieving.pdf", new ByteArrayResource(relBytes));
 
         mailSender.send(msg);
     }
