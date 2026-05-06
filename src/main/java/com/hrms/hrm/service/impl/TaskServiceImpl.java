@@ -437,7 +437,6 @@ public class TaskServiceImpl implements TaskService {
                 messagingTemplate.convertAndSend(
                         "/topic/task/" + taskId + "/status",
                         TaskStatusUpdateDto.builder()
-                                .taskId(taskId)
                                 .status(updated.getStatus().name())
                                 .build()
                 );
@@ -449,7 +448,17 @@ public class TaskServiceImpl implements TaskService {
 
                         admins.forEach(admin -> {
 
-                                notificationService.sendNotification(...);
+                                notificationService.sendNotification(
+                                        NotificationRequestDto.builder()
+                                        .type(String.valueOf(Notification.NotificationType.TASK))
+                                        .title("Employee Update")
+                                        .date(LocalDate.now())
+                                        .message("Employee added update/comment on task: " + task.getTitle())
+                                        .senderId(employee != null ? employee.getId() : null)
+                                        .receiverId(admin.getEmployee() != null ? admin.getEmployee().getId() : null)
+                                        .targetRole("ROLE_ADMIN")
+                                        .clickAction("/tasks")
+                                        .build());
 
                                 messagingTemplate.convertAndSendToUser(
                                         admin.getEmail(),
