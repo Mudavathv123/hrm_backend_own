@@ -52,7 +52,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Autowired(required = false)
     private S3Client s3Client;
 
-    @Value("${aws.use-s3:false}")
+    @Value("${aws.use-s3:}")
     private boolean useS3;
 
     private final EmployeeRepository employeeRepository;

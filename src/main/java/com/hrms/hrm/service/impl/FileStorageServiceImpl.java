@@ -26,10 +26,10 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Value("${file.upload.dir}")
     private String uploadDir;
 
-     @Value("${aws.use-s3:false}")
-     private boolean useS3;
+//     @Value("${aws.use-s3:false}")
+//     private boolean useS3;
 
-//    private final boolean useS3 = true;
+    private final boolean useS3 = true;
 
     @Autowired(required = false)
     private S3Client s3Client;
