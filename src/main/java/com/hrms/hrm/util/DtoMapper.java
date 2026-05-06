@@ -1,18 +1,13 @@
 package com.hrms.hrm.util;
 
 import com.hrms.hrm.dto.*;
-import com.hrms.hrm.model.Attendance;
-import com.hrms.hrm.model.Department;
-import com.hrms.hrm.model.Employee;
-import com.hrms.hrm.model.Task;
+import com.hrms.hrm.model.*;
 import com.hrms.hrm.service.FileStorageService;
-import com.hrms.hrm.model.Leave;
-import com.hrms.hrm.model.Notification;
-import com.hrms.hrm.model.EodReport;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.List;
 
 public class DtoMapper {
 
@@ -168,4 +163,38 @@ public class DtoMapper {
                 .attachments(eod.getAttachments() != null ? eod.getAttachments().stream().map(file -> FileAttachmentDto.builder().id(file.getId()).fileName(file.getFileName()).fileType(file.getFileType()).fileSize(file.getFileSize()).downloadUrl("/api/eod/attachments/" + file.getId() + "/download").uploadedAt(file.getUploadedAt()).build()).toList() : null)
                 .build();
     }
+
+
+    public static TaskCommentResponseDto toDto(TaskComment c, FileStorageService fileStorageService) {
+
+        return TaskCommentResponseDto.builder()
+                .id(c.getId())
+                .message(c.getMessage())
+                .role(c.getRole())
+                .type(c.getType().name())
+                .createdAt(c.getCreatedAt())
+                .employeeName(
+                        c.getEmployee() != null
+                                ? c.getEmployee().getFirstName() + " " + c.getEmployee().getLastName()
+                                : null
+                )
+                .attachments(
+                        c.getAttachments() != null
+                                ? c.getAttachments().stream()
+                                .map(a -> FileAttachmentDto.builder()
+                                        .id(a.getId())
+                                        .fileName(a.getFileName())
+                                        .fileType(a.getFileType())
+                                        .fileSize(a.getFileSize())
+                                        .downloadUrl("/api/tasks/attachments/" + a.getId() + "/download")
+                                        .uploadedAt(a.getUploadedAt())
+                                        .build()
+                                )
+                                .toList()
+                                : null
+                )
+                .build();
+    }
+
+
 }

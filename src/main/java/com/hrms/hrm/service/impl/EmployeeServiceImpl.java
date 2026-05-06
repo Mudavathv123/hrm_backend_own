@@ -21,6 +21,7 @@ import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
@@ -48,7 +49,11 @@ import javax.imageio.ImageIO;
 @Slf4j
 public class EmployeeServiceImpl implements EmployeeService {
 
-    private final S3Client s3Client;
+    @Autowired(required = false)
+    private S3Client s3Client;
+
+    @Value("${aws.use-s3:false}")
+    private boolean useS3;
 
     private final EmployeeRepository employeeRepository;
     private final NotificationService notificationService;
@@ -58,10 +63,10 @@ public class EmployeeServiceImpl implements EmployeeService {
     private final AuditLogService auditLogService;
 
 
-    @Value("${aws.s3.bucket}")
+    @Value("${aws.s3.bucket:}")
     private String bucketName;
 
-    @Value("${aws.cloudfront.domain}")
+    @Value("${aws.cloudfront.domain:}")
     private String cloudFrontDomain;
 
     @Override
@@ -339,9 +344,14 @@ public class EmployeeServiceImpl implements EmployeeService {
                     .cacheControl("public, max-age=31536000, immutable")
                     .build();
 
-            s3Client.putObject(
-                    putRequest,
-                    RequestBody.fromBytes(os.toByteArray()));
+            if (useS3 && s3Client != null) {
+                s3Client.putObject(
+                        putRequest,
+                        RequestBody.fromBytes(os.toByteArray())
+                );
+            } else {
+                throw new FileUploadException("S3 is disabled");
+            }
 
             String avatarUrl = cloudFrontDomain + "/" + key;
 

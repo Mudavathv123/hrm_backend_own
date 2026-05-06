@@ -53,6 +53,7 @@ public class Task {
     @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<FileAttachment> attachments;
 
+
     public enum TaskPriority {
         LOW,
         MEDIUM,

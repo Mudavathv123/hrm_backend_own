@@ -1,9 +1,11 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
+import com.hrms.hrm.dto.TaskCommentResponseDto;
 import com.hrms.hrm.dto.TaskRequestDto;
 import com.hrms.hrm.dto.TaskResponseDto;
 import com.hrms.hrm.dto.TaskStatusUpdateDto;
+import com.hrms.hrm.model.TaskComment;
 import com.hrms.hrm.service.TaskService;
 import lombok.RequiredArgsConstructor;
 
@@ -50,10 +52,14 @@ public class TaskController {
                         "Task updated successfully"));
     }
 
-    @PatchMapping("/{taskId}/status")
+    @PostMapping(value = "/{taskId}/status", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<TaskResponseDto>> updateTaskStatus(
             @PathVariable UUID taskId,
-            @RequestBody TaskStatusUpdateDto request) {
+            @RequestPart("data") TaskStatusUpdateDto request,
+            @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments)
+           {
+
+               request.setAttachments(attachments);
 
         return ResponseEntity.ok(
                 ApiResponse.success(taskService.updateTaskStatus(taskId, request), "Task status updated successfully"));
@@ -83,5 +89,10 @@ public class TaskController {
     public ResponseEntity<Resource> downloadAttachment(@PathVariable UUID attachmentId) {
 
         return taskService.downloadAttachment(attachmentId);
+    }
+
+    @GetMapping("/{taskId}/comments")
+    public List<TaskCommentResponseDto> getComments(@PathVariable UUID taskId) {
+        return taskService.getTaskComments(taskId);
     }
 }

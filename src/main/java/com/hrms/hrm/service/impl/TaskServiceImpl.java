@@ -1,20 +1,9 @@
 package com.hrms.hrm.service.impl;
 
-import com.hrms.hrm.dto.FileAttachmentDto;
-import com.hrms.hrm.dto.NotificationRequestDto;
-import com.hrms.hrm.dto.TaskRequestDto;
-import com.hrms.hrm.dto.TaskResponseDto;
-import com.hrms.hrm.dto.TaskStatusUpdateDto;
+import com.hrms.hrm.dto.*;
 import com.hrms.hrm.error.ResourceNotFoundException;
-import com.hrms.hrm.model.Employee;
-import com.hrms.hrm.model.FileAttachment;
-import com.hrms.hrm.model.Notification;
-import com.hrms.hrm.model.Task;
-import com.hrms.hrm.model.User;
-import com.hrms.hrm.repository.EmployeeRepository;
-import com.hrms.hrm.repository.FileAttachmentRepository;
-import com.hrms.hrm.repository.TaskRepository;
-import com.hrms.hrm.repository.UserRepository;
+import com.hrms.hrm.model.*;
+import com.hrms.hrm.repository.*;
 import com.hrms.hrm.service.FileStorageService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.service.TaskService;
@@ -51,6 +40,7 @@ public class TaskServiceImpl implements TaskService {
         private final NotificationService notificationService;
         private final FileStorageService fileStorageService;
         private final FileAttachmentRepository fileAttachmentRepository;
+        private final TaskCommentRepository taskCommentRepository;
 
         private Optional<Employee> getLoggedInEmployee() {
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -261,82 +251,120 @@ public class TaskServiceImpl implements TaskService {
                 return DtoMapper.toDto(updated, fileStorageService);
         }
 
+
         @Override
         public TaskResponseDto updateTaskStatus(UUID taskId, TaskStatusUpdateDto request) {
 
                 Task task = taskRepository.findById(taskId)
-                                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
-
-                // Update task status
-                task.setStatus(Task.TaskStatus.valueOf(request.getStatus().toUpperCase()));
-                Task updated = taskRepository.save(task);
+                        .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
 
                 // Logged-in user
-                String email = SecurityContextHolder.getContext()
-                                .getAuthentication()
-                                .getName();
+                String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
                 User user = userRepository.findByEmail(email)
-                                .orElseThrow(() -> new ResourceNotFoundException("Logged-in user not found"));
+                        .orElseThrow(() -> new ResourceNotFoundException("Logged-in user not found"));
 
-                Optional<Employee> senderOpt = getLoggedInEmployee();
+                Employee employee = getLoggedInEmployee().orElse(null);
 
-                String senderName;
-                final UUID senderId;
+                boolean isEmployee = user.getRole() == User.Role.ROLE_EMPLOYEE;
 
-                if (senderOpt.isPresent()) {
-                        senderName = senderOpt.get().getFirstName();
-                        senderId = senderOpt.get().getId();
-                } else {
-                        senderName = "Admin";
-                        senderId = null;
+                // 1. Update Status
+                if (request.getStatus() != null) {
+                        task.setStatus(Task.TaskStatus.valueOf(request.getStatus().toUpperCase()));
                 }
 
-                if (user.getRole() == User.Role.ROLE_EMPLOYEE) {
+                // 2. Save Comment
+                TaskComment savedComment = null;
 
+                if (request.getComment() != null && !request.getComment().isEmpty()) {
+
+                        TaskComment comment = TaskComment.builder()
+                                .message(request.getComment())
+                                .createdAt(Instant.now())
+                                .task(task)
+                                .employee(employee)
+                                .role(user.getRole().name())
+                                .type(isEmployee ? TaskComment.CommentType.UPDATE : TaskComment.CommentType.FEEDBACK)
+                                .build();
+
+                        savedComment = taskCommentRepository.save(comment);
+                }
+
+                // 3. Upload Attachments
+                if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
+
+                        for (MultipartFile file : request.getAttachments()) {
+                                try {
+                                        String fileUrl = fileStorageService.uploadFile(file, "task-comments");
+
+                                        FileAttachment attachment = FileAttachment.builder()
+                                                .fileName(file.getOriginalFilename())
+                                                .fileType(file.getContentType())
+                                                .fileSize(file.getSize())
+                                                .fileUrl(fileUrl)
+                                                .uploadedAt(Instant.now())
+                                                .task(task)
+                                                .comment(savedComment)
+                                                .build();
+
+                                        fileAttachmentRepository.save(attachment);
+
+                                } catch (Exception e) {
+                                        log.error("Failed to upload file {}: {}", file.getOriginalFilename(), e.getMessage());
+                                }
+                        }
+                }
+
+                Task updated = taskRepository.save(task);
+
+                // 4. Smart Notifications (UPDATED)
+                if (isEmployee) {
+
+                        // Employee → notify Admin/Team Leader
                         List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
 
                         admins.forEach(admin -> notificationService.sendNotification(
-                                        NotificationRequestDto.builder()
-                                                        .type(String.valueOf(Notification.NotificationType.TASK))
-                                                        .title("Task Status Updated")
-                                                        .date(LocalDate.now())
-                                                        .message("Task '" + task.getTitle()
-                                                                        + "' updated to " + updated.getStatus()
-                                                                        + " by " + senderName)
-                                                        .senderId(senderId)
-                                                        .receiverId(
-                                                                        admin.getEmployee() != null
-                                                                                        ? admin.getEmployee().getId()
-                                                                                        : null)
-                                                        .targetRole("ROLE_ADMIN")
-                                                        .clickAction("/tasks")
-                                                        .build()));
+                                NotificationRequestDto.builder()
+                                        .type(String.valueOf(Notification.NotificationType.TASK))
+                                        .title("Employee Update")
+                                        .date(LocalDate.now())
+                                        .message("Employee added update/comment on task: " + task.getTitle())
+                                        .senderId(employee != null ? employee.getId() : null)
+                                        .receiverId(admin.getEmployee() != null ? admin.getEmployee().getId() : null)
+                                        .targetRole("ROLE_ADMIN")
+                                        .clickAction("/tasks")
+                                        .build()));
 
                 } else {
 
-                        Employee employee = task.getAssignedTo();
-
+                        // Team Leader → notify Employee
                         notificationService.sendNotification(
-                                        NotificationRequestDto.builder()
-                                                        .type(String.valueOf(Notification.NotificationType.TASK))
-                                                        .title("Task Status Updated")
-                                                        .date(LocalDate.now())
-                                                        .message("Your task '" + task.getTitle()
-                                                                        + "' updated to " + updated.getStatus()
-                                                                        + " by " + senderName)
-                                                        .senderId(senderId)
-                                                        .receiverId(employee.getId())
-                                                        .targetRole("ROLE_EMPLOYEE")
-                                                        .clickAction("/tasks")
-                                                        .build());
+                                NotificationRequestDto.builder()
+                                        .type(String.valueOf(Notification.NotificationType.TASK))
+                                        .title("Task Feedback")
+                                        .date(LocalDate.now())
+                                        .message("Team leader gave feedback on your task: " + task.getTitle())
+                                        .senderId(employee != null ? employee.getId() : null)
+                                        .receiverId(task.getAssignedTo().getId())
+                                        .targetRole("ROLE_EMPLOYEE")
+                                        .clickAction("/tasks")
+                                        .build());
                 }
 
-                log.info("Task status updated by {} - TaskID: {}, Status: {}",
-                                senderName, task.getId(), updated.getStatus());
+                log.info("Task discussion updated by {} - TaskID: {}", user.getRole(), task.getId());
 
                 return DtoMapper.toDto(updated, fileStorageService);
         }
+
+
+        public List<TaskCommentResponseDto> getTaskComments(UUID taskId) {
+                return taskCommentRepository
+                        .findByTaskIdOrderByCreatedAtAsc(taskId)
+                        .stream()
+                        .map((comment) -> DtoMapper.toDto(comment,fileStorageService))
+                        .toList();
+        }
+
 
         @Override
         public void deleteTask(UUID taskId) {

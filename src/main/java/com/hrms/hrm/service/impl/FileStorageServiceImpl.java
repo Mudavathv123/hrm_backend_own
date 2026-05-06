@@ -26,10 +26,10 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Value("${file.upload.dir}")
     private String uploadDir;
 
-    // @Value("${aws.use-s3:false}")
-    // private boolean useS3;
+     @Value("${aws.use-s3:false}")
+     private boolean useS3;
 
-    private final boolean useS3 = true;
+//    private final boolean useS3 = true;
 
     @Autowired(required = false)
     private S3Client s3Client;
@@ -37,7 +37,7 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Value("${aws.s3.bucket:}")
     private String bucketName;
 
-    @Value("${aws.cloudfront.domain}")
+    @Value("${aws.cloudfront.domain:}")
     private String cloudFrontDomain;
 
     @Value("${app.base-url:http://localhost:8080}")
@@ -58,13 +58,13 @@ public class FileStorageServiceImpl implements FileStorageService {
 
 //            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
 
-            // if (useS3) {
-            // return uploadToS3(file, fileName);
-            // } else {
-            // return uploadToLocal(file, fileName);
-            // }
+            if (useS3 && s3Client != null) {
+                return uploadToS3(file, fileName, folder);
+            } else {
+                return uploadToLocal(file, fileName);
+            }
 
-            return uploadToS3(file, fileName, folder);
+//            return uploadToS3(file, fileName, folder);
 
         } catch (Exception e) {
             log.error("File upload failed", e);

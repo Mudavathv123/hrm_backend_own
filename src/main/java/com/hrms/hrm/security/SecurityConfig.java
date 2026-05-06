@@ -128,14 +128,20 @@ public class SecurityConfig {
 
 
                         // ---------------- TASKS ----------------
+
+                        .requestMatchers(HttpMethod.GET, "/api/tasks/*/comments")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE", "TEAM_LEADER")
+
+                        .requestMatchers(HttpMethod.POST, "/api/tasks/*/status")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE", "TEAM_LEADER")
+
                         .requestMatchers(HttpMethod.POST, "/api/tasks/**")
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
+
 
                         .requestMatchers(HttpMethod.PUT, "/api/tasks/**")
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
 
-                        .requestMatchers(HttpMethod.PATCH, "/api/tasks/*/status")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.DELETE, "/api/tasks/**")
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")

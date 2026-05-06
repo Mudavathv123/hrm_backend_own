@@ -1,0 +1,49 @@
+package com.hrms.hrm.model;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+@Entity
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class TaskComment {
+
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    private String message;
+
+    private String role;
+
+    @Enumerated(EnumType.STRING)
+    private CommentType type;
+
+    private Instant createdAt;
+
+    @ManyToOne
+    private Task task;
+
+    @ManyToOne
+    @JoinColumn(name = "employee_id")
+    private Employee employee;
+
+
+    @OneToMany(mappedBy = "comment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<FileAttachment> attachments;
+
+    public enum CommentType {
+        UPDATE,
+        FEEDBACK
+    }
+}
