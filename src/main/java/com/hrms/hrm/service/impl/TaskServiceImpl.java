@@ -18,6 +18,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -41,6 +42,7 @@ public class TaskServiceImpl implements TaskService {
         private final FileStorageService fileStorageService;
         private final FileAttachmentRepository fileAttachmentRepository;
         private final TaskCommentRepository taskCommentRepository;
+        private final SimpMessagingTemplate messagingTemplate;
 
         private Optional<Employee> getLoggedInEmployee() {
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -252,13 +254,117 @@ public class TaskServiceImpl implements TaskService {
         }
 
 
+//        @Override
+//        public TaskResponseDto updateTaskStatus(UUID taskId, TaskStatusUpdateDto request) {
+//
+//                Task task = taskRepository.findById(taskId)
+//                        .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
+//
+//                // Logged-in user
+//                String email = SecurityContextHolder.getContext().getAuthentication().getName();
+//
+//                User user = userRepository.findByEmail(email)
+//                        .orElseThrow(() -> new ResourceNotFoundException("Logged-in user not found"));
+//
+//                Employee employee = getLoggedInEmployee().orElse(null);
+//
+//                boolean isEmployee = user.getRole() == User.Role.ROLE_EMPLOYEE;
+//
+//                // 1. Update Status
+//                if (request.getStatus() != null) {
+//                        task.setStatus(Task.TaskStatus.valueOf(request.getStatus().toUpperCase()));
+//                }
+//
+//                // 2. Save Comment
+//                TaskComment savedComment = null;
+//
+//                if (request.getComment() != null && !request.getComment().isEmpty()) {
+//
+//                        TaskComment comment = TaskComment.builder()
+//                                .message(request.getComment())
+//                                .createdAt(Instant.now())
+//                                .task(task)
+//                                .employee(employee)
+//                                .role(user.getRole().name())
+//                                .type(isEmployee ? TaskComment.CommentType.UPDATE : TaskComment.CommentType.FEEDBACK)
+//                                .build();
+//
+//                        savedComment = taskCommentRepository.save(comment);
+//                }
+//
+//                // 3. Upload Attachments
+//                if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
+//
+//                        for (MultipartFile file : request.getAttachments()) {
+//                                try {
+//                                        String fileUrl = fileStorageService.uploadFile(file, "task-comments");
+//
+//                                        FileAttachment attachment = FileAttachment.builder()
+//                                                .fileName(file.getOriginalFilename())
+//                                                .fileType(file.getContentType())
+//                                                .fileSize(file.getSize())
+//                                                .fileUrl(fileUrl)
+//                                                .uploadedAt(Instant.now())
+//                                                .task(task)
+//                                                .comment(savedComment)
+//                                                .build();
+//
+//                                        fileAttachmentRepository.save(attachment);
+//
+//                                } catch (Exception e) {
+//                                        log.error("Failed to upload file {}: {}", file.getOriginalFilename(), e.getMessage());
+//                                }
+//                        }
+//                }
+//
+//                Task updated = taskRepository.save(task);
+//
+//                // 4. Smart Notifications (UPDATED)
+//                if (isEmployee) {
+//
+//                        // Employee → notify Admin/Team Leader
+//                        List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
+//
+//                        admins.forEach(admin -> notificationService.sendNotification(
+//                                NotificationRequestDto.builder()
+//                                        .type(String.valueOf(Notification.NotificationType.TASK))
+//                                        .title("Employee Update")
+//                                        .date(LocalDate.now())
+//                                        .message("Employee added update/comment on task: " + task.getTitle())
+//                                        .senderId(employee != null ? employee.getId() : null)
+//                                        .receiverId(admin.getEmployee() != null ? admin.getEmployee().getId() : null)
+//                                        .targetRole("ROLE_ADMIN")
+//                                        .clickAction("/tasks")
+//                                        .build()));
+//
+//                } else {
+//
+//                        // Team Leader → notify Employee
+//                        notificationService.sendNotification(
+//                                NotificationRequestDto.builder()
+//                                        .type(String.valueOf(Notification.NotificationType.TASK))
+//                                        .title("Task Feedback")
+//                                        .date(LocalDate.now())
+//                                        .message("Team leader gave feedback on your task: " + task.getTitle())
+//                                        .senderId(employee != null ? employee.getId() : null)
+//                                        .receiverId(task.getAssignedTo().getId())
+//                                        .targetRole("ROLE_EMPLOYEE")
+//                                        .clickAction("/tasks")
+//                                        .build());
+//                }
+//
+//                log.info("Task discussion updated by {} - TaskID: {}", user.getRole(), task.getId());
+//
+//                return DtoMapper.toDto(updated, fileStorageService);
+//        }
+
+
         @Override
         public TaskResponseDto updateTaskStatus(UUID taskId, TaskStatusUpdateDto request) {
 
                 Task task = taskRepository.findById(taskId)
                         .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
 
-                // Logged-in user
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
 
                 User user = userRepository.findByEmail(email)
@@ -268,12 +374,12 @@ public class TaskServiceImpl implements TaskService {
 
                 boolean isEmployee = user.getRole() == User.Role.ROLE_EMPLOYEE;
 
-                // 1. Update Status
+                // 1. STATUS UPDATE
                 if (request.getStatus() != null) {
                         task.setStatus(Task.TaskStatus.valueOf(request.getStatus().toUpperCase()));
                 }
 
-                // 2. Save Comment
+                // 2. COMMENT SAVE
                 TaskComment savedComment = null;
 
                 if (request.getComment() != null && !request.getComment().isEmpty()) {
@@ -284,15 +390,25 @@ public class TaskServiceImpl implements TaskService {
                                 .task(task)
                                 .employee(employee)
                                 .role(user.getRole().name())
-                                .type(isEmployee ? TaskComment.CommentType.UPDATE : TaskComment.CommentType.FEEDBACK)
+                                .type(isEmployee
+                                        ? TaskComment.CommentType.UPDATE
+                                        : TaskComment.CommentType.FEEDBACK)
                                 .build();
 
                         savedComment = taskCommentRepository.save(comment);
+
+                        // REAL-TIME COMMENT BROADCAST
+                        TaskCommentResponseDto dto =
+                                DtoMapper.toDto(savedComment, fileStorageService);
+
+                        messagingTemplate.convertAndSend(
+                                "/topic/task/" + taskId + "/comments",
+                                dto
+                        );
                 }
 
-                // 3. Upload Attachments
+                // 3. ATTACHMENTS
                 if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
-
                         for (MultipartFile file : request.getAttachments()) {
                                 try {
                                         String fileUrl = fileStorageService.uploadFile(file, "task-comments");
@@ -304,57 +420,58 @@ public class TaskServiceImpl implements TaskService {
                                                 .fileUrl(fileUrl)
                                                 .uploadedAt(Instant.now())
                                                 .task(task)
-                                                .comment(savedComment)
+                                                .comment(savedComment != null ? savedComment : null)
                                                 .build();
 
                                         fileAttachmentRepository.save(attachment);
 
                                 } catch (Exception e) {
-                                        log.error("Failed to upload file {}: {}", file.getOriginalFilename(), e.getMessage());
+                                        log.error("Failed to upload file {}", file.getOriginalFilename());
                                 }
                         }
                 }
 
                 Task updated = taskRepository.save(task);
 
-                // 4. Smart Notifications (UPDATED)
+                // REAL-TIME STATUS UPDATE
+                messagingTemplate.convertAndSend(
+                        "/topic/task/" + taskId + "/status",
+                        TaskStatusUpdateDto.builder()
+                                .taskId(taskId)
+                                .status(updated.getStatus().name())
+                                .build()
+                );
+
+                // NOTIFICATIONS + WEBSOCKET
                 if (isEmployee) {
 
-                        // Employee → notify Admin/Team Leader
                         List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
 
-                        admins.forEach(admin -> notificationService.sendNotification(
-                                NotificationRequestDto.builder()
-                                        .type(String.valueOf(Notification.NotificationType.TASK))
-                                        .title("Employee Update")
-                                        .date(LocalDate.now())
-                                        .message("Employee added update/comment on task: " + task.getTitle())
-                                        .senderId(employee != null ? employee.getId() : null)
-                                        .receiverId(admin.getEmployee() != null ? admin.getEmployee().getId() : null)
-                                        .targetRole("ROLE_ADMIN")
-                                        .clickAction("/tasks")
-                                        .build()));
+                        admins.forEach(admin -> {
+
+                                notificationService.sendNotification(...);
+
+                                messagingTemplate.convertAndSendToUser(
+                                        admin.getEmail(),
+                                        "/queue/notifications",
+                                        "Employee updated task: " + task.getTitle()
+                                );
+                        });
 
                 } else {
 
-                        // Team Leader → notify Employee
-                        notificationService.sendNotification(
-                                NotificationRequestDto.builder()
-                                        .type(String.valueOf(Notification.NotificationType.TASK))
-                                        .title("Task Feedback")
-                                        .date(LocalDate.now())
-                                        .message("Team leader gave feedback on your task: " + task.getTitle())
-                                        .senderId(employee != null ? employee.getId() : null)
-                                        .receiverId(task.getAssignedTo().getId())
-                                        .targetRole("ROLE_EMPLOYEE")
-                                        .clickAction("/tasks")
-                                        .build());
+                        messagingTemplate.convertAndSendToUser(
+                                task.getAssignedTo().getEmail(),
+                                "/queue/notifications",
+                                "Task feedback received: " + task.getTitle()
+                        );
                 }
 
-                log.info("Task discussion updated by {} - TaskID: {}", user.getRole(), task.getId());
+                log.info("Task discussion updated by {}", user.getRole());
 
                 return DtoMapper.toDto(updated, fileStorageService);
         }
+
 
 
         public List<TaskCommentResponseDto> getTaskComments(UUID taskId) {
