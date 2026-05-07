@@ -401,8 +401,15 @@ public class TaskServiceImpl implements TaskService {
                         TaskCommentResponseDto dto =
                                 DtoMapper.toDto(savedComment, fileStorageService);
 
+                        // TASK SPECIFIC CHAT
                         messagingTemplate.convertAndSend(
                                 "/topic/task/" + taskId + "/comments",
+                                dto
+                        );
+
+                        // GLOBAL TASK COMMENTS
+                        messagingTemplate.convertAndSend(
+                                "/topic/tasks/comments",
                                 dto
                         );
                 }
