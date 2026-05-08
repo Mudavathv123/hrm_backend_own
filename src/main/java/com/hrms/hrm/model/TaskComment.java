@@ -22,6 +22,8 @@ public class TaskComment {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Lob
+    @Column(columnDefinition = "TEXT")
     private String message;
 
     private String role;

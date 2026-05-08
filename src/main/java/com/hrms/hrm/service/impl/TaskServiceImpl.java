@@ -397,21 +397,25 @@ public class TaskServiceImpl implements TaskService {
 
                         savedComment = taskCommentRepository.save(comment);
 
-                        // REAL-TIME COMMENT BROADCAST
-                        TaskCommentResponseDto dto =
-                                DtoMapper.toDto(savedComment, fileStorageService);
+                        if (savedComment != null) {
 
-                        // TASK SPECIFIC CHAT
-                        messagingTemplate.convertAndSend(
-                                "/topic/task/" + taskId + "/comments",
-                                dto
-                        );
+                                TaskComment refreshedComment =
+                                        taskCommentRepository.findById(savedComment.getId())
+                                                .orElseThrow();
 
-                        // GLOBAL TASK COMMENTS
-                        messagingTemplate.convertAndSend(
-                                "/topic/tasks/comments",
-                                dto
-                        );
+                                TaskCommentResponseDto dto =
+                                        DtoMapper.toDto(refreshedComment, fileStorageService);
+
+                                messagingTemplate.convertAndSend(
+                                        "/topic/task/" + taskId + "/comments",
+                                        dto
+                                );
+
+                                messagingTemplate.convertAndSend(
+                                        "/topic/tasks/comments",
+                                        dto
+                                );
+                        }
                 }
 
                 // 3. ATTACHMENTS
@@ -610,7 +614,7 @@ public class TaskServiceImpl implements TaskService {
 
                 messagingTemplate.convertAndSend(
                         "/topic/task/" + taskId + "/comment-delete",
-                        commentId
+                        commentId.toString()
                 );
         }
 }
