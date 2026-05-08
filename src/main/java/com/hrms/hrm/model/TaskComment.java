@@ -29,6 +29,11 @@ public class TaskComment {
     @Enumerated(EnumType.STRING)
     private CommentType type;
 
+    @Builder.Default
+    private Boolean edited = false;
+
+    private Instant updatedAt;
+
     private Instant createdAt;
 
     @ManyToOne

@@ -543,4 +543,74 @@ public class TaskServiceImpl implements TaskService {
                         .contentType(MediaType.APPLICATION_OCTET_STREAM)
                         .body(resource);
         }
+
+
+
+        @Override
+        public TaskCommentResponseDto editComment(UUID commentId, String message) {
+
+                TaskComment comment = taskCommentRepository.findById(commentId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Comment not found"));
+
+                String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+                User user = userRepository.findByEmail(email)
+                        .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+                Employee employee = getLoggedInEmployee().orElse(null);
+
+                // allow only own comment
+                if (comment.getEmployee() == null ||
+                        !comment.getEmployee().getId().equals(employee.getId())) {
+
+                        throw new RuntimeException("You can edit only your own comments");
+                }
+
+                comment.setMessage(message);
+                comment.setEdited(true);
+                comment.setUpdatedAt(Instant.now());
+
+                TaskComment updated = taskCommentRepository.save(comment);
+
+                TaskCommentResponseDto dto =
+                        DtoMapper.toDto(updated, fileStorageService);
+
+                messagingTemplate.convertAndSend(
+                        "/topic/task/" + comment.getTask().getId() + "/comment-edit",
+                        dto
+                );
+
+                return dto;
+        }
+
+
+
+        @Override
+        public void deleteComment(UUID commentId) {
+
+                TaskComment comment = taskCommentRepository.findById(commentId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Comment not found"));
+
+                String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+                User user = userRepository.findByEmail(email)
+                        .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+                Employee employee = getLoggedInEmployee().orElse(null);
+
+                if (comment.getEmployee() == null ||
+                        !comment.getEmployee().getId().equals(employee.getId())) {
+
+                        throw new RuntimeException("You can delete only your own comments");
+                }
+
+                UUID taskId = comment.getTask().getId();
+
+                taskCommentRepository.delete(comment);
+
+                messagingTemplate.convertAndSend(
+                        "/topic/task/" + taskId + "/comment-delete",
+                        commentId
+                );
+        }
 }

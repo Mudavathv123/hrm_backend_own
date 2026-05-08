@@ -29,4 +29,8 @@ public interface TaskService {
 
     List<TaskCommentResponseDto> getTaskComments(UUID taskId);
 
+    TaskCommentResponseDto editComment(UUID commentId, String message);
+
+    void deleteComment(UUID commentId);
+
 }

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -94,5 +95,26 @@ public class TaskController {
     @GetMapping("/{taskId}/comments")
     public List<TaskCommentResponseDto> getComments(@PathVariable UUID taskId) {
         return taskService.getTaskComments(taskId);
+    }
+
+    @PutMapping("/comments/{commentId}")
+    public ResponseEntity<?> editComment(
+            @PathVariable UUID commentId,
+            @RequestBody Map<String, String> body
+    ) {
+
+        return ResponseEntity.ok(
+                taskService.editComment(commentId, body.get("message"))
+        );
+    }
+
+    @DeleteMapping("/comments/{commentId}")
+    public ResponseEntity<?> deleteComment(
+            @PathVariable UUID commentId
+    ) {
+
+        taskService.deleteComment(commentId);
+
+        return ResponseEntity.ok("Deleted");
     }
 }
