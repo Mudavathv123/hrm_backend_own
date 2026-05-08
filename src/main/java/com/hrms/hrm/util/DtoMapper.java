@@ -178,6 +178,11 @@ public class DtoMapper {
                                 ? c.getEmployee().getFirstName() + " " + c.getEmployee().getLastName()
                                 : null
                 )
+                .employeeId(
+                        c.getEmployee() != null
+                                ? c.getEmployee().getId()
+                                : null
+                )
                 .attachments(
                         c.getAttachments() != null
                                 ? c.getAttachments().stream()
