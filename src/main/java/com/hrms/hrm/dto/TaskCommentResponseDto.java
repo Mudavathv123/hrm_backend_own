@@ -29,5 +29,7 @@ public class TaskCommentResponseDto {
 
     private UUID employeeId;
 
+    private UUID taskId;
+
     private List<FileAttachmentDto> attachments;
 }

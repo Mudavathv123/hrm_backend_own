@@ -173,6 +173,7 @@ public class DtoMapper {
                 .role(c.getRole())
                 .type(c.getType().name())
                 .createdAt(c.getCreatedAt())
+                .taskId(c.getTask().getId())
                 .employeeName(
                         c.getEmployee() != null
                                 ? c.getEmployee().getFirstName() + " " + c.getEmployee().getLastName()
