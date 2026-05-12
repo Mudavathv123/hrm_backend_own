@@ -128,6 +128,8 @@ public class SecurityConfig {
 
 
                         // ---------------- TASKS ----------------
+                        .requestMatchers( "/api/chat/**")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER", "EMPLOYEE")
 
                         .requestMatchers(HttpMethod.PUT, "/api/tasks/comments/**")
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER", "EMPLOYEE")

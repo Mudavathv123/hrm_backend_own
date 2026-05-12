@@ -1,0 +1,84 @@
+package com.hrms.hrm.controller;
+
+import com.hrms.hrm.dto.ChatMessageRequest;
+import com.hrms.hrm.dto.CreateRoomRequest;
+import com.hrms.hrm.dto.EditMessageRequest;
+import com.hrms.hrm.service.ChatService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/api/chat")
+@RequiredArgsConstructor
+public class ChatController {
+
+    private final ChatService chatService;
+
+    @PostMapping("/room")
+    public ResponseEntity<?> createRoom(
+            @RequestBody CreateRoomRequest request
+    ) {
+
+        return ResponseEntity.ok(
+                chatService.createRoom(request)
+        );
+    }
+
+    @GetMapping("/rooms")
+    public ResponseEntity<?> getRooms() {
+
+        return ResponseEntity.ok(
+                chatService.getRooms()
+        );
+    }
+
+    @GetMapping("/{roomId}/messages")
+    public ResponseEntity<?> getMessages(
+            @PathVariable Long roomId
+    ) {
+
+        return ResponseEntity.ok(
+                chatService.getMessages(roomId)
+        );
+    }
+
+    @PostMapping("/{roomId}/message")
+    public ResponseEntity<?> sendMessage(
+            @PathVariable Long roomId,
+            @RequestPart("data") ChatMessageRequest request,
+            @RequestPart(value = "attachments", required = false)
+            MultipartFile[] attachments
+    ) {
+
+        return ResponseEntity.ok(
+                chatService.sendMessage(
+                        roomId,
+                        request,
+                        attachments
+                )
+        );
+    }
+
+    @PutMapping("/message/{messageId}")
+    public ResponseEntity<?> editMessage(
+            @PathVariable Long messageId,
+            @RequestBody EditMessageRequest request
+    ) {
+
+        return ResponseEntity.ok(
+                chatService.editMessage(messageId, request)
+        );
+    }
+
+    @DeleteMapping("/message/{messageId}")
+    public ResponseEntity<?> deleteMessage(
+            @PathVariable Long messageId
+    ) {
+
+        chatService.deleteMessage(messageId);
+
+        return ResponseEntity.ok().build();
+    }
+}
