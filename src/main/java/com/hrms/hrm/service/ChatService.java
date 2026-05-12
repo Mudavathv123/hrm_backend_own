@@ -6,24 +6,27 @@ import com.hrms.hrm.dto.CreateRoomRequest;
 import com.hrms.hrm.dto.EditMessageRequest;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.UUID;
+
 public interface ChatService {
 
     Object createRoom(CreateRoomRequest request);
 
     Object getRooms();
 
-    Object getMessages(Long roomId);
+    Object getMessages(UUID roomId);
 
     Object sendMessage(
-            Long roomId,
+            UUID roomId,
             ChatMessageRequest request,
             MultipartFile[] attachments
     );
 
     Object editMessage(
-            Long messageId,
+            UUID messageId,
             EditMessageRequest request
     );
 
-    void deleteMessage(Long messageId);
+    void deleteMessage(UUID messageId);
+
 }

@@ -9,6 +9,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/chat")
 @RequiredArgsConstructor
@@ -36,7 +38,7 @@ public class ChatController {
 
     @GetMapping("/{roomId}/messages")
     public ResponseEntity<?> getMessages(
-            @PathVariable Long roomId
+            @PathVariable UUID roomId
     ) {
 
         return ResponseEntity.ok(
@@ -46,7 +48,7 @@ public class ChatController {
 
     @PostMapping("/{roomId}/message")
     public ResponseEntity<?> sendMessage(
-            @PathVariable Long roomId,
+            @PathVariable UUID roomId,
             @RequestPart("data") ChatMessageRequest request,
             @RequestPart(value = "attachments", required = false)
             MultipartFile[] attachments
@@ -63,7 +65,7 @@ public class ChatController {
 
     @PutMapping("/message/{messageId}")
     public ResponseEntity<?> editMessage(
-            @PathVariable Long messageId,
+            @PathVariable UUID messageId,
             @RequestBody EditMessageRequest request
     ) {
 
@@ -74,7 +76,7 @@ public class ChatController {
 
     @DeleteMapping("/message/{messageId}")
     public ResponseEntity<?> deleteMessage(
-            @PathVariable Long messageId
+            @PathVariable UUID messageId
     ) {
 
         chatService.deleteMessage(messageId);

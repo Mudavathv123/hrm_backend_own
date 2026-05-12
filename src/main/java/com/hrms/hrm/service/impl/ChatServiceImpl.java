@@ -1,89 +1,178 @@
 package com.hrms.hrm.service.impl;
 
-import com.hrms.hrm.dto.ChatMessageRequest;
-import com.hrms.hrm.dto.CreateRoomRequest;
-import com.hrms.hrm.dto.EditMessageRequest;
+
+import com.hrms.hrm.dto.*;
+import com.hrms.hrm.model.*;
+import com.hrms.hrm.repository.*;
 import com.hrms.hrm.service.ChatService;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.LocalDateTime;
-import java.util.*;
+import java.time.LocalDateTime;;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class ChatServiceImpl implements ChatService {
 
+    private final ChatRoomRepository chatRoomRepository;
+
+    private final ChatMessageRepository chatMessageRepository;
+
+    private final ChatParticipantRepository participantRepository;
+
     private final SimpMessagingTemplate messagingTemplate;
 
     @Override
-    public Object createRoom(CreateRoomRequest request) {
+    public Object createRoom(
+            CreateRoomRequest request
+    ) {
 
-        Map<String, Object> response = new HashMap<>();
+        ChatRoom room =
+                ChatRoom.builder()
+                        .roomName(
+                                request.getRoomName()
+                        )
+                        .roomType(
+                                request.getRoomType()
+                        )
+                        .createdByEmployeeId(
+                                request.getCreatedByEmployeeId()
+                        )
+                        .createdAt(
+                                LocalDateTime.now()
+                        )
+                        .build();
 
-        response.put("message", "Room created successfully");
-        response.put("roomName", request.getRoomName());
-        response.put("roomType", request.getRoomType());
-        response.put("members", request.getMemberEmployeeIds());
+        ChatRoom savedRoom =
+                chatRoomRepository.save(room);
 
-        return response;
+        for (UUID employeeId :
+                request.getMemberEmployeeIds()) {
+
+            ChatParticipant participant =
+                    ChatParticipant.builder()
+                            .room(savedRoom)
+                            .employeeId(employeeId)
+                            .admin(false)
+                            .joinedAt(
+                                    LocalDateTime.now()
+                            )
+                            .build();
+
+            participantRepository.save(
+                    participant
+            );
+        }
+
+        return savedRoom;
     }
 
     @Override
     public Object getRooms() {
 
-        return Collections.emptyList();
+        return chatRoomRepository.findAll();
     }
 
     @Override
-    public Object getMessages(Long roomId) {
+    public Object getMessages(UUID roomId) {
 
-        return Collections.emptyList();
+        return chatMessageRepository
+                .findByRoomIdOrderByCreatedAtAsc(
+                        roomId
+                );
     }
 
     @Override
     public Object sendMessage(
-            Long roomId,
+            UUID roomId,
             ChatMessageRequest request,
             MultipartFile[] attachments
     ) {
 
-        Map<String, Object> message = new HashMap<>();
+        ChatRoom room =
+                chatRoomRepository.findById(roomId)
+                        .orElseThrow();
 
-        message.put("roomId", roomId);
-        message.put("message", request.getMessage());
-        message.put("senderEmployeeId", request.getSenderEmployeeId());
-        message.put("createdAt", LocalDateTime.now());
-        message.put("edited", false);
+        ChatMessage message =
+                ChatMessage.builder()
+                        .room(room)
+                        .senderEmployeeId(
+                                request.getSenderEmployeeId()
+                        )
+                        .senderName(
+                                request.getSenderName()
+                        )
+                        .message(
+                                request.getMessage()
+                        )
+                        .createdAt(
+                                LocalDateTime.now()
+                        )
+                        .build();
 
-        // websocket realtime push
+        ChatMessage saved =
+                chatMessageRepository.save(
+                        message
+                );
+
         messagingTemplate.convertAndSend(
                 "/topic/chat/" + roomId,
-                message
+                saved
         );
 
-        return message;
+        return saved;
     }
 
     @Override
     public Object editMessage(
-            Long messageId,
+            UUID messageId,
             EditMessageRequest request
     ) {
 
-        Map<String, Object> response = new HashMap<>();
+        ChatMessage message =
+                chatMessageRepository.findById(
+                        messageId
+                ).orElseThrow();
 
-        response.put("messageId", messageId);
-        response.put("message", request.getMessage());
-        response.put("edited", true);
+        message.setMessage(
+                request.getMessage()
+        );
 
-        return response;
+        message.setEdited(true);
+
+        message.setEditedAt(
+                LocalDateTime.now()
+        );
+
+        return chatMessageRepository.save(
+                message
+        );
     }
 
     @Override
-    public void deleteMessage(Long messageId) {
+    public void deleteMessage(
+            UUID messageId
+    ) {
+
+        ChatMessage message =
+                chatMessageRepository.findById(
+                        messageId
+                ).orElseThrow();
+
+        message.setDeleted(true);
+
+        message.setMessage(
+                "This message was deleted"
+        );
+
+        chatMessageRepository.save(
+                message
+        );
 
         messagingTemplate.convertAndSend(
                 "/topic/chat/delete",

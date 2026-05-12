@@ -10,6 +10,8 @@ public class ChatMessageRequest {
 
     private String message;
 
+    private String senderName;
+
     private UUID senderEmployeeId;
 
     private UUID replyToMessageId;

@@ -10,6 +10,7 @@ public class CreateRoomRequest {
 
     private String roomName;
 
+    private UUID createdByEmployeeId;
     // PRIVATE / GROUP
     private String roomType;
 

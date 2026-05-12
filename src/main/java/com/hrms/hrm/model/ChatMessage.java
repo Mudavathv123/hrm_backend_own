@@ -1,35 +1,49 @@
 package com.hrms.hrm.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
-
 @Entity
-@Table(name = "chat_messages")
-@Data
-@AllArgsConstructor
+@Table(
+        name = "chat_messages",
+        indexes = {
+                @Index(name = "idx_chat_room", columnList = "room_id"),
+                @Index(name = "idx_chat_created", columnList = "created_at")
+        }
+)
+@Getter
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class ChatMessage {
 
-
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private UUID id;
 
-    private UUID roomId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "room_id",
+            nullable = false
+    )
+    private ChatRoom room;
 
+    @Column(nullable = false)
     private UUID senderEmployeeId;
 
+    @Column(nullable = false, length = 120)
     private String senderName;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(
+            nullable = false,
+            columnDefinition = "LONGTEXT"
+    )
     private String message;
 
     @Builder.Default
@@ -38,5 +52,20 @@ public class ChatMessage {
     @Builder.Default
     private Boolean deleted = false;
 
+    @Builder.Default
+    private Boolean seen = false;
+
+    private LocalDateTime editedAt;
+
+    @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    @OneToMany(
+            mappedBy = "message",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @Builder.Default
+    private List<ChatAttachment> attachments =
+            new ArrayList<>();
 }

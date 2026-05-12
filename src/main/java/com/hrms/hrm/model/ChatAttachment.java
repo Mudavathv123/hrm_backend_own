@@ -1,30 +1,38 @@
 package com.hrms.hrm.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.UUID;
 
 @Entity
 @Table(name = "chat_attachments")
-@Data
-@AllArgsConstructor
+@Getter
+@Setter
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class ChatAttachment {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private UUID id;
 
-    private UUID messageId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "message_id",
+            nullable = false
+    )
+    private ChatMessage message;
 
+    @Column(nullable = false)
     private String fileName;
 
+    @Column(nullable = false)
     private String fileType;
 
+    @Column(nullable = false, length = 1000)
     private String downloadUrl;
+
+    private Long fileSize;
 }

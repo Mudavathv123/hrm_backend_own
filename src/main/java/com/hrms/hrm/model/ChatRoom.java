@@ -1,35 +1,52 @@
 package com.hrms.hrm.model;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
-
 @Entity
-@Table(name = "chat_rooms")
-@Data
+@Table(
+        name = "chat_rooms",
+        indexes = {
+                @Index(name = "idx_chat_room_type", columnList = "room_type")
+        }
+)
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class ChatRoom {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue
     private UUID id;
 
-    private String type;
+    @Column(nullable = false, length = 120)
+    private String roomName;
 
-    private String name;
+    @Column(nullable = false, length = 30)
+    private String roomType;
 
-    private String createdBy;
+    @Column(nullable = false)
+    private UUID createdByEmployeeId;
 
+    @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    @Builder.Default
+    private Boolean active = true;
 
-
+    @OneToMany(
+            mappedBy = "room",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @Builder.Default
+    private List<ChatParticipant> participants =
+            new ArrayList<>();
 }
