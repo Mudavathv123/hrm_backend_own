@@ -108,7 +108,7 @@ public class DtoMapper {
                 .assignedToEmployeeName(task.getEmployeeName())
                 .employeeCode(task.getAssignedTo().getEmployeeId())
                 .projectName(task.getProjectName())
-                .attachments(task.getAttachments() != null ? task.getAttachments().stream().map(file -> FileAttachmentDto.builder().id(file.getId()).fileName(file.getFileName()).fileType(file.getFileType()).fileSize(file.getFileSize()).downloadUrl("/api/tasks/attachments/" + file.getId() + "/download").uploadedAt(file.getUploadedAt()).build()).toList() : null)
+                .attachments(task.getAttachments() != null ? task.getAttachments().stream().map(file -> FileAttachmentDto.builder().id(file.getId()).fileName(file.getFileName()).fileType(file.getFileType()).fileSize(file.getFileSize()).downloadUrl("/api/tasks/attachments/" + file.getId() + "/download").module("TASK").referenceId(task.getId()).uploadedAt(file.getUploadedAt()).build()).toList() : null)
                 .build();
     }
 
@@ -212,6 +212,8 @@ public class DtoMapper {
                                         .fileType(a.getFileType())
                                         .fileSize(a.getFileSize())
                                         .downloadUrl("/api/tasks/attachments/" + a.getId() + "/download")
+                                        .module("TASK_COMMENT")
+                                        .referenceId(c.getId())
                                         .uploadedAt(a.getUploadedAt())
                                         .build()
                                 )

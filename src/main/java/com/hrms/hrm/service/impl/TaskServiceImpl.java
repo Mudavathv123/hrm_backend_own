@@ -382,10 +382,16 @@ public class TaskServiceImpl implements TaskService {
                         task.setStatus(Task.TaskStatus.valueOf(request.getStatus().toUpperCase()));
                 }
 
+                boolean hasComment =
+                        request.getComment() != null && !request.getComment().trim().isEmpty();
+                boolean hasAttachments =
+                        request.getAttachments() != null
+                                && request.getAttachments().stream().anyMatch(file -> file != null && !file.isEmpty());
+
                 // 2. COMMENT SAVE
                 TaskComment savedComment = null;
 
-                if (request.getComment() != null && !request.getComment().isEmpty()) {
+                if (hasComment || hasAttachments) {
 
                         TaskComment replyTo = null;
 
@@ -397,7 +403,7 @@ public class TaskServiceImpl implements TaskService {
                         }
 
                         TaskComment comment = TaskComment.builder()
-                                .message(request.getComment())
+                                .message(hasComment ? request.getComment().trim() : "")
                                 .createdAt(Instant.now())
                                 .task(task)
                                 .employee(employee)
@@ -409,31 +415,15 @@ public class TaskServiceImpl implements TaskService {
                                 .build();
 
                         savedComment = taskCommentRepository.save(comment);
-
-                        if (savedComment != null) {
-
-                                TaskComment refreshedComment =
-                                        taskCommentRepository.findById(savedComment.getId())
-                                                .orElseThrow();
-
-                                TaskCommentResponseDto dto =
-                                        enrichCommentDto(refreshedComment);
-
-                                messagingTemplate.convertAndSend(
-                                        "/topic/task/" + taskId + "/comments",
-                                        dto
-                                );
-
-                                messagingTemplate.convertAndSend(
-                                        "/topic/tasks/comments",
-                                        dto
-                                );
-                        }
                 }
 
                 // 3. ATTACHMENTS
-                if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
+                if (hasAttachments && savedComment != null) {
                         for (MultipartFile file : request.getAttachments()) {
+                                if (file == null || file.isEmpty()) {
+                                        continue;
+                                }
+
                                 try {
                                         String fileUrl = fileStorageService.uploadFile(file, "task-comments");
 
@@ -443,8 +433,7 @@ public class TaskServiceImpl implements TaskService {
                                                 .fileSize(file.getSize())
                                                 .fileUrl(fileUrl)
                                                 .uploadedAt(Instant.now())
-                                                .task(task)
-                                                .comment(savedComment != null ? savedComment : null)
+                                                .comment(savedComment)
                                                 .build();
 
                                         fileAttachmentRepository.save(attachment);
@@ -453,6 +442,25 @@ public class TaskServiceImpl implements TaskService {
                                         log.error("Failed to upload file {}", file.getOriginalFilename());
                                 }
                         }
+                }
+
+                if (savedComment != null) {
+                        TaskComment refreshedComment =
+                                taskCommentRepository.findById(savedComment.getId())
+                                        .orElseThrow();
+
+                        TaskCommentResponseDto dto =
+                                enrichCommentDto(refreshedComment);
+
+                        messagingTemplate.convertAndSend(
+                                "/topic/task/" + taskId + "/comments",
+                                dto
+                        );
+
+                        messagingTemplate.convertAndSend(
+                                "/topic/tasks/comments",
+                                dto
+                        );
                 }
 
                 Task updated = taskRepository.save(task);

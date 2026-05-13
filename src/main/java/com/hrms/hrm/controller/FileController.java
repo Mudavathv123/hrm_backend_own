@@ -4,8 +4,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.io.InputStream;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -16,12 +19,42 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.hrms.hrm.model.FileAttachment;
+import com.hrms.hrm.repository.FileAttachmentRepository;
+import com.hrms.hrm.service.FileStorageService;
+
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("/api/files")
+@RequiredArgsConstructor
 public class FileController {
 
     @Value("${file.upload.dir}")
     private String uploadDir;
+
+    private final FileAttachmentRepository fileAttachmentRepository;
+    private final FileStorageService fileStorageService;
+
+    @GetMapping("/download/{fileId}")
+    public ResponseEntity<Resource> downloadById(@PathVariable("fileId") UUID fileId) throws IOException {
+        FileAttachment attachment = fileAttachmentRepository.findById(fileId)
+                .orElseThrow(() -> new RuntimeException("File not found"));
+
+        InputStream inputStream = fileStorageService.downloadFile(attachment.getFileUrl());
+        InputStreamResource resource = new InputStreamResource(inputStream);
+
+        String contentType = attachment.getFileType();
+        if (contentType == null || contentType.isBlank()) {
+            contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contentType))
+                .header(HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + attachment.getFileName() + "\"")
+                .body(resource);
+    }
 
     @GetMapping("/{fileName:.+}")
     public ResponseEntity<Resource> downloadFile(@PathVariable("fileName") String fileName
