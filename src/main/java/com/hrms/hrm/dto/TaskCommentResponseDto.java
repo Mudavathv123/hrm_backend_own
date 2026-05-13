@@ -33,5 +33,13 @@ public class TaskCommentResponseDto {
 
     private UUID taskId;
 
+    private Boolean seen;
+
+    private Boolean edited;
+
+    private ReplyCommentDto replyTo;
+
     private List<FileAttachmentDto> attachments;
+
+    private List<ReactionDto> reactions;
 }

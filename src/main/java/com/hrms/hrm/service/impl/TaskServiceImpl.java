@@ -21,6 +21,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
@@ -29,6 +30,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -43,6 +45,7 @@ public class TaskServiceImpl implements TaskService {
         private final FileAttachmentRepository fileAttachmentRepository;
         private final TaskCommentRepository taskCommentRepository;
         private final SimpMessagingTemplate messagingTemplate;
+        private final CommentReactionRepository commentReactionRepository;
 
         private Optional<Employee> getLoggedInEmployee() {
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -384,12 +387,22 @@ public class TaskServiceImpl implements TaskService {
 
                 if (request.getComment() != null && !request.getComment().isEmpty()) {
 
+                        TaskComment replyTo = null;
+
+                        if (request.getReplyToId() != null) {
+
+                                replyTo = taskCommentRepository
+                                        .findById(request.getReplyToId())
+                                        .orElse(null);
+                        }
+
                         TaskComment comment = TaskComment.builder()
                                 .message(request.getComment())
                                 .createdAt(Instant.now())
                                 .task(task)
                                 .employee(employee)
                                 .role(user.getRole().name())
+                                .replyTo(replyTo)
                                 .type(isEmployee
                                         ? TaskComment.CommentType.UPDATE
                                         : TaskComment.CommentType.FEEDBACK)
@@ -404,7 +417,7 @@ public class TaskServiceImpl implements TaskService {
                                                 .orElseThrow();
 
                                 TaskCommentResponseDto dto =
-                                        DtoMapper.toDto(refreshedComment, fileStorageService);
+                                        enrichCommentDto(refreshedComment);
 
                                 messagingTemplate.convertAndSend(
                                         "/topic/task/" + taskId + "/comments",
@@ -498,7 +511,7 @@ public class TaskServiceImpl implements TaskService {
                 return taskCommentRepository
                         .findByTaskIdOrderByCreatedAtAsc(taskId)
                         .stream()
-                        .map((comment) -> DtoMapper.toDto(comment,fileStorageService))
+                        .map(this::enrichCommentDto)
                         .toList();
         }
 
@@ -577,7 +590,7 @@ public class TaskServiceImpl implements TaskService {
                 TaskComment updated = taskCommentRepository.save(comment);
 
                 TaskCommentResponseDto dto =
-                        DtoMapper.toDto(updated, fileStorageService);
+                        enrichCommentDto(updated);
 
                 messagingTemplate.convertAndSend(
                         "/topic/task/" + comment.getTask().getId() + "/comment-edit",
@@ -616,5 +629,76 @@ public class TaskServiceImpl implements TaskService {
                         "/topic/task/" + taskId + "/comment-delete",
                         commentId.toString()
                 );
+        }
+
+
+        @Override
+        public ReactionDto addReaction(
+                UUID commentId,
+                ReactionRequestDto request
+        ) {
+
+                TaskComment comment = taskCommentRepository
+                        .findById(commentId)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Comment not found"));
+
+                Employee employee = getLoggedInEmployee()
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Employee not found"));
+
+                CommentReaction reaction = CommentReaction.builder()
+                        .emoji(request.getEmoji())
+                        .comment(comment)
+                        .employee(employee)
+                        .build();
+
+                CommentReaction saved =
+                        commentReactionRepository.save(reaction);
+
+                ReactionDto responseDto =
+                        ReactionDto.builder()
+                                .id(saved.getId())
+                                .emoji(saved.getEmoji())
+                                .employeeId(employee.getId())
+                                .employeeName(employee.getFirstName())
+                                .commentId(comment.getId())
+                                .taskId(comment.getTask().getId())
+                                .build();
+
+                messagingTemplate.convertAndSend(
+                        "/topic/task/" + comment.getTask().getId() + "/reaction",
+                        responseDto
+                );
+
+                messagingTemplate.convertAndSend(
+                        "/topic/tasks/reactions",
+                        responseDto
+                );
+
+                return responseDto;
+        }
+
+        private TaskCommentResponseDto enrichCommentDto(TaskComment comment) {
+                TaskCommentResponseDto dto = DtoMapper.toDto(comment, fileStorageService);
+
+                List<ReactionDto> reactions = commentReactionRepository.findAll().stream()
+                        .filter(reaction -> reaction.getComment() != null
+                                && reaction.getComment().getId().equals(comment.getId()))
+                        .map(reaction -> ReactionDto.builder()
+                                .id(reaction.getId())
+                                .commentId(comment.getId())
+                                .taskId(comment.getTask().getId())
+                                .employeeId(reaction.getEmployee() != null ? reaction.getEmployee().getId() : null)
+                                .employeeName(reaction.getEmployee() != null ? reaction.getEmployee().getFirstName() : null)
+                                .emoji(reaction.getEmoji())
+                                .build())
+                        .collect(Collectors.toList());
+
+                dto.setSeen(Boolean.TRUE.equals(comment.getSeen()));
+                dto.setEdited(Boolean.TRUE.equals(comment.getEdited()));
+                dto.setReactions(reactions);
+
+                return dto;
         }
 }

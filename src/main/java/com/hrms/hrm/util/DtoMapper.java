@@ -167,6 +167,21 @@ public class DtoMapper {
 
     public static TaskCommentResponseDto toDto(TaskComment c, FileStorageService fileStorageService) {
 
+        ReplyCommentDto replyDto = null;
+
+        if (c.getReplyTo() != null) {
+
+            replyDto = ReplyCommentDto.builder()
+                    .id(c.getReplyTo().getId())
+                    .message(c.getReplyTo().getMessage())
+                    .employeeName(
+                            c.getReplyTo()
+                                    .getEmployee()
+                                    .getFirstName()
+                    )
+                    .build();
+        }
+
         return TaskCommentResponseDto.builder()
                 .id(c.getId())
                 .message(c.getMessage())
@@ -187,6 +202,7 @@ public class DtoMapper {
                                 ? c.getEmployee().getId()
                                 : null
                 )
+                .replyTo(replyDto)
                 .attachments(
                         c.getAttachments() != null
                                 ? c.getAttachments().stream()

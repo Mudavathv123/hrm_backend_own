@@ -46,6 +46,14 @@ public class TaskComment {
     private Employee employee;
 
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "reply_to_id")
+    private TaskComment replyTo;
+
+    @Builder.Default
+    private Boolean seen = false;
+
+
     @OneToMany(mappedBy = "comment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<FileAttachment> attachments;
 

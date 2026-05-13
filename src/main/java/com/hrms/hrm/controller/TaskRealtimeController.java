@@ -1,6 +1,8 @@
 package com.hrms.hrm.controller;
 
 
+import com.hrms.hrm.model.TaskComment;
+import com.hrms.hrm.repository.TaskCommentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.messaging.handler.annotation.DestinationVariable;
 import org.springframework.messaging.handler.annotation.MessageMapping;
@@ -15,6 +17,7 @@ import java.util.UUID;
 public class TaskRealtimeController {
 
     private final SimpMessagingTemplate messagingTemplate;
+    private final TaskCommentRepository taskCommentRepository;
 
     @MessageMapping("/task/{taskId}/typing")
     public void typing(
@@ -45,6 +48,17 @@ public class TaskRealtimeController {
             @DestinationVariable UUID taskId,
             Map<String, String> payload
     ) {
+
+        UUID commentId =
+                UUID.fromString(payload.get("commentId"));
+
+        TaskComment comment =
+                taskCommentRepository.findById(commentId)
+                        .orElseThrow();
+
+        comment.setSeen(true);
+
+        taskCommentRepository.save(comment);
 
         messagingTemplate.convertAndSend(
                 "/topic/task/" + taskId + "/seen",

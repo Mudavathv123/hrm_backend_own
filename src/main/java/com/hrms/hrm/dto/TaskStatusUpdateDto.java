@@ -9,6 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 @Data
 @AllArgsConstructor
@@ -20,6 +21,8 @@ public class TaskStatusUpdateDto {
     private LocalDate startDate;
     private String employeeName;
     private String comment;
+
+    private UUID replyToId;
     private List<MultipartFile> attachments;
 
 }
