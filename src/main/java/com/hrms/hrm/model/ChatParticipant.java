@@ -1,5 +1,6 @@
 package com.hrms.hrm.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -34,6 +35,7 @@ public class ChatParticipant {
             name = "room_id",
             nullable = false
     )
+    @JsonBackReference("chat-room-participants")
     private ChatRoom room;
 
     @Column(

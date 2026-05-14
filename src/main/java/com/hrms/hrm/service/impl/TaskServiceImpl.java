@@ -523,6 +523,112 @@ public class TaskServiceImpl implements TaskService {
                         .toList();
         }
 
+        @Override
+        public TaskCommentResponseDto addComment(UUID taskId, TaskCommentRequestDto request, List<MultipartFile> attachments) {
+                Task task = taskRepository.findById(taskId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
+
+                String email = SecurityContextHolder.getContext().getAuthentication().getName();
+
+                User user = userRepository.findByEmail(email)
+                        .orElseThrow(() -> new ResourceNotFoundException("Logged-in user not found"));
+
+                Employee employee = getLoggedInEmployee().orElse(null);
+                boolean isEmployee = user.getRole() == User.Role.ROLE_EMPLOYEE;
+
+                String message = request != null && request.getMessage() != null
+                        ? request.getMessage().trim()
+                        : "";
+                boolean hasAttachments =
+                        attachments != null && attachments.stream().anyMatch(file -> file != null && !file.isEmpty());
+
+                if (message.isEmpty() && !hasAttachments) {
+                        throw new RuntimeException("Message or attachment is required");
+                }
+
+                TaskComment replyTo = null;
+                if (request != null && request.getReplyToId() != null) {
+                        replyTo = taskCommentRepository.findById(request.getReplyToId()).orElse(null);
+                }
+
+                TaskComment savedComment = taskCommentRepository.save(
+                        TaskComment.builder()
+                                .message(message)
+                                .createdAt(Instant.now())
+                                .task(task)
+                                .employee(employee)
+                                .role(user.getRole().name())
+                                .replyTo(replyTo)
+                                .type(isEmployee
+                                        ? TaskComment.CommentType.UPDATE
+                                        : TaskComment.CommentType.FEEDBACK)
+                                .build()
+                );
+
+                if (hasAttachments) {
+                        for (MultipartFile file : attachments) {
+                                if (file == null || file.isEmpty()) {
+                                        continue;
+                                }
+
+                                try {
+                                        String fileUrl = fileStorageService.uploadFile(file, "task-comments");
+
+                                        FileAttachment attachment = FileAttachment.builder()
+                                                .fileName(file.getOriginalFilename())
+                                                .fileType(file.getContentType())
+                                                .fileSize(file.getSize())
+                                                .fileUrl(fileUrl)
+                                                .uploadedAt(Instant.now())
+                                                .comment(savedComment)
+                                                .build();
+
+                                        fileAttachmentRepository.save(attachment);
+                                } catch (Exception e) {
+                                        log.error("Failed to upload file {}", file.getOriginalFilename());
+                                }
+                        }
+                }
+
+                TaskComment refreshedComment = taskCommentRepository.findById(savedComment.getId()).orElseThrow();
+                TaskCommentResponseDto dto = enrichCommentDto(refreshedComment);
+
+                messagingTemplate.convertAndSend("/topic/task/" + taskId + "/comments", dto);
+                messagingTemplate.convertAndSend("/topic/tasks/comments", dto);
+
+                if (isEmployee) {
+                        List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
+
+                        admins.forEach(admin -> {
+                                notificationService.sendNotification(
+                                        NotificationRequestDto.builder()
+                                                .type(String.valueOf(Notification.NotificationType.TASK))
+                                                .title("Employee Update")
+                                                .date(LocalDate.now())
+                                                .message("Employee added update/comment on task: " + task.getTitle())
+                                                .senderId(employee != null ? employee.getId() : null)
+                                                .receiverId(admin.getEmployee() != null ? admin.getEmployee().getId() : null)
+                                                .targetRole("ROLE_ADMIN")
+                                                .clickAction("/tasks")
+                                                .build());
+
+                                messagingTemplate.convertAndSendToUser(
+                                        admin.getEmail(),
+                                        "/queue/notifications",
+                                        "Employee updated task: " + task.getTitle()
+                                );
+                        });
+                } else {
+                        messagingTemplate.convertAndSendToUser(
+                                task.getAssignedTo().getEmail(),
+                                "/queue/notifications",
+                                "Task feedback received: " + task.getTitle()
+                        );
+                }
+
+                return dto;
+        }
+
 
         @Override
         public void deleteTask(UUID taskId) {

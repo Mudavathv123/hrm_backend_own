@@ -1,5 +1,6 @@
 package com.hrms.hrm.model;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -46,6 +47,7 @@ public class ChatRoom {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @JsonManagedReference("chat-room-participants")
     @Builder.Default
     private List<ChatParticipant> participants =
             new ArrayList<>();

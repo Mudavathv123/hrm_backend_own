@@ -1,5 +1,7 @@
 package com.hrms.hrm.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,6 +34,7 @@ public class ChatMessage {
             name = "room_id",
             nullable = false
     )
+    @JsonIgnore
     private ChatRoom room;
 
     @Column(nullable = false)
@@ -65,6 +68,7 @@ public class ChatMessage {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @JsonManagedReference("chat-message-attachments")
     @Builder.Default
     private List<ChatAttachment> attachments =
             new ArrayList<>();

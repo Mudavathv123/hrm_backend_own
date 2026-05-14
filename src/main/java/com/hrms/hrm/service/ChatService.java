@@ -12,7 +12,9 @@ public interface ChatService {
 
     Object createRoom(CreateRoomRequest request);
 
-    Object getRooms();
+    Object getRooms(String email);
+
+    Object getOrCreateDirectRoom(UUID otherEmployeeId, String email);
 
     Object getMessages(UUID roomId);
 

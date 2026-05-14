@@ -94,6 +94,20 @@ public class TaskController {
         return taskService.getTaskComments(taskId);
     }
 
+    @PostMapping(value = "/{taskId}/comments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<TaskCommentResponseDto>> addComment(
+            @PathVariable UUID taskId,
+            @RequestPart("data") TaskCommentRequestDto request,
+            @RequestPart(value = "attachments", required = false) List<MultipartFile> attachments) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(
+                        taskService.addComment(taskId, request, attachments),
+                        "Comment added successfully"
+                )
+        );
+    }
+
     @PutMapping("/comments/{commentId}")
     public ResponseEntity<?> editComment(
             @PathVariable UUID commentId,

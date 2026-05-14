@@ -9,6 +9,8 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
+import java.util.UUID;
+
 @Controller
 @RequiredArgsConstructor
 public class ChatSocketController {
@@ -17,7 +19,7 @@ public class ChatSocketController {
 
     @MessageMapping("/chat/{roomId}/typing")
     public void typing(
-            @DestinationVariable Long roomId,
+            @DestinationVariable UUID roomId,
             TypingPayload payload
     ) {
 
@@ -29,7 +31,7 @@ public class ChatSocketController {
 
     @MessageMapping("/chat/{roomId}/stop-typing")
     public void stopTyping(
-            @DestinationVariable Long roomId,
+            @DestinationVariable UUID roomId,
             TypingPayload payload
     ) {
 
@@ -41,7 +43,7 @@ public class ChatSocketController {
 
     @MessageMapping("/chat/{roomId}/seen")
     public void seen(
-            @DestinationVariable Long roomId,
+            @DestinationVariable UUID roomId,
             SeenPayload payload
     ) {
 

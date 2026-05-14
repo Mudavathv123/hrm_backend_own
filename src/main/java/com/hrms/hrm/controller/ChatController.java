@@ -3,9 +3,11 @@ package com.hrms.hrm.controller;
 import com.hrms.hrm.dto.ChatMessageRequest;
 import com.hrms.hrm.dto.CreateRoomRequest;
 import com.hrms.hrm.dto.EditMessageRequest;
+import jakarta.validation.Valid;
 import com.hrms.hrm.service.ChatService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,7 +22,7 @@ public class ChatController {
 
     @PostMapping("/room")
     public ResponseEntity<?> createRoom(
-            @RequestBody CreateRoomRequest request
+            @Valid @RequestBody CreateRoomRequest request
     ) {
 
         return ResponseEntity.ok(
@@ -29,10 +31,24 @@ public class ChatController {
     }
 
     @GetMapping("/rooms")
-    public ResponseEntity<?> getRooms() {
+    public ResponseEntity<?> getRooms(Authentication authentication) {
 
         return ResponseEntity.ok(
-                chatService.getRooms()
+                chatService.getRooms(authentication.getName())
+        );
+    }
+
+    @PostMapping("/direct/{employeeId}")
+    public ResponseEntity<?> getOrCreateDirectRoom(
+            @PathVariable UUID employeeId,
+            Authentication authentication
+    ) {
+
+        return ResponseEntity.ok(
+                chatService.getOrCreateDirectRoom(
+                        employeeId,
+                        authentication.getName()
+                )
         );
     }
 

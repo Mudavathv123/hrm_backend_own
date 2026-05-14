@@ -1,5 +1,6 @@
 package com.hrms.hrm.model;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -23,6 +24,7 @@ public class ChatAttachment {
             name = "message_id",
             nullable = false
     )
+    @JsonBackReference("chat-message-attachments")
     private ChatMessage message;
 
     @Column(nullable = false)

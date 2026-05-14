@@ -1,18 +1,37 @@
 package com.hrms.hrm.service.impl;
 
-import com.hrms.hrm.dto.*;
-import com.hrms.hrm.model.*;
-import com.hrms.hrm.repository.*;
+import com.hrms.hrm.dto.ChatMessageRequest;
+import com.hrms.hrm.dto.ChatParticipantResponseDto;
+import com.hrms.hrm.dto.ChatRoomResponseDto;
+import com.hrms.hrm.dto.CreateRoomRequest;
+import com.hrms.hrm.dto.EditMessageRequest;
+import com.hrms.hrm.model.ChatMessage;
+import com.hrms.hrm.model.ChatParticipant;
+import com.hrms.hrm.model.ChatRoom;
+import com.hrms.hrm.model.Employee;
+import com.hrms.hrm.model.User;
+import com.hrms.hrm.repository.ChatMessageRepository;
+import com.hrms.hrm.repository.ChatParticipantRepository;
+import com.hrms.hrm.repository.ChatRoomRepository;
+import com.hrms.hrm.repository.EmployeeRepository;
+import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.ChatService;
-
 import lombok.RequiredArgsConstructor;
-
+import org.springframework.http.HttpStatus;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -24,54 +43,123 @@ public class ChatServiceImpl implements ChatService {
 
         private final ChatParticipantRepository participantRepository;
 
+        private final EmployeeRepository employeeRepository;
+
+        private final UserRepository userRepository;
+
         private final SimpMessagingTemplate messagingTemplate;
 
         @Override
-        public Object createRoom(
-                        CreateRoomRequest request) {
+        @Transactional
+        public Object createRoom(CreateRoomRequest request) {
+
+                Set<UUID> participantIds = new LinkedHashSet<>(
+                                request.getMemberEmployeeIds() == null
+                                                ? List.of()
+                                                : request.getMemberEmployeeIds());
+
+                if (request.getCreatedByEmployeeId() != null) {
+                        participantIds.add(request.getCreatedByEmployeeId());
+                }
+
+                if (participantIds.isEmpty()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "At least one room member is required");
+                }
 
                 ChatRoom room = ChatRoom.builder()
-                                .roomName(
-                                                request.getRoomName())
-                                .roomType(
-                                                request.getRoomType())
-                                .createdByEmployeeId(
-                                                request.getCreatedByEmployeeId())
-                                .createdAt(
-                                                LocalDateTime.now())
+                                .roomName(request.getRoomName())
+                                .roomType(request.getRoomType())
+                                .createdByEmployeeId(request.getCreatedByEmployeeId())
+                                .createdAt(LocalDateTime.now())
                                 .build();
 
                 ChatRoom savedRoom = chatRoomRepository.save(room);
+                List<ChatParticipant> savedParticipants = new ArrayList<>();
 
-                for (UUID employeeId : request.getMemberEmployeeIds()) {
-
+                for (UUID employeeId : participantIds) {
                         ChatParticipant participant = ChatParticipant.builder()
                                         .room(savedRoom)
                                         .employeeId(employeeId)
-                                        .admin(false)
-                                        .joinedAt(
-                                                        LocalDateTime.now())
+                                        .admin(employeeId.equals(request.getCreatedByEmployeeId()))
+                                        .joinedAt(LocalDateTime.now())
                                         .build();
 
-                        participantRepository.save(
-                                        participant);
+                        savedParticipants.add(participantRepository.save(participant));
                 }
 
-                return savedRoom;
+                savedRoom.setParticipants(savedParticipants);
+                return toRoomResponse(savedRoom);
         }
 
         @Override
-        public Object getRooms() {
+        @Transactional(readOnly = true)
+        public Object getRooms(String email) {
 
-                return chatRoomRepository.findAll();
+                User user = userRepository.findByEmail(email)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED,
+                                                "User not found"));
+
+                if (user.getEmployee() == null) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Logged in user is not linked to an employee");
+                }
+
+                return chatRoomRepository.findAllForEmployee(user.getEmployee().getId())
+                                .stream()
+                                .map(this::toRoomResponse)
+                                .collect(Collectors.toList());
+        }
+
+        @Override
+        @Transactional
+        public Object getOrCreateDirectRoom(UUID otherEmployeeId, String email) {
+
+                User user = userRepository.findByEmail(email)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED,
+                                                "User not found"));
+
+                if (user.getEmployee() == null) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Logged in user is not linked to an employee");
+                }
+
+                UUID currentEmployeeId = user.getEmployee().getId();
+
+                if (currentEmployeeId.equals(otherEmployeeId)) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "You cannot create a direct room with yourself");
+                }
+
+                employeeRepository.findById(otherEmployeeId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Target employee not found"));
+
+                return chatRoomRepository.findDirectRoomBetweenEmployees(
+                                currentEmployeeId,
+                                otherEmployeeId)
+                                .map(this::toRoomResponse)
+                                .orElseGet(() -> {
+                                        CreateRoomRequest request = new CreateRoomRequest();
+                                        request.setRoomName(buildDirectRoomName(currentEmployeeId, otherEmployeeId));
+                                        request.setRoomType("DIRECT");
+                                        request.setCreatedByEmployeeId(currentEmployeeId);
+                                        request.setMemberEmployeeIds(List.of(otherEmployeeId));
+                                        return (ChatRoomResponseDto) createRoom(request);
+                                });
         }
 
         @Override
         public Object getMessages(UUID roomId) {
 
-                return chatMessageRepository
-                                .findByRoomIdOrderByCreatedAtAsc(
-                                                roomId);
+                return chatMessageRepository.findByRoomIdOrderByCreatedAtAsc(roomId);
         }
 
         @Override
@@ -81,26 +169,38 @@ public class ChatServiceImpl implements ChatService {
                         MultipartFile[] attachments) {
 
                 ChatRoom room = chatRoomRepository.findById(roomId)
-                                .orElseThrow();
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Chat room not found"));
+
+                if (request.getSenderEmployeeId() == null) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Sender employee id is required");
+                }
+
+                Employee sender = employeeRepository.findById(request.getSenderEmployeeId())
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Sender employee not found"));
+
+                String senderName = request.getSenderName();
+
+                if (senderName == null || senderName.isBlank()) {
+                        senderName = buildEmployeeName(sender);
+                }
 
                 ChatMessage message = ChatMessage.builder()
                                 .room(room)
-                                .senderEmployeeId(
-                                                request.getSenderEmployeeId())
-                                .senderName(
-                                                request.getSenderName())
-                                .message(
-                                                request.getMessage())
-                                .createdAt(
-                                                LocalDateTime.now())
+                                .senderEmployeeId(request.getSenderEmployeeId())
+                                .senderName(senderName)
+                                .message(request.getMessage())
+                                .createdAt(LocalDateTime.now())
                                 .build();
 
-                ChatMessage saved = chatMessageRepository.save(
-                                message);
+                ChatMessage saved = chatMessageRepository.save(message);
 
-                messagingTemplate.convertAndSend(
-                                "/topic/chat/" + roomId,
-                                saved);
+                messagingTemplate.convertAndSend("/topic/chat/" + roomId, saved);
 
                 return saved;
         }
@@ -110,38 +210,89 @@ public class ChatServiceImpl implements ChatService {
                         UUID messageId,
                         EditMessageRequest request) {
 
-                ChatMessage message = chatMessageRepository.findById(
-                                messageId).orElseThrow();
+                ChatMessage message = chatMessageRepository.findById(messageId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Chat message not found"));
 
-                message.setMessage(
-                                request.getMessage());
-
+                message.setMessage(request.getMessage());
                 message.setEdited(true);
+                message.setEditedAt(LocalDateTime.now());
 
-                message.setEditedAt(
-                                LocalDateTime.now());
-
-                return chatMessageRepository.save(
-                                message);
+                return chatMessageRepository.save(message);
         }
 
         @Override
-        public void deleteMessage(
-                        UUID messageId) {
+        public void deleteMessage(UUID messageId) {
 
-                ChatMessage message = chatMessageRepository.findById(
-                                messageId).orElseThrow();
+                ChatMessage message = chatMessageRepository.findById(messageId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Chat message not found"));
 
                 message.setDeleted(true);
+                message.setMessage("This message was deleted");
 
-                message.setMessage(
-                                "This message was deleted");
+                chatMessageRepository.save(message);
 
-                chatMessageRepository.save(
-                                message);
+                messagingTemplate.convertAndSend("/topic/chat/delete", messageId);
+        }
 
-                messagingTemplate.convertAndSend(
-                                "/topic/chat/delete",
-                                messageId);
+        private String buildDirectRoomName(UUID currentEmployeeId, UUID otherEmployeeId) {
+
+                Employee currentEmployee = employeeRepository.findById(currentEmployeeId).orElse(null);
+                Employee otherEmployee = employeeRepository.findById(otherEmployeeId).orElse(null);
+
+                String currentName = buildEmployeeName(currentEmployee);
+                String otherName = buildEmployeeName(otherEmployee);
+
+                if (!currentName.isBlank() && !otherName.isBlank()) {
+                        return currentName + " & " + otherName;
+                }
+
+                return "Direct chat";
+        }
+
+        private ChatRoomResponseDto toRoomResponse(ChatRoom room) {
+
+                List<ChatParticipantResponseDto> participants = room.getParticipants()
+                                .stream()
+                                .map(this::toParticipantResponse)
+                                .collect(Collectors.toList());
+
+                return ChatRoomResponseDto.builder()
+                                .id(room.getId())
+                                .roomName(room.getRoomName())
+                                .roomType(room.getRoomType())
+                                .createdByEmployeeId(room.getCreatedByEmployeeId())
+                                .createdAt(room.getCreatedAt())
+                                .active(room.getActive())
+                                .participants(participants)
+                                .build();
+        }
+
+        private ChatParticipantResponseDto toParticipantResponse(ChatParticipant participant) {
+
+                Employee employee = employeeRepository.findById(participant.getEmployeeId()).orElse(null);
+                String employeeName = buildEmployeeName(employee);
+
+                return ChatParticipantResponseDto.builder()
+                                .id(participant.getId())
+                                .employeeId(participant.getEmployeeId())
+                                .employeeName(employeeName == null || employeeName.isBlank() ? null : employeeName)
+                                .admin(participant.getAdmin())
+                                .joinedAt(participant.getJoinedAt())
+                                .build();
+        }
+
+        private String buildEmployeeName(Employee employee) {
+
+                if (employee == null) {
+                        return "";
+                }
+
+                return Stream.of(employee.getFirstName(), employee.getLastName())
+                                .filter(value -> value != null && !value.isBlank())
+                                .collect(Collectors.joining(" "));
         }
 }
