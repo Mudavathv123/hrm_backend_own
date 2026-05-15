@@ -74,7 +74,13 @@ public class ChatAttachmentController {
 
         try {
             String path = URI.create(storedValue).getPath();
-            return path != null && path.startsWith("/") ? path.substring(1) : path;
+            String key = path != null && path.startsWith("/") ? path.substring(1) : path;
+
+            if (key != null && key.startsWith("api/chat/")) {
+                return "chat/" + key.substring("api/chat/".length());
+            }
+
+            return key;
         } catch (IllegalArgumentException ex) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,

@@ -19,6 +19,7 @@ import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.ChatService;
 import com.hrms.hrm.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
@@ -52,6 +53,9 @@ public class ChatServiceImpl implements ChatService {
         private final SimpMessagingTemplate messagingTemplate;
 
         private final FileStorageService fileStorageService;
+
+        @Value("${app.base-url:http://localhost:8080}")
+        private String baseUrl;
 
         @Override
         @Transactional
@@ -368,7 +372,7 @@ public class ChatServiceImpl implements ChatService {
                         }
 
                         String storedPath = fileStorageService.uploadFile(file, "chat");
-                        String downloadUrl = fileStorageService.generatePresinedUrl(storedPath);
+                        String downloadUrl = buildChatDownloadUrl(storedPath);
                         String fileName = file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()
                                         ? "Attachment"
                                         : file.getOriginalFilename();
@@ -401,6 +405,22 @@ public class ChatServiceImpl implements ChatService {
                 }
 
                 return "Direct chat";
+        }
+
+        private String buildChatDownloadUrl(String storedPath) {
+                if (storedPath == null || storedPath.isBlank()) {
+                        return null;
+                }
+
+                String normalizedPath = storedPath.startsWith("/") ? storedPath.substring(1) : storedPath;
+                String fileName = normalizedPath.contains("/")
+                                ? normalizedPath.substring(normalizedPath.lastIndexOf("/") + 1)
+                                : normalizedPath;
+                String normalizedBaseUrl = baseUrl.endsWith("/")
+                                ? baseUrl.substring(0, baseUrl.length() - 1)
+                                : baseUrl;
+
+                return normalizedBaseUrl + "/api/chat/" + fileName;
         }
 
         private ChatRoomResponseDto toRoomResponse(ChatRoom room) {
