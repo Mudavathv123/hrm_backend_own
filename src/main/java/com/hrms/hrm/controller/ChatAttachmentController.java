@@ -1,0 +1,89 @@
+package com.hrms.hrm.controller;
+
+import com.hrms.hrm.model.ChatAttachment;
+import com.hrms.hrm.repository.ChatAttachmentRepository;
+import com.hrms.hrm.service.FileStorageService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.io.InputStream;
+import java.net.URI;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/chat/attachments")
+@RequiredArgsConstructor
+public class ChatAttachmentController {
+
+    private final ChatAttachmentRepository chatAttachmentRepository;
+    private final FileStorageService fileStorageService;
+
+    @GetMapping("/{attachmentId}/download")
+    public ResponseEntity<Resource> downloadAttachment(@PathVariable UUID attachmentId) {
+        ChatAttachment attachment = chatAttachmentRepository.findById(attachmentId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Chat attachment not found"));
+
+        InputStream inputStream = fileStorageService.downloadFile(resolveStorageKey(attachment.getDownloadUrl()));
+        InputStreamResource resource = new InputStreamResource(inputStream);
+
+        return ResponseEntity.ok()
+                .contentType(resolveMediaType(attachment.getFileType()))
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "inline; filename=\"" + sanitizeFileName(attachment.getFileName()) + "\"")
+                .body(resource);
+    }
+
+    private String resolveStorageKey(String storedValue) {
+        if (storedValue == null || storedValue.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Chat attachment file is missing");
+        }
+
+        if (!storedValue.startsWith("http://") && !storedValue.startsWith("https://")) {
+            return storedValue.startsWith("/") ? storedValue.substring(1) : storedValue;
+        }
+
+        try {
+            String path = URI.create(storedValue).getPath();
+            return path != null && path.startsWith("/") ? path.substring(1) : path;
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid chat attachment file path");
+        }
+    }
+
+    private MediaType resolveMediaType(String fileType) {
+        if (fileType == null || fileType.isBlank()) {
+            return MediaType.APPLICATION_OCTET_STREAM;
+        }
+
+        try {
+            return MediaType.parseMediaType(fileType);
+        } catch (IllegalArgumentException ex) {
+            return MediaType.APPLICATION_OCTET_STREAM;
+        }
+    }
+
+    private String sanitizeFileName(String fileName) {
+        if (fileName == null || fileName.isBlank()) {
+            return "attachment";
+        }
+
+        return fileName.replace("\\", "_").replace("\"", "_").replace("/", "_");
+    }
+}
