@@ -116,8 +116,8 @@ public class ChatController {
             @PathVariable UUID messageId
     ) {
 
-        chatService.deleteMessage(messageId);
-
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(
+                chatService.deleteMessage(messageId)
+        );
     }
 }

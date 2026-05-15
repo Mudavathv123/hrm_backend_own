@@ -33,6 +33,6 @@ public interface ChatService {
             EditMessageRequest request
     );
 
-    void deleteMessage(UUID messageId);
+    Object deleteMessage(UUID messageId);
 
 }

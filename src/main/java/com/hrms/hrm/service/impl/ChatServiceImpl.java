@@ -5,6 +5,7 @@ import com.hrms.hrm.dto.ChatParticipantResponseDto;
 import com.hrms.hrm.dto.ChatRoomResponseDto;
 import com.hrms.hrm.dto.CreateRoomRequest;
 import com.hrms.hrm.dto.EditMessageRequest;
+import com.hrms.hrm.model.ChatAttachment;
 import com.hrms.hrm.model.ChatMessage;
 import com.hrms.hrm.model.ChatParticipant;
 import com.hrms.hrm.model.ChatRoom;
@@ -16,6 +17,7 @@ import com.hrms.hrm.repository.ChatRoomRepository;
 import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.ChatService;
+import com.hrms.hrm.service.FileStorageService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -48,6 +50,8 @@ public class ChatServiceImpl implements ChatService {
         private final UserRepository userRepository;
 
         private final SimpMessagingTemplate messagingTemplate;
+
+        private final FileStorageService fileStorageService;
 
         @Override
         @Transactional
@@ -243,6 +247,7 @@ public class ChatServiceImpl implements ChatService {
         }
 
         @Override
+        @Transactional
         public Object sendMessage(
                         UUID roomId,
                         ChatMessageRequest request,
@@ -264,6 +269,15 @@ public class ChatServiceImpl implements ChatService {
                                                 HttpStatus.NOT_FOUND,
                                                 "Sender employee not found"));
 
+                String messageText = request.getMessage() == null ? "" : request.getMessage().trim();
+                boolean hasAttachments = hasUsableAttachments(attachments);
+
+                if (messageText.isBlank() && !hasAttachments) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Message text or attachment is required");
+                }
+
                 String senderName = request.getSenderName();
 
                 if (senderName == null || senderName.isBlank()) {
@@ -274,9 +288,11 @@ public class ChatServiceImpl implements ChatService {
                                 .room(room)
                                 .senderEmployeeId(request.getSenderEmployeeId())
                                 .senderName(senderName)
-                                .message(request.getMessage())
+                                .message(messageText)
                                 .createdAt(LocalDateTime.now())
                                 .build();
+
+                addAttachments(message, attachments);
 
                 ChatMessage saved = chatMessageRepository.save(message);
 
@@ -303,7 +319,8 @@ public class ChatServiceImpl implements ChatService {
         }
 
         @Override
-        public void deleteMessage(UUID messageId) {
+        @Transactional
+        public Object deleteMessage(UUID messageId) {
 
                 ChatMessage message = chatMessageRepository.findById(messageId)
                                 .orElseThrow(() -> new ResponseStatusException(
@@ -312,10 +329,63 @@ public class ChatServiceImpl implements ChatService {
 
                 message.setDeleted(true);
                 message.setMessage("This message was deleted");
+                message.setEdited(false);
+                message.setEditedAt(null);
+                message.getAttachments().clear();
 
-                chatMessageRepository.save(message);
+                ChatMessage saved = chatMessageRepository.save(message);
 
+                messagingTemplate.convertAndSend("/topic/chat/" + saved.getRoom().getId(), saved);
                 messagingTemplate.convertAndSend("/topic/chat/delete", messageId);
+
+                return saved;
+        }
+
+        private boolean hasUsableAttachments(MultipartFile[] attachments) {
+
+                if (attachments == null || attachments.length == 0) {
+                        return false;
+                }
+
+                for (MultipartFile attachment : attachments) {
+                        if (attachment != null && !attachment.isEmpty()) {
+                                return true;
+                        }
+                }
+
+                return false;
+        }
+
+        private void addAttachments(ChatMessage message, MultipartFile[] attachments) {
+
+                if (!hasUsableAttachments(attachments)) {
+                        return;
+                }
+
+                for (MultipartFile file : attachments) {
+                        if (file == null || file.isEmpty()) {
+                                continue;
+                        }
+
+                        String storedPath = fileStorageService.uploadFile(file, "chat");
+                        String downloadUrl = fileStorageService.generatePresinedUrl(storedPath);
+                        String fileName = file.getOriginalFilename() == null || file.getOriginalFilename().isBlank()
+                                        ? "Attachment"
+                                        : file.getOriginalFilename();
+                        String fileType = file.getContentType() == null || file.getContentType().isBlank()
+                                        ? "application/octet-stream"
+                                        : file.getContentType();
+
+                        ChatAttachment attachment = ChatAttachment.builder()
+                                        .message(message)
+                                        .fileName(fileName)
+                                        .fileType(fileType)
+                                        .downloadUrl(downloadUrl)
+                                        .fileSize(file.getSize())
+                                        .build();
+
+                        message.getAttachments().add(attachment);
+                }
         }
 
         private String buildDirectRoomName(UUID currentEmployeeId, UUID otherEmployeeId) {
