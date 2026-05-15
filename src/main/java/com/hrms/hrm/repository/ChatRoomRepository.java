@@ -16,7 +16,8 @@ public interface ChatRoomRepository
             SELECT DISTINCT r
             FROM ChatRoom r
             LEFT JOIN FETCH r.participants p
-            WHERE r.id IN (
+            WHERE r.active = true
+              AND r.id IN (
                 SELECT cp.room.id
                 FROM ChatParticipant cp
                 WHERE cp.employeeId = :employeeId

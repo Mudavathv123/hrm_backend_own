@@ -18,6 +18,10 @@ public interface ChatService {
 
     Object getMessages(UUID roomId);
 
+    Object updateRoom(UUID roomId, CreateRoomRequest request);
+
+    void deleteRoom(UUID roomId);
+
     Object sendMessage(
             UUID roomId,
             ChatMessageRequest request,

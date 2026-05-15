@@ -17,4 +17,6 @@ public class LeaveActionRequestDto {
     private String comment;
 
     private UUID actorEmployeeId;
+
+    private Boolean overrideAttendance;
 }

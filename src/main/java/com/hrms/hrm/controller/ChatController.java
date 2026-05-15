@@ -38,6 +38,27 @@ public class ChatController {
         );
     }
 
+
+    @PutMapping("/room/{roomId}")
+    public ResponseEntity<?> updateRoom(
+            @PathVariable UUID roomId,
+            @Valid @RequestBody CreateRoomRequest request
+    ) {
+
+        return ResponseEntity.ok(
+                chatService.updateRoom(roomId, request)
+        );
+    }
+
+    @DeleteMapping("/room/{roomId}")
+    public ResponseEntity<?> deleteRoom(
+            @PathVariable UUID roomId
+    ) {
+
+        chatService.deleteRoom(roomId);
+
+        return ResponseEntity.ok().build();
+    }
     @PostMapping("/direct/{employeeId}")
     public ResponseEntity<?> getOrCreateDirectRoom(
             @PathVariable UUID employeeId,

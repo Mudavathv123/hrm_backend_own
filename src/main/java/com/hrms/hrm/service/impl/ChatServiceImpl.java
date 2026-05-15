@@ -162,6 +162,86 @@ public class ChatServiceImpl implements ChatService {
                 return chatMessageRepository.findByRoomIdOrderByCreatedAtAsc(roomId);
         }
 
+
+        @Override
+        @Transactional
+        public Object updateRoom(UUID roomId, CreateRoomRequest request) {
+
+                ChatRoom room = chatRoomRepository.findById(roomId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Chat room not found"));
+
+                if ("DIRECT".equalsIgnoreCase(room.getRoomType())) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Direct chats cannot be edited");
+                }
+
+                Set<UUID> participantIds = new LinkedHashSet<>(
+                                request.getMemberEmployeeIds() == null
+                                                ? List.of()
+                                                : request.getMemberEmployeeIds());
+
+                participantIds.add(room.getCreatedByEmployeeId());
+
+                if (participantIds.isEmpty()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "At least one room member is required");
+                }
+
+                for (UUID employeeId : participantIds) {
+                        employeeRepository.findById(employeeId)
+                                        .orElseThrow(() -> new ResponseStatusException(
+                                                        HttpStatus.NOT_FOUND,
+                                                        "Employee not found: " + employeeId));
+                }
+
+                room.setRoomName(request.getRoomName());
+                room.setRoomType(request.getRoomType());
+                room.setActive(true);
+
+                participantRepository.deleteByRoomId(room.getId());
+                room.getParticipants().clear();
+
+                List<ChatParticipant> participants = participantIds.stream()
+                                .map(employeeId -> ChatParticipant.builder()
+                                                .room(room)
+                                                .employeeId(employeeId)
+                                                .admin(employeeId.equals(room.getCreatedByEmployeeId()))
+                                                .joinedAt(LocalDateTime.now())
+                                                .build())
+                                .collect(Collectors.toList());
+
+                room.getParticipants().addAll(participants);
+
+                ChatRoom savedRoom = chatRoomRepository.save(room);
+                messagingTemplate.convertAndSend("/topic/chat/rooms/update", toRoomResponse(savedRoom));
+
+                return toRoomResponse(savedRoom);
+        }
+
+        @Override
+        @Transactional
+        public void deleteRoom(UUID roomId) {
+
+                ChatRoom room = chatRoomRepository.findById(roomId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Chat room not found"));
+
+                if ("DIRECT".equalsIgnoreCase(room.getRoomType())) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Direct chats cannot be deleted");
+                }
+
+                room.setActive(false);
+                chatRoomRepository.save(room);
+                messagingTemplate.convertAndSend("/topic/chat/rooms/delete", roomId);
+        }
+
         @Override
         public Object sendMessage(
                         UUID roomId,

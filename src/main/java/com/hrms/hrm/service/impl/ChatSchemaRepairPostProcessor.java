@@ -14,7 +14,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-@Component
 public class ChatSchemaRepairPostProcessor
         implements BeanFactoryPostProcessor, EnvironmentAware, PriorityOrdered {
 
