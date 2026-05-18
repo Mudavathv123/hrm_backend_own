@@ -204,13 +204,13 @@ public class GlobalExceptionHandler {
         @ExceptionHandler(IllegalArgumentException.class)
         public ResponseEntity<ApiResponse<?>> handleIllegalArgument(IllegalArgumentException ex) {
                 return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                        .body(ApiResponse.error(ex.getMessage()));
+                        .body(ApiResponse.error(ex.getMessage(), HttpStatus.BAD_REQUEST.value()));
         }
 
         @ExceptionHandler(IllegalStateException.class)
         public ResponseEntity<ApiResponse<?>> handleIllegalState(IllegalStateException ex) {
                 return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(ApiResponse.error(ex.getMessage()));
+                        .body(ApiResponse.error(ex.getMessage(), HttpStatus.CONFLICT.value()));
         }
 
 

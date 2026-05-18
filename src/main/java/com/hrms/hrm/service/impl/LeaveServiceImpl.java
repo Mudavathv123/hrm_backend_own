@@ -272,8 +272,8 @@ public class LeaveServiceImpl implements LeaveService {
 
 
                 User authenticatedUser = getAuthenticatedUserOrNull();
-                Employee actor = resolveLeaveActionActor(actionRequest, authenticatedUser);
-                validateLeaveActionActor(actor, authenticatedUser);
+                LeaveActionActor actor = resolveLeaveActionActor(actionRequest, authenticatedUser);
+                validateLeaveActionActor(actor);
 
                 String action = normalizeLeaveAction(actionRequest.getAction());
                 Leave unpaidLeave = null;
@@ -379,7 +379,7 @@ public class LeaveServiceImpl implements LeaveService {
                                                         .title("Leave Converted to Unpaid")
                                                         .message("Your sick leave exceeded the allowed limit and has been converted to UNPAID leave.")
                                                         .date(LocalDate.now())
-                                                        .senderId(actor.getId())
+                                                        .senderId(actor.employeeId())
                                                         .receiverId(leave.getEmployee().getId())
                                                         .targetRole("ROLE_EMPLOYEE")
                                                         .clickAction("/leaves")
@@ -401,7 +401,7 @@ public class LeaveServiceImpl implements LeaveService {
                                                         .title("Partial Leave Converted")
                                                         .message("Part of your leave has been converted to UNPAID due to insufficient balance.")
                                                         .date(LocalDate.now())
-                                                        .senderId(actor.getId())
+                                                        .senderId(actor.employeeId())
                                                         .receiverId(leave.getEmployee().getId())
                                                         .targetRole("ROLE_EMPLOYEE")
                                                         .clickAction("/leaves")
@@ -421,8 +421,8 @@ public class LeaveServiceImpl implements LeaveService {
                 leave.setManagerComment(normalizeComment(actionRequest.getComment()));
                 leave.setActionOn(LocalDate.now());
 
-                leave.setActionById(actor.getId());
-                leave.setActionByName(actor.getFirstName() + " " + actor.getLastName());
+                leave.setActionById(actor.employeeId());
+                leave.setActionByName(actor.name());
 
                 Leave updatedLeave = leaveRepository.save(leave);
 
@@ -433,7 +433,7 @@ public class LeaveServiceImpl implements LeaveService {
                         leaveEmailService.sendLeaveEmail(
                                 employee.getEmail(),
                                 updatedLeave,
-                                actor.getFirstName() + " " + actor.getLastName(),
+                                actor.name(),
                                 updatedLeave.getStatus().name()
                         );
                 }
@@ -448,14 +448,14 @@ public class LeaveServiceImpl implements LeaveService {
                         }
 
                         String msg = "Your leave request has been " + leave.getStatus() +
-                                        " by " + actor.getFirstName() + " (" + actor.getDesignation() + ")";
+                                        " by " + actor.name() + " (" + actor.designation() + ")";
 
                         NotificationRequestDto notification = NotificationRequestDto.builder()
                                         .type("ALERT")
                                         .title("Leave " + leave.getStatus())
                                         .date(LocalDate.now())
                                         .message(msg)
-                                        .senderId(actor.getId())
+                                        .senderId(actor.employeeId())
                                         .receiverId(leave.getEmployee().getId())
                                         .targetRole("ROLE_EMPLOYEE")
                                 .clickAction("/leaves")
@@ -469,7 +469,7 @@ public class LeaveServiceImpl implements LeaveService {
                                 leave.getStartDate(),
                                 leave.getEndDate(),
                                 leave.getStatus(),
-                                actor.getFirstName()
+                                actor.name()
                         );
 
                         User user = userRepository.findByEmployee(leave.getEmployee()).orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
@@ -960,28 +960,34 @@ public class LeaveServiceImpl implements LeaveService {
                 return userRepository.findByEmail(authentication.getName()).orElse(null);
         }
 
-        private Employee resolveLeaveActionActor(LeaveActionRequestDto actionRequest, User authenticatedUser) {
+        private LeaveActionActor resolveLeaveActionActor(LeaveActionRequestDto actionRequest, User authenticatedUser) {
                 if (authenticatedUser != null && authenticatedUser.getEmployee() != null) {
                         if (actionRequest.getActorEmployeeId() != null &&
                                 !actionRequest.getActorEmployeeId().equals(authenticatedUser.getEmployee().getId())) {
                                 throw new IllegalStateException("Actor employee id does not match the logged-in user");
                         }
 
-                        return authenticatedUser.getEmployee();
+                        return new LeaveActionActor(authenticatedUser.getEmployee(), authenticatedUser);
+                }
+
+                if (authenticatedUser != null) {
+                        return new LeaveActionActor(null, authenticatedUser);
                 }
 
                 if (actionRequest.getActorEmployeeId() == null) {
                         throw new IllegalArgumentException("Actor employee id is required");
                 }
 
-                return employeeRepository.findById(actionRequest.getActorEmployeeId())
+                Employee actorEmployee = employeeRepository.findById(actionRequest.getActorEmployeeId())
                         .orElseThrow(() -> new ResourceNotFoundException("Actor (Manager/HR/Admin) not found"));
+
+                return new LeaveActionActor(actorEmployee, null);
         }
 
-        private void validateLeaveActionActor(Employee actor, User authenticatedUser) {
-                User actorUser = authenticatedUser != null
-                        ? authenticatedUser
-                        : userRepository.findByEmployee(actor).orElse(null);
+        private void validateLeaveActionActor(LeaveActionActor actor) {
+                User actorUser = actor.user() != null
+                        ? actor.user()
+                        : userRepository.findByEmployee(actor.employee()).orElse(null);
 
                 if (actorUser == null) {
                         return;
@@ -989,6 +995,42 @@ public class LeaveServiceImpl implements LeaveService {
 
                 if (!isAdminHrOrManager(actorUser)) {
                         throw new IllegalStateException("Only Admin, HR, or Manager can approve or reject leave");
+                }
+        }
+
+        private record LeaveActionActor(Employee employee, User user) {
+                private UUID employeeId() {
+                        return employee != null ? employee.getId() : null;
+                }
+
+                private String name() {
+                        if (employee != null) {
+                                String firstName = employee.getFirstName() != null ? employee.getFirstName() : "";
+                                String lastName = employee.getLastName() != null ? employee.getLastName() : "";
+                                String fullName = (firstName + " " + lastName).trim();
+
+                                if (!fullName.isBlank()) {
+                                        return fullName;
+                                }
+                        }
+
+                        if (user != null && user.getUsername() != null && !user.getUsername().isBlank()) {
+                                return user.getUsername();
+                        }
+
+                        if (user != null && user.getEmail() != null && !user.getEmail().isBlank()) {
+                                return user.getEmail();
+                        }
+
+                        return "Authorized approver";
+                }
+
+                private String designation() {
+                        if (employee != null && employee.getDesignation() != null && !employee.getDesignation().isBlank()) {
+                                return employee.getDesignation();
+                        }
+
+                        return user != null && user.getRole() != null ? user.getRole().name().replace("ROLE_", "") : "Approver";
                 }
         }
 
