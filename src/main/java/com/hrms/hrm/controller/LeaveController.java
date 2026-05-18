@@ -32,6 +32,14 @@ public class LeaveController {
                 ApiResponse.success(leaveService.actOnLeave(leaveId, request), "Leave updated successfully"));
     }
 
+    @PutMapping("/{leaveId}")
+    public ResponseEntity<ApiResponse<LeaveResponseDto>> updateLeave(
+            @PathVariable UUID leaveId,
+            @RequestBody LeaveRequestDto request) {
+
+        return ResponseEntity.ok(
+                ApiResponse.success(leaveService.updateLeave(leaveId, request), "Leave edited successfully"));
+    }
 
     @GetMapping("/approve/{leaveId}")
     public ResponseEntity<String> approveLeave(@PathVariable UUID leaveId) {

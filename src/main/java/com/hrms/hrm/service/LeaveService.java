@@ -11,6 +11,8 @@ public interface LeaveService {
 
     LeaveResponseDto actOnLeave(UUID leaveId, LeaveActionRequestDto actionRequest);
 
+    LeaveResponseDto updateLeave(UUID leaveId, LeaveRequestDto request);
+
     List<LeaveResponseDto> getLeavesForEmployee(UUID employeeId);
 
     List<LeaveResponseDto> getPendingLeaves();

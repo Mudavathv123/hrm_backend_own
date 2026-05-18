@@ -98,16 +98,27 @@ AND l.endDate <= :end
 SELECT CASE WHEN COUNT(l) > 0 THEN true ELSE false END
 FROM Leave l
 WHERE l.employee.id = :employeeId
-AND l.status <> 'CANCELLED'
-AND (
-     :startDate BETWEEN l.startDate AND l.endDate
-  OR :endDate BETWEEN l.startDate AND l.endDate
-)
+AND l.status IN ('PENDING', 'APPROVED')
+AND l.startDate <= :endDate
+AND l.endDate >= :startDate
 """)
-  boolean existsByEmployeeIdAndDateRange(UUID employeeId,
-                                         LocalDate startDate,
-                                         LocalDate endDate);
+  boolean existsByEmployeeIdAndDateRange(@Param("employeeId") UUID employeeId,
+                                         @Param("startDate") LocalDate startDate,
+                                         @Param("endDate") LocalDate endDate);
 
+  @Query("""
+SELECT CASE WHEN COUNT(l) > 0 THEN true ELSE false END
+FROM Leave l
+WHERE l.employee.id = :employeeId
+AND l.id <> :leaveId
+AND l.status IN ('PENDING', 'APPROVED')
+AND l.startDate <= :endDate
+AND l.endDate >= :startDate
+""")
+  boolean existsByEmployeeIdAndDateRangeExcludingLeave(@Param("employeeId") UUID employeeId,
+                                                       @Param("startDate") LocalDate startDate,
+                                                       @Param("endDate") LocalDate endDate,
+                                                       @Param("leaveId") UUID leaveId);
 
 
 }

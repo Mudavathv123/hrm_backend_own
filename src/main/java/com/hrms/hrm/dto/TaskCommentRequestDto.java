@@ -13,5 +13,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class TaskCommentRequestDto {
     private String message;
+    private String messageFormat;
     private UUID replyToId;
 }

@@ -181,7 +181,10 @@ public class SecurityConfig {
                         .hasAnyRole("ADMIN", "HR")
 
                         .requestMatchers(HttpMethod.POST, "/api/leaves/*/action")
-                        .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
+                        .hasAnyRole("ADMIN", "HR", "MANAGER")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/leaves/*")
+                        .hasAnyRole("ADMIN", "HR", "EMPLOYEE", "TEAM_LEADER")
 
                         .requestMatchers(HttpMethod.GET, "/api/leaves/employee/**")
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "EMPLOYEE", "TEAM_LEADER")
@@ -191,7 +194,7 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET, "/api/leaves")
                         .hasAnyRole("ADMIN", "HR", "MANAGER", "TEAM_LEADER")
-                        .requestMatchers(HttpMethod.DELETE, "/api/leaves")
+                        .requestMatchers(HttpMethod.DELETE, "/api/leaves/**")
                         .hasAnyRole("ADMIN", "HR")
 
                         // ---------------- NOTIFICATIONS ----------------

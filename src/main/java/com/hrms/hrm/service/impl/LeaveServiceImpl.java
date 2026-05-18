@@ -15,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,13 +44,15 @@ public class LeaveServiceImpl implements LeaveService {
 
         private static final int MAX_CASUAL_LEAVES = 6;
         private static final int MAX_SICK_LEAVES = 4;
+        private static final int MAX_MANAGER_COMMENT_LENGTH = 500;
 
         private static final double CASUAL_PER_MONTH = 6.0 / 12;
 
         @Override
         public LeaveResponseDto applyLeave(LeaveRequestDto request) {
-                if(request.getEndDate().isBefore(request.getStartDate())){
-                        throw new IllegalArgumentException("End date cannot be before start date");
+                validateLeaveRequest(request);
+                if (request.getEmployeeId() == null) {
+                        throw new IllegalArgumentException("Employee id is required");
                 }
 
                 Employee employee = employeeRepository.findById(request.getEmployeeId())
@@ -79,12 +83,7 @@ public class LeaveServiceImpl implements LeaveService {
                 }
 
 
-                LeaveType leaveType;
-                try {
-                        leaveType = LeaveType.valueOf(request.getLeaveType().toUpperCase());
-                } catch (Exception e) {
-                        throw new IllegalArgumentException("Invalid leave type");
-                }
+                LeaveType leaveType = parseLeaveType(request.getLeaveType());
 
                 if (leaveType == LeaveType.CASUAL) {
 
@@ -252,6 +251,10 @@ public class LeaveServiceImpl implements LeaveService {
         @Transactional
         @Override
         public LeaveResponseDto actOnLeave(UUID leaveId, LeaveActionRequestDto actionRequest) {
+                if (actionRequest == null) {
+                        throw new IllegalArgumentException("Leave action request is required");
+                }
+
                 Leave leave = leaveRepository.findById(leaveId)
                                 .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
 
@@ -268,10 +271,11 @@ public class LeaveServiceImpl implements LeaveService {
                 }
 
 
-                Employee actor = employeeRepository.findById(actionRequest.getActorEmployeeId())
-                                .orElseThrow(() -> new ResourceNotFoundException("Actor (Manager/HR/Admin) not found"));
+                User authenticatedUser = getAuthenticatedUserOrNull();
+                Employee actor = resolveLeaveActionActor(actionRequest, authenticatedUser);
+                validateLeaveActionActor(actor, authenticatedUser);
 
-                String action = actionRequest.getAction().toUpperCase();
+                String action = normalizeLeaveAction(actionRequest.getAction());
                 Leave unpaidLeave = null;
 
                 if ("APPROVE".equals(action)
@@ -414,7 +418,7 @@ public class LeaveServiceImpl implements LeaveService {
 
                 }
 
-                leave.setManagerComment(actionRequest.getComment());
+                leave.setManagerComment(normalizeComment(actionRequest.getComment()));
                 leave.setActionOn(LocalDate.now());
 
                 leave.setActionById(actor.getId());
@@ -482,6 +486,75 @@ public class LeaveServiceImpl implements LeaveService {
                 } catch (Exception e) {
                         log.error("Failed to send leave notification to employee: {}", e.getMessage(), e);
                 }
+
+                return DtoMapper.toDto(updatedLeave);
+        }
+
+        @Transactional
+        @Override
+        public LeaveResponseDto updateLeave(UUID leaveId, LeaveRequestDto request) {
+                validateLeaveRequest(request);
+
+                Leave leave = leaveRepository.findById(leaveId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Leave not found"));
+
+                if (leave.getStatus() != LeaveStatus.PENDING) {
+                        throw new IllegalStateException("Only pending leave requests can be edited");
+                }
+
+                User currentUser = getCurrentUser();
+                boolean canManageAnyLeave = isAdminOrHr(currentUser);
+                UUID currentEmployeeId = currentUser.getEmployee() != null ? currentUser.getEmployee().getId() : null;
+
+                if (!canManageAnyLeave && (currentEmployeeId == null || !currentEmployeeId.equals(leave.getEmployee().getId()))) {
+                        throw new IllegalStateException("You can edit only your own pending leave request");
+                }
+
+                Employee employee = leave.getEmployee();
+                if (request.getEmployeeId() != null && !request.getEmployeeId().equals(employee.getId())) {
+                        if (!canManageAnyLeave) {
+                                throw new IllegalStateException("Only Admin or HR can move leave to another employee");
+                        }
+                        employee = employeeRepository.findById(request.getEmployeeId())
+                                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+                }
+
+                validateAttendanceConflict(
+                        employee.getId(),
+                        request.getStartDate(),
+                        request.getEndDate(),
+                        request.getHalfDayType(),
+                        false
+                );
+
+                LeaveType leaveType = parseLeaveType(request.getLeaveType());
+
+                if (leaveType == LeaveType.CASUAL
+                        && (request.getHalfDayType() == null || request.getHalfDayType().isBlank())
+                        && !request.getStartDate().isAfter(LocalDate.now())) {
+                        throw new IllegalArgumentException("Casual leave must be applied in advance");
+                }
+
+                applyLeaveDatesAndDays(leave, request);
+
+                boolean overlap = leaveRepository.existsByEmployeeIdAndDateRangeExcludingLeave(
+                        employee.getId(),
+                        request.getStartDate(),
+                        request.getEndDate(),
+                        leaveId
+                );
+
+                if (overlap) {
+                        throw new IllegalArgumentException("Leave already exists for selected date");
+                }
+
+                leave.setEmployee(employee);
+                leave.setLeaveType(leaveType);
+                leave.setReason(normalizeComment(request.getReason()));
+
+                Leave updatedLeave = leaveRepository.save(leave);
+                log.info("Leave edited - LeaveID: {} | Employee: {} | Period: {} to {}",
+                        leaveId, employee.getId(), request.getStartDate(), request.getEndDate());
 
                 return DtoMapper.toDto(updatedLeave);
         }
@@ -772,6 +845,161 @@ public class LeaveServiceImpl implements LeaveService {
                 return (int) Math.max(remaining, 0);
         }
 
+        private void validateLeaveRequest(LeaveRequestDto request) {
+                if (request == null) {
+                        throw new IllegalArgumentException("Leave request is required");
+                }
+                if (request.getStartDate() == null) {
+                        throw new IllegalArgumentException("Start date is required");
+                }
+                if (request.getEndDate() == null) {
+                        throw new IllegalArgumentException("End date is required");
+                }
+                if (request.getEndDate().isBefore(request.getStartDate())) {
+                        throw new IllegalArgumentException("End date cannot be before start date");
+                }
+                if (request.getLeaveType() == null || request.getLeaveType().isBlank()) {
+                        throw new IllegalArgumentException("Leave type is required");
+                }
+        }
+
+        private LeaveType parseLeaveType(String leaveType) {
+                try {
+                        return LeaveType.valueOf(leaveType.trim().toUpperCase());
+                } catch (Exception e) {
+                        throw new IllegalArgumentException("Invalid leave type");
+                }
+        }
+
+        private void applyLeaveDatesAndDays(Leave leave, LeaveRequestDto request) {
+                leave.setStartDate(request.getStartDate());
+                leave.setEndDate(request.getEndDate());
+                leave.setHalfDayType(null);
+                leave.setHalfDay(false);
+
+                if (request.getHalfDayType() != null && !request.getHalfDayType().isBlank()) {
+                        if (!request.getStartDate().isEqual(request.getEndDate())) {
+                                throw new IllegalArgumentException("Half day leave must be single day");
+                        }
+
+                        LocalDate date = request.getStartDate();
+                        boolean isWeekend =
+                                date.getDayOfWeek() == DayOfWeek.SATURDAY ||
+                                        date.getDayOfWeek() == DayOfWeek.SUNDAY;
+
+                        if (isWeekend) {
+                                throw new IllegalArgumentException("Cannot apply half day leave on weekends");
+                        }
+
+                        if (holidayRepository.existsByDate(date)) {
+                                throw new IllegalArgumentException("Cannot apply half day leave on holidays");
+                        }
+
+                        try {
+                                leave.setHalfDayType(Leave.HalfDayType.valueOf(request.getHalfDayType().trim().toUpperCase()));
+                        } catch (Exception e) {
+                                throw new IllegalArgumentException("Invalid half day type");
+                        }
+
+                        leave.setHalfDay(true);
+                        leave.setDays(0.5);
+                        return;
+                }
+
+                int days = calculateWorkingDays(request.getStartDate(), request.getEndDate());
+                if (days <= 0) {
+                        throw new IllegalArgumentException("Selected leave dates do not include any working days");
+                }
+                leave.setDays(days);
+        }
+
+        private String normalizeLeaveAction(String action) {
+                if (action == null || action.isBlank()) {
+                        throw new IllegalArgumentException("Leave action is required");
+                }
+
+                return switch (action.trim().toUpperCase()) {
+                        case "APPROVE", "APPROVED" -> "APPROVE";
+                        case "REJECT", "REJECTED" -> "REJECT";
+                        case "CANCEL", "CANCELLED" -> "CANCEL";
+                        default -> throw new IllegalArgumentException("Invalid action: " + action);
+                };
+        }
+
+        private String normalizeComment(String comment) {
+                if (comment == null) {
+                        return null;
+                }
+
+                String trimmed = comment.trim();
+                if (trimmed.length() > MAX_MANAGER_COMMENT_LENGTH) {
+                        throw new IllegalArgumentException("Comment cannot exceed " + MAX_MANAGER_COMMENT_LENGTH + " characters");
+                }
+
+                return trimmed.isEmpty() ? null : trimmed;
+        }
+
+        private User getCurrentUser() {
+                User user = getAuthenticatedUserOrNull();
+                if (user == null) {
+                        throw new IllegalStateException("Authentication is required");
+                }
+
+                return user;
+        }
+
+        private User getAuthenticatedUserOrNull() {
+                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+                if (authentication == null ||
+                        authentication.getName() == null ||
+                        !authentication.isAuthenticated() ||
+                        "anonymousUser".equals(authentication.getName())) {
+                        return null;
+                }
+
+                return userRepository.findByEmail(authentication.getName()).orElse(null);
+        }
+
+        private Employee resolveLeaveActionActor(LeaveActionRequestDto actionRequest, User authenticatedUser) {
+                if (authenticatedUser != null && authenticatedUser.getEmployee() != null) {
+                        if (actionRequest.getActorEmployeeId() != null &&
+                                !actionRequest.getActorEmployeeId().equals(authenticatedUser.getEmployee().getId())) {
+                                throw new IllegalStateException("Actor employee id does not match the logged-in user");
+                        }
+
+                        return authenticatedUser.getEmployee();
+                }
+
+                if (actionRequest.getActorEmployeeId() == null) {
+                        throw new IllegalArgumentException("Actor employee id is required");
+                }
+
+                return employeeRepository.findById(actionRequest.getActorEmployeeId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Actor (Manager/HR/Admin) not found"));
+        }
+
+        private void validateLeaveActionActor(Employee actor, User authenticatedUser) {
+                User actorUser = authenticatedUser != null
+                        ? authenticatedUser
+                        : userRepository.findByEmployee(actor).orElse(null);
+
+                if (actorUser == null) {
+                        return;
+                }
+
+                if (!isAdminHrOrManager(actorUser)) {
+                        throw new IllegalStateException("Only Admin, HR, or Manager can approve or reject leave");
+                }
+        }
+
+        private boolean isAdminOrHr(User user) {
+                return user.getRole() == User.Role.ROLE_ADMIN || user.getRole() == User.Role.ROLE_HR;
+        }
+
+        private boolean isAdminHrOrManager(User user) {
+                return isAdminOrHr(user) || user.getRole() == User.Role.ROLE_MANAGER;
+        }
+
         private void validateAttendanceConflict(UUID employeeId,
                                                 LocalDate start,
                                                 LocalDate end,
@@ -888,8 +1116,12 @@ public class LeaveServiceImpl implements LeaveService {
         @Override
         public LeaveResponseDto applyLeaveByHR(LeaveRequestDto request, UUID hrEmployeeId) {
 
-                if (request.getEndDate().isBefore(request.getStartDate())) {
-                        throw new IllegalArgumentException("End date cannot be before start date");
+                validateLeaveRequest(request);
+                if (request.getEmployeeId() == null) {
+                        throw new IllegalArgumentException("Employee id is required");
+                }
+                if (hrEmployeeId == null) {
+                        throw new IllegalArgumentException("HR employee id is required");
                 }
 
                 Employee employee = employeeRepository.findById(request.getEmployeeId())
@@ -907,12 +1139,7 @@ public class LeaveServiceImpl implements LeaveService {
                         true
                 );
 
-                LeaveType leaveType;
-                try {
-                        leaveType = LeaveType.valueOf(request.getLeaveType().toUpperCase());
-                } catch (Exception e) {
-                        throw new IllegalArgumentException("Invalid leave type");
-                }
+                LeaveType leaveType = parseLeaveType(request.getLeaveType());
 
                 Leave leave = Leave.builder()
                         .employee(employee)

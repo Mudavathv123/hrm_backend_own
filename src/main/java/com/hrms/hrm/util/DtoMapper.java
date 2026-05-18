@@ -185,6 +185,7 @@ public class DtoMapper {
         return TaskCommentResponseDto.builder()
                 .id(c.getId())
                 .message(c.getMessage())
+                .messageFormat("MARKDOWN")
                 .role(c.getRole())
                 .type(c.getType().name())
                 .createdAt(c.getCreatedAt())

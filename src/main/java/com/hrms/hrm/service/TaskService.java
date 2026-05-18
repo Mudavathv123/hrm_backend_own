@@ -28,7 +28,7 @@ public interface TaskService {
 
     TaskCommentResponseDto addComment(UUID taskId, TaskCommentRequestDto request, List<org.springframework.web.multipart.MultipartFile> attachments);
 
-    TaskCommentResponseDto editComment(UUID commentId, String message);
+    TaskCommentResponseDto editComment(UUID commentId, TaskCommentRequestDto request);
 
     void deleteComment(UUID commentId);
 

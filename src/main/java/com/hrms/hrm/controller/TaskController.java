@@ -111,11 +111,11 @@ public class TaskController {
     @PutMapping("/comments/{commentId}")
     public ResponseEntity<?> editComment(
             @PathVariable UUID commentId,
-            @RequestBody Map<String, String> body
+            @RequestBody TaskCommentRequestDto request
     ) {
 
         return ResponseEntity.ok(
-                taskService.editComment(commentId, body.get("message"))
+                taskService.editComment(commentId, request)
         );
     }
 

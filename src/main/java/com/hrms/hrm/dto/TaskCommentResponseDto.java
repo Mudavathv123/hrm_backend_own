@@ -19,6 +19,8 @@ public class TaskCommentResponseDto {
 
     private String message;
 
+    private String messageFormat;
+
     private String role;
 
     private String type;

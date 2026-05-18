@@ -29,7 +29,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
@@ -45,6 +47,12 @@ public class TaskServiceImpl implements TaskService {
         private final FileAttachmentRepository fileAttachmentRepository;
         private final TaskCommentRepository taskCommentRepository;
         private final SimpMessagingTemplate messagingTemplate;
+
+        private static final int MAX_COMMENT_LENGTH = 5000;
+        private static final Pattern SCRIPT_TAG_PATTERN = Pattern.compile("(?is)<\\s*script[^>]*>.*?<\\s*/\\s*script\\s*>");
+        private static final Pattern EVENT_HANDLER_PATTERN = Pattern.compile("(?i)\\s+on[a-z]+\\s*=\\s*(\"[^\"]*\"|'[^']*'|[^\\s>]+)");
+        private static final Pattern UNSAFE_HREF_PATTERN = Pattern.compile("(?i)href\\s*=\\s*(\"|')\\s*(javascript|data):[^\"']*(\"|')");
+        private static final Set<String> ALLOWED_COMMENT_FORMATS = Set.of("PLAIN_TEXT", "MARKDOWN", "HTML");
         private final CommentReactionRepository commentReactionRepository;
 
         private Optional<Employee> getLoggedInEmployee() {
@@ -536,9 +544,7 @@ public class TaskServiceImpl implements TaskService {
                 Employee employee = getLoggedInEmployee().orElse(null);
                 boolean isEmployee = user.getRole() == User.Role.ROLE_EMPLOYEE;
 
-                String message = request != null && request.getMessage() != null
-                        ? request.getMessage().trim()
-                        : "";
+                String message = normalizeCommentMessage(request);
                 boolean hasAttachments =
                         attachments != null && attachments.stream().anyMatch(file -> file != null && !file.isEmpty());
 
@@ -629,6 +635,44 @@ public class TaskServiceImpl implements TaskService {
                 return dto;
         }
 
+        private String normalizeCommentMessage(String message) {
+                if (message == null) {
+                        return "";
+                }
+
+                String normalized = message
+                        .replace("\r\n", "\n")
+                        .replace('\r', '\n')
+                        .trim();
+
+                if (normalized.length() > MAX_COMMENT_LENGTH) {
+                        throw new IllegalArgumentException("Comment cannot exceed " + MAX_COMMENT_LENGTH + " characters");
+                }
+
+                return normalized;
+        }
+
+        private String normalizeCommentMessage(TaskCommentRequestDto request) {
+                String message = request != null ? request.getMessage() : null;
+                String format = request != null && request.getMessageFormat() != null
+                        ? request.getMessageFormat().trim().toUpperCase()
+                        : "PLAIN_TEXT";
+
+                if (!ALLOWED_COMMENT_FORMATS.contains(format)) {
+                        throw new IllegalArgumentException("Invalid comment format");
+                }
+
+                String normalized = normalizeCommentMessage(message);
+
+                if ("HTML".equals(format)) {
+                        normalized = SCRIPT_TAG_PATTERN.matcher(normalized).replaceAll("");
+                        normalized = EVENT_HANDLER_PATTERN.matcher(normalized).replaceAll("");
+                        normalized = UNSAFE_HREF_PATTERN.matcher(normalized).replaceAll("href=\"#\"");
+                }
+
+                return normalized;
+        }
+
 
         @Override
         public void deleteTask(UUID taskId) {
@@ -678,7 +722,7 @@ public class TaskServiceImpl implements TaskService {
 
 
         @Override
-        public TaskCommentResponseDto editComment(UUID commentId, String message) {
+        public TaskCommentResponseDto editComment(UUID commentId, TaskCommentRequestDto request) {
 
                 TaskComment comment = taskCommentRepository.findById(commentId)
                         .orElseThrow(() -> new ResourceNotFoundException("Comment not found"));
@@ -697,7 +741,12 @@ public class TaskServiceImpl implements TaskService {
                         throw new RuntimeException("You can edit only your own comments");
                 }
 
-                comment.setMessage(message);
+                String normalizedMessage = normalizeCommentMessage(request);
+                if (normalizedMessage.isEmpty()) {
+                        throw new IllegalArgumentException("Message is required");
+                }
+
+                comment.setMessage(normalizedMessage);
                 comment.setEdited(true);
                 comment.setUpdatedAt(Instant.now());
 
