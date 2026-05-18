@@ -4,6 +4,7 @@ package com.hrms.hrm.service;
 import com.hrms.hrm.dto.ChatMessageRequest;
 import com.hrms.hrm.dto.CreateRoomRequest;
 import com.hrms.hrm.dto.EditMessageRequest;
+import com.hrms.hrm.dto.ReactionRequestDto;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
@@ -34,5 +35,7 @@ public interface ChatService {
     );
 
     Object deleteMessage(UUID messageId);
+
+    Object reactToMessage(UUID messageId, ReactionRequestDto request, String email);
 
 }

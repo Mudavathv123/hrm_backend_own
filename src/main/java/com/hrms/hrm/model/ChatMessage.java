@@ -72,4 +72,14 @@ public class ChatMessage {
     @Builder.Default
     private List<ChatAttachment> attachments =
             new ArrayList<>();
+
+    @OneToMany(
+            mappedBy = "message",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    @JsonManagedReference("chat-message-reactions")
+    @Builder.Default
+    private List<ChatReaction> reactions =
+            new ArrayList<>();
 }

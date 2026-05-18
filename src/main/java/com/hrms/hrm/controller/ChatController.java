@@ -3,6 +3,7 @@ package com.hrms.hrm.controller;
 import com.hrms.hrm.dto.ChatMessageRequest;
 import com.hrms.hrm.dto.CreateRoomRequest;
 import com.hrms.hrm.dto.EditMessageRequest;
+import com.hrms.hrm.dto.ReactionRequestDto;
 import jakarta.validation.Valid;
 import com.hrms.hrm.service.ChatService;
 import lombok.RequiredArgsConstructor;
@@ -118,6 +119,18 @@ public class ChatController {
 
         return ResponseEntity.ok(
                 chatService.deleteMessage(messageId)
+        );
+    }
+
+    @PostMapping("/message/{messageId}/reactions")
+    public ResponseEntity<?> reactToMessage(
+            @PathVariable UUID messageId,
+            @RequestBody ReactionRequestDto request,
+            Authentication authentication
+    ) {
+
+        return ResponseEntity.ok(
+                chatService.reactToMessage(messageId, request, authentication.getName())
         );
     }
 }

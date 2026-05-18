@@ -5,14 +5,17 @@ import com.hrms.hrm.dto.ChatParticipantResponseDto;
 import com.hrms.hrm.dto.ChatRoomResponseDto;
 import com.hrms.hrm.dto.CreateRoomRequest;
 import com.hrms.hrm.dto.EditMessageRequest;
+import com.hrms.hrm.dto.ReactionRequestDto;
 import com.hrms.hrm.model.ChatAttachment;
 import com.hrms.hrm.model.ChatMessage;
 import com.hrms.hrm.model.ChatParticipant;
+import com.hrms.hrm.model.ChatReaction;
 import com.hrms.hrm.model.ChatRoom;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.ChatMessageRepository;
 import com.hrms.hrm.repository.ChatParticipantRepository;
+import com.hrms.hrm.repository.ChatReactionRepository;
 import com.hrms.hrm.repository.ChatRoomRepository;
 import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.UserRepository;
@@ -45,6 +48,8 @@ public class ChatServiceImpl implements ChatService {
         private final ChatMessageRepository chatMessageRepository;
 
         private final ChatParticipantRepository participantRepository;
+
+        private final ChatReactionRepository chatReactionRepository;
 
         private final EmployeeRepository employeeRepository;
 
@@ -341,6 +346,67 @@ public class ChatServiceImpl implements ChatService {
 
                 messagingTemplate.convertAndSend("/topic/chat/" + saved.getRoom().getId(), saved);
                 messagingTemplate.convertAndSend("/topic/chat/delete", messageId);
+
+                return saved;
+        }
+
+        @Override
+        @Transactional
+        public Object reactToMessage(UUID messageId, ReactionRequestDto request, String email) {
+                if (request == null || request.getEmoji() == null || request.getEmoji().isBlank()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Reaction is required");
+                }
+
+                User user = userRepository.findByEmail(email)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED,
+                                                "User not found"));
+
+                if (user.getEmployee() == null) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Logged in user is not linked to an employee");
+                }
+
+                ChatMessage message = chatMessageRepository.findById(messageId)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND,
+                                                "Chat message not found"));
+
+                if (Boolean.TRUE.equals(message.getDeleted())) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "Deleted messages cannot be reacted to");
+                }
+
+                Employee employee = user.getEmployee();
+                String emoji = request.getEmoji().trim();
+
+                chatReactionRepository.findByMessageAndEmployee(message, employee)
+                                .ifPresentOrElse(existingReaction -> {
+                                        if (emoji.equals(existingReaction.getEmoji())) {
+                                                chatReactionRepository.delete(existingReaction);
+                                                message.getReactions().removeIf(reaction ->
+                                                                reaction.getId().equals(existingReaction.getId()));
+                                        } else {
+                                                existingReaction.setEmoji(emoji);
+                                                chatReactionRepository.save(existingReaction);
+                                        }
+                                }, () -> {
+                                        ChatReaction reaction = ChatReaction.builder()
+                                                        .message(message)
+                                                        .employee(employee)
+                                                        .emoji(emoji)
+                                                        .build();
+
+                                        message.getReactions().add(reaction);
+                                });
+
+                ChatMessage saved = chatMessageRepository.save(message);
+
+                messagingTemplate.convertAndSend("/topic/chat/" + saved.getRoom().getId() + "/reaction", saved);
 
                 return saved;
         }
