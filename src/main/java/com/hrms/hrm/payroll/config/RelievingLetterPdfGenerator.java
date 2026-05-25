@@ -44,7 +44,7 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         Employee emp = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
-        String fileName = "relieving_" + emp.getEmployeeId() + ".pdf";
+        String fileName = "Relieving_Letter_" + emp.getEmployeeId() + ".pdf";
         Path path = Paths.get("uploads/relieving", fileName);
         Files.createDirectories(path.getParent());
 
@@ -103,8 +103,10 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
 
         document.add(new Paragraph("\n"));
 
-        // QR CODE AREA (Right aligned area for QR and Signature)
-        Table footerTable = new Table(new float[]{70, 30});
+        addImageSignature(document);
+
+        // QR CODE AREA
+        Table footerTable = new Table(UnitValue.createPercentArray(new float[]{75, 25}));
         footerTable.setWidth(UnitValue.createPercentValue(100));
         
         footerTable.addCell(new Cell().setBorder(com.itextpdf.layout.borders.Border.NO_BORDER)); // Empty left
@@ -116,16 +118,11 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         qrCell.add(new Paragraph("Scan to verify").setFontSize(8).setTextAlignment(TextAlignment.LEFT));
         footerTable.addCell(qrCell);
 
-//        addDigitalSignature(document);
-
         document.add(footerTable);
-
-        // Space for digital signature
-        document.add(new Paragraph("\n\n\n\n"));
 
         document.close();
         
-        return signAndUploadPdf(path.toString(), "Relieving Letter", emp);
+        return uploadPdfWithImageSignature(path.toString(), "Relieving Letter", emp);
     }
 
     private void addRelievingContent(Document document, Employee emp) {
@@ -173,8 +170,9 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         // SERVICE DETAILS TABLE
         document.add(new Paragraph("Service Details").setBold());
         
-        Table table = new Table(new float[]{40, 60});
+        Table table = new Table(UnitValue.createPercentArray(new float[]{32, 68}));
         table.setWidth(UnitValue.createPercentValue(100));
+        table.setKeepTogether(true);
 
         table.addCell(headerCell("Particulars"));
         table.addCell(headerCell("Details"));
@@ -208,8 +206,7 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
                 "We thank you for your contributions and wish you success in your future endeavors."
         ));
 
-        document.add(new Paragraph("\n\n")); // Space for sign
-        document.add(new Paragraph("Authorised Signatory").setBold().setFontSize(10)).setTextAlignment(TextAlignment.RIGHT);
+        document.add(new Paragraph("\n"));
     }
 
     private String employeeName(Employee emp) {
@@ -273,12 +270,12 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         }
     }
 
-    private void addDigitalSignature(Document document) {
+    private void addImageSignature(Document document) {
 
         document.add(new Paragraph("\n"));
 
 
-        Table table = new Table(new float[]{70, 30});
+        Table table = new Table(UnitValue.createPercentArray(new float[]{65, 35}));
         table.setWidth(UnitValue.createPercentValue(100));
 
 
@@ -309,15 +306,15 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
             e.printStackTrace();
         }
 
-        right.add(new Paragraph("(Digitally Signed)")
-                .setItalic()
-                .setFontSize(9));
-
         right.add(new Paragraph("Ambati Thirupathi")
                 .setBold()
                 .setFontSize(10));
 
         right.add(new Paragraph("HR Manager")
+                .setFontSize(10));
+
+        right.add(new Paragraph("Authorised Signatory")
+                .setBold()
                 .setFontSize(10));
 
         table.addCell(left);

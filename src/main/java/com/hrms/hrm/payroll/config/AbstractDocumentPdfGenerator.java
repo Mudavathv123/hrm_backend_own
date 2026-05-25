@@ -200,6 +200,25 @@ public abstract class AbstractDocumentPdfGenerator {
         return s3Key;
     }
 
+    protected String uploadPdfWithImageSignature(String srcPath, String documentType, Employee emp) throws Exception {
+        Path filePath = Paths.get(srcPath);
+        MultipartFile multipartFile = new MockMultipartFile(
+                "file",
+                filePath.getFileName().toString(),
+                "application/pdf",
+                Files.readAllBytes(filePath)
+        );
+
+        String s3Key = fileStorageService.uploadFile(multipartFile, "hrms-documents");
+
+        auditLogService.log("GENERATE", "EMPLOYEES",
+                String.format("Generated %s with image signature for employee ID: %s", documentType, emp.getEmployeeId()));
+
+        Files.deleteIfExists(filePath);
+
+        return s3Key;
+    }
+
     public static class WatermarkHandler implements IEventHandler {
         private final ImageData image;
 

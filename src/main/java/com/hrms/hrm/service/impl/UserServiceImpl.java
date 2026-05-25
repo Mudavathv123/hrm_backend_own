@@ -155,6 +155,8 @@ public class UserServiceImpl implements UserService {
 
 
     public void saveGeneratedDocument(UUID empId, String s3Key, String type) {
+        Employee employee = employeeRepository.findById(empId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         Document doc = new Document();
         doc.setEmployeeId(empId);
@@ -162,11 +164,18 @@ public class UserServiceImpl implements UserService {
         doc.setDocumnetType(type);
         doc.setContentType("application/pdf");
         doc.setS3Url(s3Key);
-        doc.setFileName(s3Key.substring(s3Key.lastIndexOf("/") + 1));
+        doc.setFileName(generatedLetterFileName(type, employee.getEmployeeId()));
         doc.setUploadedAt(LocalDateTime.now());
         doc.setDownloadCount(0);
 
         documentRepository.save(doc);
+    }
+
+    private String generatedLetterFileName(String type, String employeeCode) {
+        if ("RELIEVING_LETTER".equals(type)) {
+            return "Relieving_Letter_" + employeeCode + ".pdf";
+        }
+        return "Experience_Letter_" + employeeCode + ".pdf";
     }
 
     @Transactional

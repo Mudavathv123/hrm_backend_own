@@ -122,13 +122,15 @@ public class DocumentController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
     @GetMapping("/experience/{employeeId}")
     public ResponseEntity<Document> generateExperience(@PathVariable UUID employeeId, Authentication authentication) throws Exception {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
         String s3Url = experienceLetterPdfGenerator.generateExperienceLetter(employeeId);
         
         Document doc = Document.builder()
                 .employeeId(employeeId)
                 .documentType("EXPERIENCE_LETTER")
                 .documnetType("EXPERIENCE_LETTER")
-                .fileName("Experience_Letter_" + employeeId + ".pdf")
+                .fileName("Experience_Letter_" + employee.getEmployeeId() + ".pdf")
                 .contentType("application/pdf")
                 .s3Url(s3Url)
                 .uploadedAt(java.time.LocalDateTime.now())
@@ -141,13 +143,15 @@ public class DocumentController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
     @GetMapping("/relieving/{employeeId}")
     public ResponseEntity<Document> generateRelieving(@PathVariable UUID employeeId, Authentication authentication) throws Exception {
+        Employee employee = employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
         String s3Url = relievingLetterPdfGenerator.generateRelievingLetter(employeeId);
         
         Document doc = Document.builder()
                 .employeeId(employeeId)
                 .documentType("RELIEVING_LETTER")
                 .documnetType("RELIEVING_LETTER")
-                .fileName("Relieving_Letter_" + employeeId + ".pdf")
+                .fileName("Relieving_Letter_" + employee.getEmployeeId() + ".pdf")
                 .contentType("application/pdf")
                 .s3Url(s3Url)
                 .uploadedAt(java.time.LocalDateTime.now())

@@ -50,7 +50,7 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
             throw new IllegalStateException("Employee has not resigned");
         }
 
-        String fileName = "experience_" + emp.getEmployeeId() + ".pdf";
+        String fileName = "Experience_Letter_" + emp.getEmployeeId() + ".pdf";
         Path path = Paths.get("uploads/experience", fileName);
         Files.createDirectories(path.getParent());
 
@@ -108,8 +108,10 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
 
         document.add(new Paragraph("\n"));
 
+        addImageSignature(document);
+
         // QR CODE AREA
-        Table footerTable = new Table(new float[]{70, 30});
+        Table footerTable = new Table(UnitValue.createPercentArray(new float[]{75, 25}));
         footerTable.setWidth(UnitValue.createPercentValue(100));
         
         footerTable.addCell(new Cell().setBorder(com.itextpdf.layout.borders.Border.NO_BORDER)); // Empty left
@@ -121,17 +123,11 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         qrCell.add(new Paragraph("Scan to verify").setFontSize(8).setTextAlignment(TextAlignment.LEFT));
         footerTable.addCell(qrCell);
 
-//        addDigitalSignature(document);
-        
         document.add(footerTable);
-
-
-        // Space for digital signature (placed at absolute coordinates in signAndUploadPdf)
-        document.add(new Paragraph("\n\n\n\n"));
 
         document.close();
 
-        return signAndUploadPdf(path.toString(), "Experience Letter", emp);
+        return uploadPdfWithImageSignature(path.toString(), "Experience Letter", emp);
     }
 
     private void addExperienceContent(Document document, Employee emp) {
@@ -190,7 +186,7 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         // SERVICE DETAILS TABLE
         document.add(new Paragraph("Service Details").setBold());
 
-        Table table = new Table(new float[]{50, 50});
+        Table table = new Table(UnitValue.createPercentArray(new float[]{32, 68}));
         table.setWidth(UnitValue.createPercentValue(100));
         table.setKeepTogether(true);
 
@@ -225,8 +221,7 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
                         + " every success in future endeavors."
         ).setTextAlignment(TextAlignment.JUSTIFIED));
 
-        document.add(new Paragraph("\n\n")); // Space for sign
-        document.add(new Paragraph("Authorised Signatory").setBold().setFontSize(10)).setTextAlignment(TextAlignment.RIGHT);
+        document.add(new Paragraph("\n"));
     }
 
     private String employeeName(Employee emp) {
@@ -301,12 +296,12 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         }
     }
 
-    private void addDigitalSignature(Document document) {
+    private void addImageSignature(Document document) {
 
         document.add(new Paragraph("\n"));
 
 
-        Table table = new Table(new float[]{70, 30});
+        Table table = new Table(UnitValue.createPercentArray(new float[]{65, 35}));
         table.setWidth(UnitValue.createPercentValue(100));
 
 
@@ -337,15 +332,15 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
             e.printStackTrace();
         }
 
-        right.add(new Paragraph("(Digitally Signed)")
-                .setItalic()
-                .setFontSize(9));
-
         right.add(new Paragraph("Ambati Thirupathi")
                 .setBold()
                 .setFontSize(10));
 
         right.add(new Paragraph("HR Manager")
+                .setFontSize(10));
+
+        right.add(new Paragraph("Authorised Signatory")
+                .setBold()
                 .setFontSize(10));
 
         table.addCell(left);
