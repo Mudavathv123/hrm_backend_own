@@ -102,7 +102,7 @@ public class EmployeeController {
         try {
             userServiceImpl.resignEmployee(
                     request.getEmployeeId(),
-                    request.getResignationDate(),
+                    request.getLastWorkingDay() != null ? request.getLastWorkingDay() : request.getResignationDate(),
                     request.getReason());
 
             auditLogService.log("RESIGN", "EMPLOYEES", "Employee resigned: " + request.getEmployeeId());

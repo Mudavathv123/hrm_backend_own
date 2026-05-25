@@ -112,17 +112,17 @@ public class UserServiceImpl implements UserService {
 
 
     @Transactional
-    public void resignEmployee(UUID employeeId, LocalDate resignationDate, String reason) throws Exception {
+    public void resignEmployee(UUID employeeId, LocalDate lastWorkingDay, String reason) throws Exception {
 
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
-        if (resignationDate == null) {
-            resignationDate = LocalDate.now();
+        if (lastWorkingDay == null) {
+            lastWorkingDay = LocalDate.now();
         }
 
         employee.setIsActive(false);
-        employee.setResignationDate(resignationDate);
+        employee.setResignationDate(lastWorkingDay);
         employee.setResignationReason(reason);
 
         User user = userRepository.findByEmployee(employee)

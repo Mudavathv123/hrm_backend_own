@@ -2,7 +2,9 @@ package com.hrms.hrm.payroll.config;
 
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.Employee;
+import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.EmployeeRepository;
+import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.service.FileStorageService;
 import com.itextpdf.io.image.ImageData;
@@ -17,19 +19,24 @@ import org.springframework.stereotype.Component;
 
 import java.net.URL;
 import java.nio.file.*;
+import java.time.Period;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.UUID;
 
 @Component
 public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
 
     private final EmployeeRepository employeeRepository;
+    private final UserRepository userRepository;
 
     public RelievingLetterPdfGenerator(FileStorageService fileStorageService, 
                                        AuditLogService auditLogService, 
-                                       EmployeeRepository employeeRepository) {
+                                       EmployeeRepository employeeRepository,
+                                       UserRepository userRepository) {
         super(fileStorageService, auditLogService);
         this.employeeRepository = employeeRepository;
+        this.userRepository = userRepository;
     }
 
     public String generateRelievingLetter(UUID employeeId) throws Exception {
@@ -109,7 +116,7 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         qrCell.add(new Paragraph("Scan to verify").setFontSize(8).setTextAlignment(TextAlignment.LEFT));
         footerTable.addCell(qrCell);
 
-        addDigitalSignature(document);
+//        addDigitalSignature(document);
 
         document.add(footerTable);
 
@@ -122,7 +129,11 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
     }
 
     private void addRelievingContent(Document document, Employee emp) {
-        String prefix = "Mr. "; // Can be dynamic based on gender if available
+        String salutation = salutation(emp);
+        String employeeName = employeeName(emp);
+        String positionTitle = positionTitle(emp);
+        String lastWorkingDay = format(emp.getResignationDate());
+        String serviceDuration = serviceDuration(emp);
 
         document.add(new Paragraph("Date: " + format(java.time.LocalDate.now()))
                 .setTextAlignment(TextAlignment.RIGHT));
@@ -130,7 +141,7 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         document.add(new Paragraph("\n"));
 
         document.add(new Paragraph("To,"));
-        document.add(new Paragraph(prefix + emp.getFirstName() + " " + emp.getLastName()));
+        document.add(new Paragraph(salutation + " " + employeeName));
         document.add(new Paragraph("Employee ID: " + emp.getEmployeeId()));
 
         document.add(new Paragraph("\n"));
@@ -139,22 +150,22 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
 
         document.add(new Paragraph("\n"));
 
-        document.add(new Paragraph("Dear " + prefix + emp.getFirstName() + ","));
+        document.add(new Paragraph("Dear " + salutation + " " + employeeName + ","));
 
         document.add(new Paragraph("\n"));
 
         document.add(new Paragraph(
-                "This is to acknowledge that we have accepted your resignation dated "
-                        + format(emp.getResignationDate()) +
-                        " from the position of " + emp.getDesignation() +
-                        " at Raynx Systems Private Limited."
+                "This is to acknowledge that Raynx Systems Private Limited has accepted your resignation. "
+                        + "Your last working day with the company is recorded as " + lastWorkingDay
+                        + " for the position of " + positionTitle + "."
         ).setTextAlignment(TextAlignment.JUSTIFIED));
 
         document.add(new Paragraph("\n"));
 
         document.add(new Paragraph(
-                "We hereby confirm that you have been relieved of your duties effective from "
-                        + format(emp.getResignationDate()) + "."
+                "We hereby confirm that you have been relieved from your duties with effect from the close of business on "
+                        + lastWorkingDay + ". Your total service duration with the organization was "
+                        + serviceDuration + "."
         ).setTextAlignment(TextAlignment.JUSTIFIED));
 
         document.add(new Paragraph("\n"));
@@ -169,19 +180,25 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         table.addCell(headerCell("Details"));
 
         table.addCell(borderedCell("Employee Name"));
-        table.addCell(borderedCell(emp.getFirstName() + " " + emp.getLastName()));
+        table.addCell(borderedCell(employeeName));
 
         table.addCell(borderedCell("Employee ID"));
         table.addCell(borderedCell(emp.getEmployeeId().toString()));
 
         table.addCell(borderedCell("Designation"));
-        table.addCell(borderedCell(emp.getDesignation()));
+        table.addCell(borderedCell(positionTitle));
 
         table.addCell(borderedCell("Date of Joining"));
         table.addCell(borderedCell(format(emp.getJoiningDate())));
 
+        table.addCell(borderedCell("Last Working Day"));
+        table.addCell(borderedCell(lastWorkingDay));
+
         table.addCell(borderedCell("Relieving Date"));
-        table.addCell(borderedCell(format(emp.getResignationDate())));
+        table.addCell(borderedCell(lastWorkingDay));
+
+        table.addCell(borderedCell("Service Duration"));
+        table.addCell(borderedCell(serviceDuration));
 
         document.add(table);
 
@@ -193,6 +210,67 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
 
         document.add(new Paragraph("\n\n")); // Space for sign
         document.add(new Paragraph("Authorised Signatory").setBold().setFontSize(10)).setTextAlignment(TextAlignment.RIGHT);
+    }
+
+    private String employeeName(Employee emp) {
+        return ((emp.getFirstName() == null ? "" : emp.getFirstName()) + " "
+                + (emp.getLastName() == null ? "" : emp.getLastName())).trim();
+    }
+
+    private String salutation(Employee emp) {
+        if (emp.getGender() == null) {
+            return "Mr./Ms.";
+        }
+        String gender = emp.getGender().trim().toLowerCase(Locale.ROOT);
+        if ("female".equals(gender) || "f".equals(gender)) {
+            return "Ms.";
+        }
+        if ("male".equals(gender) || "m".equals(gender)) {
+            return "Mr.";
+        }
+        return "Mr./Ms.";
+    }
+
+    private String positionTitle(Employee emp) {
+        String designation = emp.getDesignation() == null || emp.getDesignation().isBlank()
+                ? "Employee"
+                : emp.getDesignation().trim();
+
+        return userRepository.findByEmployee(emp)
+                .map(User::getRole)
+                .map(role -> switch (role) {
+                    case ROLE_HR -> "HR - " + designation;
+                    case ROLE_MANAGER -> "Manager - " + designation;
+                    case ROLE_TEAM_LEADER -> "Team Leader - " + designation;
+                    default -> designation;
+                })
+                .orElse(designation);
+    }
+
+    private String serviceDuration(Employee emp) {
+        if (emp.getJoiningDate() == null || emp.getResignationDate() == null) {
+            return "N/A";
+        }
+
+        Period period = Period.between(emp.getJoiningDate(), emp.getResignationDate().plusDays(1));
+        StringBuilder duration = new StringBuilder();
+        appendDurationPart(duration, period.getYears(), "year");
+        appendDurationPart(duration, period.getMonths(), "month");
+        appendDurationPart(duration, period.getDays(), "day");
+        return duration.length() == 0 ? "1 day" : duration.toString();
+    }
+
+    private void appendDurationPart(StringBuilder builder, int value, String unit) {
+        if (value <= 0) {
+            return;
+        }
+        if (builder.length() > 0) {
+            builder.append(", ");
+        }
+        builder.append(value).append(" ").append(unit);
+        if (value > 1) {
+            builder.append("s");
+        }
     }
 
     private void addDigitalSignature(Document document) {

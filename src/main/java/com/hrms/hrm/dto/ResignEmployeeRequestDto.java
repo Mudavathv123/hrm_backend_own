@@ -8,6 +8,7 @@ import lombok.Data;
 @Data
 public class ResignEmployeeRequestDto {
     private UUID employeeId;
+    private LocalDate lastWorkingDay;
     private LocalDate resignationDate;
     private String reason;
 }
