@@ -28,6 +28,8 @@ public class DtoMapper {
                 .gender(employee.getGender())
                 .joiningDate(employee.getJoiningDate())
                 .dateOfBirth(employee.getDateOfBirth())
+                .resignationDate(employee.getResignationDate())
+                .resignationReason(employee.getResignationReason())
                 .departmentName(employee.getDepartment() != null ? employee.getDepartment().getName() : "Not Assigned")
                 .build();
     }

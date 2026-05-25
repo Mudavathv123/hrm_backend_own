@@ -141,10 +141,9 @@ public class ExperienceLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         String lastWorkingDay = format(emp.getResignationDate());
         String serviceDuration = serviceDuration(emp);
 
-        document.add(new Paragraph("Date: " + format(java.time.LocalDate.now()))
-                .setTextAlignment(TextAlignment.RIGHT));
-
-        document.add(new Paragraph("\n"));
+//        document.add(new Paragraph("Date: " + format(java.time.LocalDate.now()))
+//                .setTextAlignment(TextAlignment.RIGHT));
+//        document.add(new Paragraph("\n"));
 
         // TO SECTION
         document.add(new Paragraph("To,"));

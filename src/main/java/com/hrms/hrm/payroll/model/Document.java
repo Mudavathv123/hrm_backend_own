@@ -43,7 +43,17 @@ public class Document {
     @Column(name = "document_type")
     private String documentType;
 
-    @Column(name = "download_count")
-    private int downloadCount;
+    @Builder.Default
+    @Column(name = "download_count", nullable = false)
+    private Integer downloadCount = 0;
+
+    @PostLoad
+    @PrePersist
+    @PreUpdate
+    private void normalizeDefaults() {
+        if (downloadCount == null) {
+            downloadCount = 0;
+        }
+    }
 
 }

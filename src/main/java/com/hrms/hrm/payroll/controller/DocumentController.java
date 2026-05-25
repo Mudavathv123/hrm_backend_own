@@ -76,6 +76,7 @@ public class DocumentController {
     @PreAuthorize("hasAnyRole('ADMIN','HR','MANAGER','EMPLOYEE')")
     public ResponseEntity<Resource> download(@PathVariable UUID documentId) {
 
+        documentRepository.normalizeNullDownloadCounts();
         Document doc = documentRepository.findById(documentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
 
@@ -88,6 +89,8 @@ public class DocumentController {
         InputStream inputStream = fileStorageService.downloadFile(s3Key);
 
         InputStreamResource resource = new InputStreamResource(inputStream);
+        doc.setDownloadCount(doc.getDownloadCount() == null ? 1 : doc.getDownloadCount() + 1);
+        documentRepository.save(doc);
 
         MediaType mediaType;
 
@@ -129,6 +132,7 @@ public class DocumentController {
                 .contentType("application/pdf")
                 .s3Url(s3Url)
                 .uploadedAt(java.time.LocalDateTime.now())
+                .downloadCount(0)
                 .build();
         
         return ResponseEntity.ok(documentRepository.save(doc));
@@ -147,6 +151,7 @@ public class DocumentController {
                 .contentType("application/pdf")
                 .s3Url(s3Url)
                 .uploadedAt(java.time.LocalDateTime.now())
+                .downloadCount(0)
                 .build();
         
         return ResponseEntity.ok(documentRepository.save(doc));
@@ -156,6 +161,7 @@ public class DocumentController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<String>> deleteEmployeeLetters(@PathVariable UUID employeeId) {
 
+        documentRepository.normalizeNullDownloadCounts();
         List<Document> docs = documentRepository.findByEmployeeId(employeeId);
 
         if (docs.isEmpty()) {
@@ -167,7 +173,9 @@ public class DocumentController {
         for (Document doc : docs) {
 
             if ("EXPERIENCE".equals(doc.getDocumentType()) ||
-                    "RELIEVING".equals(doc.getDocumentType())) {
+                    "RELIEVING".equals(doc.getDocumentType()) ||
+                    "EXPERIENCE_LETTER".equals(doc.getDocumentType()) ||
+                    "RELIEVING_LETTER".equals(doc.getDocumentType())) {
 
                 if (doc.getS3Url() != null && !doc.getS3Url().isBlank()) {
                     fileStorageService.deleteFile(doc.getS3Url());

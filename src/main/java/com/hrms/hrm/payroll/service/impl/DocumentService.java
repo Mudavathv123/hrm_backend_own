@@ -6,6 +6,7 @@ import java.util.UUID;
 
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.repository.UserRepository;
+import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -24,6 +25,11 @@ public class DocumentService {
     private final FileStorageService fileStorageService;
     private final EmployeeRepository employeeRepository;
     private final UserRepository userRepository;
+
+    @PostConstruct
+    public void normalizeExistingDocuments() {
+        documentRepository.normalizeNullDownloadCounts();
+    }
 
     public Document upload(
             MultipartFile file,
@@ -49,17 +55,20 @@ public class DocumentService {
                 .s3Url(cloudFrontUrl)
                 .uploadedBy(uploaderId)
                 .uploadedAt(LocalDateTime.now())
+                .downloadCount(0)
                 .build();
 
         return documentRepository.save(document);
     }
 
     public List<Document> getDocuments(UUID employeeId) {
+        documentRepository.normalizeNullDownloadCounts();
         return documentRepository.findByEmployeeId(employeeId);
     }
 
     public void deleteDocument(UUID documentId) {
 
+        documentRepository.normalizeNullDownloadCounts();
         Document document = documentRepository.findById(documentId)
                 .orElseThrow(() -> new RuntimeException("Document not found"));
 

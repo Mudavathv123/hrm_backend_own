@@ -22,6 +22,7 @@ import com.hrms.hrm.service.UserService;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -44,6 +45,7 @@ import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
@@ -138,12 +140,16 @@ public class UserServiceImpl implements UserService {
         String expKey = experienceGenerator.generateExperienceLetter(employeeId);
         String relKey = relievingGenerator.generateRelievingLetter(employeeId);
 
-        // Send email using S3
-        sendEmail(employee, expKey, relKey);
-
         // Save DB
-        saveGeneratedDocument(employeeId, expKey, "EXPERIENCE");
-        saveGeneratedDocument(employeeId, relKey, "RELIEVING");
+        saveGeneratedDocument(employeeId, expKey, "EXPERIENCE_LETTER");
+        saveGeneratedDocument(employeeId, relKey, "RELIEVING_LETTER");
+
+        try {
+            sendEmail(employee, expKey, relKey);
+        } catch (Exception emailError) {
+            log.warn("Exit documents generated, but email delivery failed for employee {}: {}",
+                    employee.getEmployeeId(), emailError.getMessage());
+        }
     }
 
 
@@ -153,6 +159,8 @@ public class UserServiceImpl implements UserService {
         Document doc = new Document();
         doc.setEmployeeId(empId);
         doc.setDocumentType(type);
+        doc.setDocumnetType(type);
+        doc.setContentType("application/pdf");
         doc.setS3Url(s3Key);
         doc.setFileName(s3Key.substring(s3Key.lastIndexOf("/") + 1));
         doc.setUploadedAt(LocalDateTime.now());

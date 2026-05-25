@@ -135,10 +135,10 @@ public class RelievingLetterPdfGenerator extends AbstractDocumentPdfGenerator {
         String lastWorkingDay = format(emp.getResignationDate());
         String serviceDuration = serviceDuration(emp);
 
-        document.add(new Paragraph("Date: " + format(java.time.LocalDate.now()))
-                .setTextAlignment(TextAlignment.RIGHT));
+//        document.add(new Paragraph("Date: " + format(java.time.LocalDate.now()))
+//                .setTextAlignment(TextAlignment.RIGHT));
 
-        document.add(new Paragraph("\n"));
+//        document.add(new Paragraph("\n"));
 
         document.add(new Paragraph("To,"));
         document.add(new Paragraph(salutation + " " + employeeName));

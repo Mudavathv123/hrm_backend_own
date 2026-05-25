@@ -26,6 +26,8 @@ public class EmployeeResponseDto {
     private String avatar;
     private LocalDate joiningDate;
     private LocalDate dateOfBirth;
+    private LocalDate resignationDate;
+    private String resignationReason;
     private String departmentName;
     private Boolean isActive;
 }
