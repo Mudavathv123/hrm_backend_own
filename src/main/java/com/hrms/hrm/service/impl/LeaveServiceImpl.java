@@ -295,9 +295,9 @@ public class LeaveServiceImpl implements LeaveService {
                         case "APPROVE" -> {
 
 
-                                if (LocalDate.now().isAfter(leave.getAppliedOn().plusDays(2))) {
-                                        throw new IllegalStateException("Approval time expired. Cannot approve.");
-                                }
+//                                if (LocalDate.now().isAfter(leave.getAppliedOn().plusDays(2))) {
+//                                        throw new IllegalStateException("Approval time expired. Cannot approve.");
+//                                }
 
 //                                UUID employeeId = leave.getEmployee().getId();
 //                                int year = leave.getStartDate().getYear();
