@@ -32,7 +32,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -54,7 +53,6 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final HolidayRepository holidayRepository;
     private final AllowedLocationRepository allowedLocationRepository;
     private final AuditLogService auditLogService;
-    private final PasswordEncoder passwordEncoder;
 
     private static final LocalTime OFFICE_START_TIME = LocalTime.of(9, 30);
     private static final int LATE_BUFFER_MINUTES = 5;
@@ -1407,8 +1405,6 @@ public class AttendanceServiceImpl implements AttendanceService {
             throw new IllegalArgumentException("EmployeeId and Date are required");
         }
 
-        verifyAdminPassword(request.getPassword());
-
         Employee employee = employeeRepository.findById(request.getEmployeeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
@@ -1482,28 +1478,6 @@ public class AttendanceServiceImpl implements AttendanceService {
         sendNotification(employee, "Attendance Updated");
 
         return DtoMapper.toDto(attendance);
-    }
-
-    private void verifyAdminPassword(String password) {
-        if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Admin password is required");
-        }
-
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || authentication.getName() == null) {
-            throw new IllegalStateException("User not authenticated");
-        }
-
-        User user = userRepository.findByEmail(authentication.getName())
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
-
-        if (user.getRole() != User.Role.ROLE_ADMIN) {
-            throw new SecurityException("Only admin can update attendance");
-        }
-
-        if (user.getPassword() == null || !passwordEncoder.matches(password, user.getPassword())) {
-            throw new IllegalArgumentException("Admin password is invalid");
-        }
     }
 
     private String buildAttendanceUpdateAuditDetails(

@@ -35,7 +35,7 @@ public class AttendanceController {
         }
 
         @PutMapping("/update")
-        @PreAuthorize("hasRole('ADMIN')")
+        @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
         public ResponseEntity<AttendanceResponseDto> updateAttendance(
                 @RequestBody UpdateAttendanceRequest request) {
 
