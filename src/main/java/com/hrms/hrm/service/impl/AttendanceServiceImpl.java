@@ -18,6 +18,7 @@ import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.HolidayRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.repository.WfhPolicyRepository;
+import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.service.AttendanceService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.util.DtoMapper;
@@ -31,6 +32,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +53,8 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final WfhPolicyRepository wfhPolicyRepository;
     private final HolidayRepository holidayRepository;
     private final AllowedLocationRepository allowedLocationRepository;
+    private final AuditLogService auditLogService;
+    private final PasswordEncoder passwordEncoder;
 
     private static final LocalTime OFFICE_START_TIME = LocalTime.of(9, 30);
     private static final int LATE_BUFFER_MINUTES = 5;
@@ -148,6 +152,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         attendance.setLocationName(locationName);
 
         attendanceRepository.save(attendance);
+        auditLogService.log("CHECK_IN", "ATTENDANCE", buildAttendanceAuditDetails("checked in", attendance));
 
         return DtoMapper.toDto(attendance);
     }
@@ -155,7 +160,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     // ================= CHECK OUT =================
 
     @Override
-    public AttendanceResponseDto checkOut(UUID employeeId) {
+    public AttendanceResponseDto checkOut(UUID employeeId, Double latitude, Double longitude, String locationName) {
 
         Attendance attendance = getTodayAttendance(employeeId);
 
@@ -173,6 +178,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         calculateFinalAttendance(attendance);
 
         attendanceRepository.save(attendance);
+        auditLogService.log("CHECK_OUT", "ATTENDANCE", buildAttendanceAuditDetails("checked out", attendance, latitude, longitude, locationName));
         sendNotification(attendance.getEmployee(), "Check-Out Recorded");
 
         return DtoMapper.toDto(attendance);
@@ -878,6 +884,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         attendance.setCheckOutTime(Instant.now());
         calculateFinalAttendance(attendance);
         attendanceRepository.save(attendance);
+        auditLogService.log("FORCE_CHECK_OUT", "ATTENDANCE", buildAttendanceAuditDetails("was force checked out", attendance));
 
         sendNotification(emp, "Force Check-Out Recorded");
 
@@ -911,6 +918,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             }
 
             attendanceRepository.save(attendance);
+            auditLogService.log("AUTO_CHECK_OUT", "ATTENDANCE", buildAttendanceAuditDetails("was auto checked out", attendance));
         }
 
         log.info("Auto checkout completed for {} records at end of day", records.size());
@@ -1268,6 +1276,49 @@ public class AttendanceServiceImpl implements AttendanceService {
         return true;
     }
 
+    private String buildAttendanceAuditDetails(String action, Attendance attendance) {
+        return buildAttendanceAuditDetails(
+                action,
+                attendance,
+                attendance.getLatitude(),
+                attendance.getLongitude(),
+                attendance.getLocationName());
+    }
+
+    private String buildAttendanceAuditDetails(
+            String action,
+            Attendance attendance,
+            Double latitude,
+            Double longitude,
+            String locationName) {
+
+        Employee employee = attendance.getEmployee();
+        String employeeCode = employee.getEmployeeId() != null ? employee.getEmployeeId() : "N/A";
+        String employeeName = employee.getFirstName() + " " + employee.getLastName();
+        String location = locationName != null && !locationName.isBlank() ? locationName : attendance.getLocationName();
+        String coordinates = latitude != null && longitude != null ? latitude + "," + longitude : null;
+
+        StringBuilder details = new StringBuilder();
+        details.append("Employee code ")
+                .append(employeeCode)
+                .append(" (")
+                .append(employeeName)
+                .append(") ")
+                .append(action)
+                .append(" on ")
+                .append(attendance.getDate());
+
+        if (location != null && !location.isBlank()) {
+            details.append(" from ").append(location);
+        }
+
+        if (coordinates != null) {
+            details.append(" [").append(coordinates).append("]");
+        }
+
+        return details.toString();
+    }
+
 
     @Override
     public List<EmployeeTodayDto> getAllEmployeesTodayStatus() {
@@ -1356,6 +1407,8 @@ public class AttendanceServiceImpl implements AttendanceService {
             throw new IllegalArgumentException("EmployeeId and Date are required");
         }
 
+        verifyAdminPassword(request.getPassword());
+
         Employee employee = employeeRepository.findById(request.getEmployeeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
@@ -1369,27 +1422,32 @@ public class AttendanceServiceImpl implements AttendanceService {
                 });
 
         ZoneId zone = ZoneId.systemDefault();
+        String previousCheckIn = formatAttendanceTime(attendance.getCheckInTime(), zone);
+        String previousCheckOut = formatAttendanceTime(attendance.getCheckOutTime(), zone);
+        String previousStatus = attendance.getStatus() != null ? attendance.getStatus().name() : "N/A";
 
-        if (request.getCheckInTime() != null) {
-            attendance.setCheckInTime(
-                    request.getCheckInTime()
-                            .atDate(request.getDate())
-                            .atZone(zone)
-                            .toInstant());
-        }
+        attendance.setCheckInTime(request.getCheckInTime() != null
+                ? request.getCheckInTime()
+                .atDate(request.getDate())
+                .atZone(zone)
+                .toInstant()
+                : null);
 
-        // Update Check-Out
-        if (request.getCheckOutTime() != null) {
-            attendance.setCheckOutTime(
-                    request.getCheckOutTime()
-                            .atDate(request.getDate())
-                            .atZone(zone)
-                            .toInstant());
-        }
+        attendance.setCheckOutTime(request.getCheckOutTime() != null
+                ? request.getCheckOutTime()
+                .atDate(request.getDate())
+                .atZone(zone)
+                .toInstant()
+                : null);
 
         // If both present → recalculate
         if (attendance.getCheckInTime() != null && attendance.getCheckOutTime() != null) {
             calculateFinalAttendance(attendance);
+        } else {
+            attendance.setTotalMinutes(0L);
+            attendance.setBreakMinutes(0L);
+            attendance.setOvertimeMinutes(0L);
+            attendance.setWorkedTime(null);
         }
 
         // Manual Status Override
@@ -1414,10 +1472,67 @@ public class AttendanceServiceImpl implements AttendanceService {
         }
 
         attendanceRepository.save(attendance);
+        auditLogService.log("UPDATE", "ATTENDANCE", buildAttendanceUpdateAuditDetails(
+                attendance,
+                previousStatus,
+                previousCheckIn,
+                previousCheckOut,
+                zone));
 
         sendNotification(employee, "Attendance Updated");
 
         return DtoMapper.toDto(attendance);
+    }
+
+    private void verifyAdminPassword(String password) {
+        if (password == null || password.isBlank()) {
+            throw new IllegalArgumentException("Admin password is required");
+        }
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || authentication.getName() == null) {
+            throw new IllegalStateException("User not authenticated");
+        }
+
+        User user = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        if (user.getRole() != User.Role.ROLE_ADMIN) {
+            throw new SecurityException("Only admin can update attendance");
+        }
+
+        if (user.getPassword() == null || !passwordEncoder.matches(password, user.getPassword())) {
+            throw new IllegalArgumentException("Admin password is invalid");
+        }
+    }
+
+    private String buildAttendanceUpdateAuditDetails(
+            Attendance attendance,
+            String previousStatus,
+            String previousCheckIn,
+            String previousCheckOut,
+            ZoneId zone) {
+
+        Employee employee = attendance.getEmployee();
+        String employeeCode = employee.getEmployeeId() != null ? employee.getEmployeeId() : "N/A";
+        String employeeName = employee.getFirstName() + " " + employee.getLastName();
+        String currentStatus = attendance.getStatus() != null ? attendance.getStatus().name() : "N/A";
+        String currentCheckIn = formatAttendanceTime(attendance.getCheckInTime(), zone);
+        String currentCheckOut = formatAttendanceTime(attendance.getCheckOutTime(), zone);
+
+        return "Updated attendance for employee code " + employeeCode + " (" + employeeName + ") on "
+                + attendance.getDate()
+                + ": status " + previousStatus + " -> " + currentStatus
+                + ", check-in " + previousCheckIn + " -> " + currentCheckIn
+                + ", check-out " + previousCheckOut + " -> " + currentCheckOut;
+    }
+
+    private String formatAttendanceTime(Instant instant, ZoneId zone) {
+        if (instant == null) {
+            return "N/A";
+        }
+
+        return instant.atZone(zone).toLocalTime().toString();
     }
 
     @Override

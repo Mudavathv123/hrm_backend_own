@@ -55,7 +55,7 @@ public class EmployeeController {
     @PostMapping
     public ResponseEntity<ApiResponse<EmployeeResponseDto>> createEmployee(@RequestBody EmployeeRequestDto request) {
         EmployeeResponseDto saved = employeeService.createEmployee(request);
-        auditLogService.log("CREATE", "EMPLOYEES", "Created employee: " + saved.getFirstName() + " " + saved.getLastName());
+        auditLogService.log("CREATE", "EMPLOYEES", "Created employee: " + formatEmployeeAuditName(saved));
         return ResponseEntity
                 .ok(ApiResponse.success(saved, "Employee added successfully.."));
     }
@@ -64,7 +64,7 @@ public class EmployeeController {
     public ResponseEntity<ApiResponse<EmployeeResponseDto>> updateEmployee(@RequestBody EmployeeRequestDto request,
             @PathVariable("id") String id) {
         EmployeeResponseDto updated = employeeService.updateEmployee(request, UUID.fromString(id));
-        auditLogService.log("UPDATE", "EMPLOYEES", "Updated employee: " + updated.getFirstName() + " " + updated.getLastName());
+        auditLogService.log("UPDATE", "EMPLOYEES", "Updated employee: " + formatEmployeeAuditName(updated));
         return ResponseEntity.ok(ApiResponse.success(updated));
     }
 
@@ -76,8 +76,9 @@ public class EmployeeController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteMapping(@PathVariable String id) {
+        EmployeeResponseDto employee = employeeService.getEmployeeById(UUID.fromString(id));
         employeeService.deleteEmployeeById(UUID.fromString(id));
-        auditLogService.log("DELETE", "EMPLOYEES", "Deleted employee with ID: " + id);
+        auditLogService.log("DELETE", "EMPLOYEES", "Deleted employee: " + formatEmployeeAuditName(employee));
         return ResponseEntity.ok(ApiResponse.success(null, "The employee deleted successfully..."));
     }
 
@@ -105,7 +106,8 @@ public class EmployeeController {
                     request.getLastWorkingDay() != null ? request.getLastWorkingDay() : request.getResignationDate(),
                     request.getReason());
 
-            auditLogService.log("RESIGN", "EMPLOYEES", "Employee resigned: " + request.getEmployeeId());
+            EmployeeResponseDto employee = employeeService.getEmployeeById(request.getEmployeeId());
+            auditLogService.log("RESIGN", "EMPLOYEES", "Employee resigned: " + formatEmployeeAuditName(employee));
             return ResponseEntity.ok().build();
         }catch (Exception e) {
             return ResponseEntity.internalServerError()
@@ -117,8 +119,14 @@ public class EmployeeController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
     public ResponseEntity<Void> reactivate(@PathVariable("id") UUID id) {
         userServiceImpl.reactivateEmployee(id);
-        auditLogService.log("REACTIVATE", "EMPLOYEES", "Reactivated employee with ID: " + id);
+        EmployeeResponseDto employee = employeeService.getEmployeeById(id);
+        auditLogService.log("REACTIVATE", "EMPLOYEES", "Reactivated employee: " + formatEmployeeAuditName(employee));
         return ResponseEntity.ok().build();
+    }
+
+    private String formatEmployeeAuditName(EmployeeResponseDto employee) {
+        String name = (employee.getFirstName() + " " + employee.getLastName()).trim();
+        return name + " (Code: " + employee.getEmployeeId() + ")";
     }
 
     @GetMapping("/birthdays")

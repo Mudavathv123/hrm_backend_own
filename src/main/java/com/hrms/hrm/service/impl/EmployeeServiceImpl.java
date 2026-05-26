@@ -140,7 +140,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             log.error("Failed to send notification for new employee {}: {}", employee.getEmail(), e.getMessage(), e);
         }
 
-        auditLogService.log("CREATE", "EMPLOYEES", "Added new employee: " + employee.getFirstName() + " " + employee.getLastName() + " (ID: " + employee.getEmployeeId() + ")");
+        auditLogService.log("CREATE", "EMPLOYEES", "Added new employee: " + employee.getFirstName() + " " + employee.getLastName() + " (Code: " + employee.getEmployeeId() + ")");
 
         return DtoMapper.toDto(employee);
     }
@@ -232,7 +232,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                     e);
         }
 
-        auditLogService.log("UPDATE", "EMPLOYEES", "Updated employee details for: " + employee.getFirstName() + " " + employee.getLastName());
+        auditLogService.log("UPDATE", "EMPLOYEES", "Updated employee details for: " + employee.getFirstName() + " " + employee.getLastName() + " (Code: " + employee.getEmployeeId() + ")");
 
         return DtoMapper.toDto(employee);
     }
@@ -279,7 +279,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             log.error("Notification failed for employee deactivation {}", employee.getEmail(), e);
         }
 
-        auditLogService.log("DELETE", "EMPLOYEES", "Deactivated employee: " + employee.getFirstName() + " " + employee.getLastName());
+        auditLogService.log("DELETE", "EMPLOYEES", "Deactivated employee: " + employee.getFirstName() + " " + employee.getLastName() + " (Code: " + employee.getEmployeeId() + ")");
 
         return null;
     }

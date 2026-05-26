@@ -45,8 +45,11 @@ public class AuditLogServiceImpl implements AuditLogService {
                     .details(details)
                     .performerId(user != null ? user.getId() : null)
                     .performerName(user != null ? user.getUsername() : username)
+                    .performerEmployeeCode(user != null && user.getEmployee() != null ? user.getEmployee().getEmployeeId() : null)
                     .timestamp(LocalDateTime.now())
-                    .ipAddress(request != null ? request.getRemoteAddr() : "127.0.0.1")
+                    .ipAddress(resolveIpAddress(request))
+                    .device(resolveDevice(request))
+                    .location(resolveLocation(request))
                     .build();
 
             auditLogRepository.save(logEntry);
@@ -78,5 +81,77 @@ public class AuditLogServiceImpl implements AuditLogService {
     @Override
     public void deleteAuditLog(UUID id) {
         auditLogRepository.deleteById(id);
+    }
+
+    private String resolveIpAddress(HttpServletRequest request) {
+        if (request == null) {
+            return "127.0.0.1";
+        }
+
+        String forwardedFor = request.getHeader("X-Forwarded-For");
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+            return forwardedFor.split(",")[0].trim();
+        }
+
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp;
+        }
+
+        return request.getRemoteAddr();
+    }
+
+    private String resolveDevice(HttpServletRequest request) {
+        if (request == null) {
+            return "SYSTEM";
+        }
+
+        String device = request.getHeader("X-Device");
+        if (device != null && !device.isBlank()) {
+            return device;
+        }
+
+        String userAgent = request.getHeader("User-Agent");
+        return userAgent != null && !userAgent.isBlank() ? userAgent : "UNKNOWN";
+    }
+
+    private String resolveLocation(HttpServletRequest request) {
+        if (request == null) {
+            return "SYSTEM";
+        }
+
+        String headerLocation = request.getHeader("X-Location");
+        if (headerLocation != null && !headerLocation.isBlank()) {
+            return headerLocation;
+        }
+
+        String locationName = firstNonBlank(
+                request.getHeader("X-Location-Name"),
+                request.getParameter("locationName"));
+        String latitude = firstNonBlank(
+                request.getHeader("X-Latitude"),
+                request.getParameter("latitude"));
+        String longitude = firstNonBlank(
+                request.getHeader("X-Longitude"),
+                request.getParameter("longitude"));
+
+        String coordinates = latitude != null && longitude != null
+                ? latitude + "," + longitude
+                : null;
+
+        if (locationName != null && coordinates != null) {
+            return locationName + " (" + coordinates + ")";
+        }
+
+        return firstNonBlank(locationName, coordinates, "UNKNOWN");
+    }
+
+    private String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) {
+                return value;
+            }
+        }
+        return null;
     }
 }

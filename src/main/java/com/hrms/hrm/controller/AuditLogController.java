@@ -46,15 +46,18 @@ public class AuditLogController {
         List<AuditLog> logs = auditLogService.getAllLogsList(module);
         
         StringBuilder csv = new StringBuilder();
-        csv.append("Timestamp,Module,Action,Performer,IP Address,Details\n");
+        csv.append("Timestamp,Module,Action,Performer,Employee Code,IP Address,Device,Location,Details\n");
         
         for (AuditLog log : logs) {
-            csv.append(String.format("%s,%s,%s,%s,%s,\"%s\"\n",
+            csv.append(String.format("%s,%s,%s,%s,%s,%s,\"%s\",\"%s\",\"%s\"\n",
                 log.getTimestamp(),
                 log.getModule(),
                 log.getAction(),
                 log.getPerformerName() != null ? log.getPerformerName() : "SYSTEM",
+                log.getPerformerEmployeeCode() != null ? log.getPerformerEmployeeCode() : "",
                 log.getIpAddress(),
+                log.getDevice() != null ? log.getDevice().replace("\"", "\"\"") : "",
+                log.getLocation() != null ? log.getLocation().replace("\"", "\"\"") : "",
                 log.getDetails() != null ? log.getDetails().replace("\"", "\"\"") : ""));
         }
         

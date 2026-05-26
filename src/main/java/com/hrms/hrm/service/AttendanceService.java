@@ -13,7 +13,7 @@ public interface AttendanceService {
 
     AttendanceResponseDto checkIn(UUID employeeId, Double latitude, Double longitude, String locationName);
 
-    AttendanceResponseDto checkOut(UUID employeeId);
+    AttendanceResponseDto checkOut(UUID employeeId, Double latitude, Double longitude, String locationName);
 
     AttendanceResponseDto forceCheckout(UUID employeeId);
 

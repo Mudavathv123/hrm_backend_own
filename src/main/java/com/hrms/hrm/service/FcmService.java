@@ -3,6 +3,7 @@ package com.hrms.hrm.service;
 
 import com.google.firebase.messaging.*;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,6 +13,9 @@ import java.util.stream.Collectors;
 @Service
 @Slf4j
 public class FcmService {
+
+    @Value("${app.frontend-url:https://d26mxacz2d6zh9.cloudfront.net}")
+    private String frontendUrl;
 
     /**
      * Send a push notification to a single device token.
@@ -30,7 +34,7 @@ public class FcmService {
                     // Data payload (works in background + foreground)
                     .putData("title", title)
                     .putData("body", body)
-                    .putData("clickAction", clickAction != null ? clickAction : "/")
+                    .putData("clickAction", normalizeClickAction(clickAction))
 
                     // Notification payload (auto-displays on mobile)
                     .setNotification(Notification.builder()
@@ -43,10 +47,10 @@ public class FcmService {
                             .setNotification(WebpushNotification.builder()
                                     .setTitle(title)
                                     .setBody(body)
-                                    .setIcon("/logo192.png")
+                                    .setIcon(normalizeAssetUrl("/logo192.png"))
                                     .build())
                             .setFcmOptions(WebpushFcmOptions.builder()
-                                    .setLink(clickAction != null ? clickAction : "/")
+                                    .setLink(normalizeClickAction(clickAction))
                                     .build())
                             .build())
 
@@ -105,7 +109,7 @@ public class FcmService {
                     .addAllTokens(validTokens)
                     .putData("title", title)
                     .putData("body", body)
-                    .putData("clickAction", clickAction != null ? clickAction : "/")
+                    .putData("clickAction", normalizeClickAction(clickAction))
                     .setNotification(Notification.builder()
                             .setTitle(title)
                             .setBody(body)
@@ -114,10 +118,10 @@ public class FcmService {
                             .setNotification(WebpushNotification.builder()
                                     .setTitle(title)
                                     .setBody(body)
-                                    .setIcon("/logo192.png")
+                                    .setIcon(normalizeAssetUrl("/logo192.png"))
                                     .build())
                             .setFcmOptions(WebpushFcmOptions.builder()
-                                    .setLink(clickAction != null ? clickAction : "/")
+                                    .setLink(normalizeClickAction(clickAction))
                                     .build())
                             .build())
                     .setAndroidConfig(AndroidConfig.builder()
@@ -157,5 +161,22 @@ public class FcmService {
     private String maskToken(String token) {
         if (token == null || token.length() <= 10) return "***";
         return token.substring(0, 10) + "...";
+    }
+
+    private String normalizeClickAction(String clickAction) {
+        String action = clickAction == null || clickAction.isBlank() ? "/" : clickAction;
+        if (action.startsWith("http://") || action.startsWith("https://")) {
+            return action;
+        }
+
+        String base = frontendUrl.endsWith("/")
+                ? frontendUrl.substring(0, frontendUrl.length() - 1)
+                : frontendUrl;
+        String path = action.startsWith("/") ? action : "/" + action;
+        return base + path;
+    }
+
+    private String normalizeAssetUrl(String path) {
+        return normalizeClickAction(path);
     }
 }

@@ -36,9 +36,18 @@ public class AuditLog {
     @Column(name = "performer_name")
     private String performerName;
 
+    @Column(name = "performer_employee_code")
+    private String performerEmployeeCode;
+
     @Column(name = "timestamp", nullable = false)
     private LocalDateTime timestamp;
 
     @Column(name = "ip_address")
     private String ipAddress;
+
+    @Column(name = "device", columnDefinition = "TEXT")
+    private String device;
+
+    @Column(name = "location", columnDefinition = "TEXT")
+    private String location;
 }

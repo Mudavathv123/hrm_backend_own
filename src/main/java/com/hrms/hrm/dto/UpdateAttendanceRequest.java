@@ -17,4 +17,5 @@ public class UpdateAttendanceRequest {
     private LocalTime checkOutTime;
 
     private String status;
+    private String password;
 }

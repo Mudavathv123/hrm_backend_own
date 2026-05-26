@@ -35,7 +35,7 @@ public class AttendanceController {
         }
 
         @PutMapping("/update")
-        @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+        @PreAuthorize("hasRole('ADMIN')")
         public ResponseEntity<AttendanceResponseDto> updateAttendance(
                 @RequestBody UpdateAttendanceRequest request) {
 
@@ -44,9 +44,12 @@ public class AttendanceController {
 
         @PostMapping("/check-out/{employeeId}")
         public ResponseEntity<ApiResponse<AttendanceResponseDto>> checkOut(
-                        @PathVariable("employeeId") UUID employeeId) {
+                        @PathVariable("employeeId") UUID employeeId,
+                        @RequestParam(required = false) Double latitude,
+                        @RequestParam(required = false) Double longitude,
+                        @RequestParam(required = false) String locationName) {
                 return ResponseEntity.ok(
-                                ApiResponse.success(attendanceService.checkOut(employeeId), "check out successful"));
+                                ApiResponse.success(attendanceService.checkOut(employeeId, latitude, longitude, locationName), "check out successful"));
         }
 
         @PostMapping("/force-checkout/{employeeId}")

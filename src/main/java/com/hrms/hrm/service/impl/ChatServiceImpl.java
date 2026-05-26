@@ -5,6 +5,7 @@ import com.hrms.hrm.dto.ChatParticipantResponseDto;
 import com.hrms.hrm.dto.ChatRoomResponseDto;
 import com.hrms.hrm.dto.CreateRoomRequest;
 import com.hrms.hrm.dto.EditMessageRequest;
+import com.hrms.hrm.dto.NotificationRequestDto;
 import com.hrms.hrm.dto.ReactionRequestDto;
 import com.hrms.hrm.model.ChatAttachment;
 import com.hrms.hrm.model.ChatMessage;
@@ -21,6 +22,7 @@ import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.ChatService;
 import com.hrms.hrm.service.FileStorageService;
+import com.hrms.hrm.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -58,6 +60,8 @@ public class ChatServiceImpl implements ChatService {
         private final SimpMessagingTemplate messagingTemplate;
 
         private final FileStorageService fileStorageService;
+
+        private final NotificationService notificationService;
 
         @Value("${app.base-url:http://localhost:8080}")
         private String baseUrl;
@@ -306,6 +310,7 @@ public class ChatServiceImpl implements ChatService {
                 ChatMessage saved = chatMessageRepository.save(message);
 
                 messagingTemplate.convertAndSend("/topic/chat/" + roomId, saved);
+                notifyRoomMembers(room, sender, saved);
 
                 return saved;
         }
@@ -530,5 +535,45 @@ public class ChatServiceImpl implements ChatService {
                 return Stream.of(employee.getFirstName(), employee.getLastName())
                                 .filter(value -> value != null && !value.isBlank())
                                 .collect(Collectors.joining(" "));
+        }
+
+        private void notifyRoomMembers(ChatRoom room, Employee sender, ChatMessage message) {
+                if (room == null || sender == null || message == null) {
+                        return;
+                }
+
+                String roomName = room.getRoomName() == null || room.getRoomName().isBlank()
+                                ? "Chat"
+                                : room.getRoomName();
+                String senderName = buildEmployeeName(sender);
+                String preview = message.getMessage() == null || message.getMessage().isBlank()
+                                ? "Sent an attachment"
+                                : message.getMessage();
+                String cleanPreview = preview.replaceAll("<[^>]*>", "").trim();
+                if (cleanPreview.length() > 120) {
+                        cleanPreview = cleanPreview.substring(0, 117) + "...";
+                }
+
+                for (ChatParticipant participant : room.getParticipants()) {
+                        UUID receiverId = participant.getEmployeeId();
+                        if (receiverId == null || receiverId.equals(sender.getId())) {
+                                continue;
+                        }
+
+                        try {
+                                notificationService.sendNotification(
+                                                NotificationRequestDto.builder()
+                                                                .type("CHAT")
+                                                                .date(java.time.LocalDate.now())
+                                                                .title("New message")
+                                                                .message(senderName + " in " + roomName + ": " + cleanPreview)
+                                                                .senderId(sender.getId())
+                                                                .receiverId(receiverId)
+                                                                .clickAction("/chat")
+                                                                .build());
+                        } catch (Exception ex) {
+                                // Chat delivery should not fail just because a notification could not be written.
+                        }
+                }
         }
 }

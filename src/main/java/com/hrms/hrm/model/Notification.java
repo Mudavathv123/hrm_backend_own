@@ -61,6 +61,7 @@ public class Notification {
 
     public enum NotificationType {
         TASK,
+        CHAT,
         EOD,
         LEAVE,
         ATTENDANCE,
