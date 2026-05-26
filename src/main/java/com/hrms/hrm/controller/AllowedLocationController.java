@@ -37,6 +37,7 @@ public class AllowedLocationController {
         return repository.findAll();
     }
 
+    // To deleting the location
     @DeleteMapping("/{id}")
     public void delete(@PathVariable UUID id) {
         repository.deleteById(id);
