@@ -12,11 +12,8 @@ public interface UserService {
 
     void changeAdminPassword(AdminPasswordChangeDto request);
 
-<<<<<<< HEAD
     void saveFcmToken(String token);
 
     void removeFcmToken();
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

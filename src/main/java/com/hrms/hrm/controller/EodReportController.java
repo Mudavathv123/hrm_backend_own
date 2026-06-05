@@ -7,10 +7,7 @@ import com.hrms.hrm.dto.StatusUpdateRequest;
 import com.hrms.hrm.service.EodReportService;
 import lombok.RequiredArgsConstructor;
 
-<<<<<<< HEAD
 import org.springframework.core.io.Resource;
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -82,13 +79,10 @@ public class EodReportController {
         eodReportService.deleteEod(id);
         return ResponseEntity.ok(ApiResponse.success(null, "EOD Deleted"));
     }
-<<<<<<< HEAD
 
     @GetMapping("/attachments/{attachmentId}/download")
     public ResponseEntity<Resource> downloadAttachment(@PathVariable UUID attachmentId) {
 
         return eodReportService.downloadAttachment(attachmentId);
     }
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

@@ -25,11 +25,8 @@ public class AdminBootstrap {
     @PostConstruct
     public void init() {
 
-<<<<<<< HEAD
         
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         createAdminIfNotExists(
                 "admin@hrms.com",
                 "Admin@123",

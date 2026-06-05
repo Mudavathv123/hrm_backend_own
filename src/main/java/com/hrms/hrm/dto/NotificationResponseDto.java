@@ -33,11 +33,8 @@ public class NotificationResponseDto {
 
     private String targetRole;
 
-<<<<<<< HEAD
     private String clickAction;
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
     public static NotificationResponseDto fromEntity(Notification n) {
 
@@ -78,10 +75,7 @@ public class NotificationResponseDto {
                 .receiverId(n.getReceiver() != null ? n.getReceiver().getId() : null)
                 .receiverName(receiverName)
                 .targetRole(n.getTargetRole() != null ? n.getTargetRole().name() : null)
-<<<<<<< HEAD
                 .clickAction(n.getClickAction())
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 .build();
     }
 }

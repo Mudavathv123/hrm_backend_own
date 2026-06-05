@@ -2,6 +2,7 @@ package com.hrms.hrm.payroll.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -63,10 +64,15 @@ public class EmailService {
 
                             "<p>Best Regards,<br>" +
                             "<b>HR Team</b><br>" +
-                            "Raynx Systems</p>",
+                            "Raynx Systems</p>" +
+
+                            "<p style=\"margin-top:24px;\">" +
+                            "<img src=\"cid:companyLogo\" alt=\"Raynx Systems\" style=\"width:140px;height:auto;\">" +
+                            "</p>",
 
                     true
             );
+            helper.addInline("companyLogo", new ClassPathResource("static/logo/company-logo.png"));
 
             byte[] pdfBytes = payslipStream.readAllBytes();
 

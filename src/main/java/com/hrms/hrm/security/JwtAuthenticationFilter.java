@@ -4,10 +4,7 @@ import com.hrms.hrm.service.CustomUserDetailsService;
 import com.hrms.hrm.util.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-<<<<<<< HEAD
 import jakarta.servlet.http.Cookie;
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -58,22 +55,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         log.debug("JWT filter processing: {}", request.getRequestURI());
 
-<<<<<<< HEAD
         String jwt = resolveToken(request);
 
         if (jwt == null) {
-=======
-        final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             filterChain.doFilter(request, response);
             return;
         }
 
-<<<<<<< HEAD
-=======
-        String jwt = authHeader.substring(7);
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         String username;
         try {
             username = jwtUtil.extractUsername(jwt);
@@ -101,7 +89,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
-<<<<<<< HEAD
 
     private String resolveToken(HttpServletRequest request) {
         final String authHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
@@ -123,6 +110,4 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         return null;
     }
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

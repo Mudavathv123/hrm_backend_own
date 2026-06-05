@@ -1,17 +1,11 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
-<<<<<<< HEAD
 import com.hrms.hrm.dto.BirthdayDto;
 import com.hrms.hrm.dto.EmployeeRequestDto;
 import com.hrms.hrm.dto.EmployeeResponseDto;
 import com.hrms.hrm.dto.ResignEmployeeRequestDto;
 import com.hrms.hrm.service.AuditLogService;
-=======
-import com.hrms.hrm.dto.EmployeeRequestDto;
-import com.hrms.hrm.dto.EmployeeResponseDto;
-import com.hrms.hrm.dto.ResignEmployeeRequestDto;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.service.EmployeeService;
 import com.hrms.hrm.service.impl.UserServiceImpl;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +24,6 @@ import java.util.UUID;
 public class EmployeeController {
 
     private final UserServiceImpl userServiceImpl;
-<<<<<<< HEAD
     private final EmployeeService employeeService;
     private final AuditLogService auditLogService;
 
@@ -38,10 +31,6 @@ public class EmployeeController {
     public ResponseEntity<EmployeeResponseDto> deleteAvatar(@PathVariable UUID id) {
         return ResponseEntity.ok(employeeService.deleteAvatar(id.toString()));
     }
-=======
-
-    private final EmployeeService employeeService;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
     @GetMapping("/active")
     public ResponseEntity<ApiResponse<List<EmployeeResponseDto>>> getActiveEmployees() {
@@ -65,27 +54,18 @@ public class EmployeeController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<EmployeeResponseDto>> createEmployee(@RequestBody EmployeeRequestDto request) {
-<<<<<<< HEAD
         EmployeeResponseDto saved = employeeService.createEmployee(request);
         auditLogService.log("CREATE", "EMPLOYEES", "Created employee: " + formatEmployeeAuditName(saved));
         return ResponseEntity
                 .ok(ApiResponse.success(saved, "Employee added successfully.."));
-=======
-        return ResponseEntity
-                .ok(ApiResponse.success(employeeService.createEmployee(request), "Employee added successfully.."));
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<EmployeeResponseDto>> updateEmployee(@RequestBody EmployeeRequestDto request,
             @PathVariable("id") String id) {
-<<<<<<< HEAD
         EmployeeResponseDto updated = employeeService.updateEmployee(request, UUID.fromString(id));
         auditLogService.log("UPDATE", "EMPLOYEES", "Updated employee: " + formatEmployeeAuditName(updated));
         return ResponseEntity.ok(ApiResponse.success(updated));
-=======
-        return ResponseEntity.ok(ApiResponse.success(employeeService.updateEmployee(request, UUID.fromString(id))));
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     @GetMapping("/{id}")
@@ -96,15 +76,10 @@ public class EmployeeController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteMapping(@PathVariable String id) {
-<<<<<<< HEAD
         EmployeeResponseDto employee = employeeService.getEmployeeById(UUID.fromString(id));
         employeeService.deleteEmployeeById(UUID.fromString(id));
         auditLogService.log("DELETE", "EMPLOYEES", "Deleted employee: " + formatEmployeeAuditName(employee));
         return ResponseEntity.ok(ApiResponse.success(null, "The employee deleted successfully..."));
-=======
-        return ResponseEntity.ok(ApiResponse.success(employeeService.deleteEmployeeById(UUID.fromString(id)),
-                "The employee deleted successfully..."));
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     @GetMapping("/department/{id}")
@@ -123,7 +98,6 @@ public class EmployeeController {
 
     @PostMapping("/resign")
     @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
-<<<<<<< HEAD
     public ResponseEntity<String> resignEmployee(
             @RequestBody ResignEmployeeRequestDto request) {
         try {
@@ -139,24 +113,12 @@ public class EmployeeController {
             return ResponseEntity.internalServerError()
                     .body("Error: " + e.getMessage());
         }
-=======
-    public ResponseEntity<Void> resignEmployee(
-            @RequestBody ResignEmployeeRequestDto request) {
-
-        userServiceImpl.resignEmployee(
-                request.getEmployeeId(),
-                request.getResignationDate(),
-                request.getReason());
-
-        return ResponseEntity.ok().build();
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     @PostMapping("/{id}/reactivate")
     @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
     public ResponseEntity<Void> reactivate(@PathVariable("id") UUID id) {
         userServiceImpl.reactivateEmployee(id);
-<<<<<<< HEAD
         EmployeeResponseDto employee = employeeService.getEmployeeById(id);
         auditLogService.log("REACTIVATE", "EMPLOYEES", "Reactivated employee: " + formatEmployeeAuditName(employee));
         return ResponseEntity.ok().build();
@@ -189,8 +151,4 @@ public class EmployeeController {
         return ResponseEntity.ok(
                 employeeService.getMonthlyBirthdays(month, upcomingOnly));
     }
-=======
-        return ResponseEntity.ok().build();
-    }
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

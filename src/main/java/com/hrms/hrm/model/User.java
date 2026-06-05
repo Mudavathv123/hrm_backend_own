@@ -1,10 +1,7 @@
 package com.hrms.hrm.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-<<<<<<< HEAD
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
@@ -21,10 +18,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
-<<<<<<< HEAD
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 public class User {
 
     @Id
@@ -67,11 +61,8 @@ public class User {
     @Column(name = "reset_token_expiry")
     private LocalDateTime resetTokenExpiry;
 
-<<<<<<< HEAD
     private String fcmToken;
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @Enumerated(EnumType.STRING)
     private Role role;
 

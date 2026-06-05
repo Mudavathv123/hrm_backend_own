@@ -12,7 +12,6 @@
         <relativePath/>
     </parent>
 
-<<<<<<< HEAD
     <groupId>com.hrms</groupId>
     <artifactId>backend</artifactId>
     <version>0.0.1-SNAPSHOT</version>
@@ -21,17 +20,6 @@
 
     <properties>
         <java.version>17</java.version>
-=======
-    <groupId>com.smartretails</groupId>
-    <artifactId>backend</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
-    <name>backend</name>
-    <description>Smart Retail Inventory &amp; POS System</description>
-
-    <properties>
-        <java.version>17</java.version>
-        <kotlin.version>2.2.0</kotlin.version>
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     </properties>
 
     <dependencies>
@@ -41,15 +29,12 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-<<<<<<< HEAD
         <!-- WebFlux (for WebClient - used by AI service) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         <!-- JPA + Hibernate -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -93,7 +78,6 @@
 
 
         <!-- Lombok (for getters/setters/builders) -->
-<<<<<<< HEAD
       <!-- Lombok -->
 <dependency>
     <groupId>org.projectlombok</groupId>
@@ -101,13 +85,6 @@
     <version>1.18.32</version>
     <scope>provided</scope>
 </dependency>
-=======
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <optional>true</optional>
-        </dependency>
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         <!-- Testing -->
         <dependency>
@@ -115,20 +92,6 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-<<<<<<< HEAD
-=======
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-stdlib-jdk8</artifactId>
-            <version>${kotlin.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-test</artifactId>
-            <version>${kotlin.version}</version>
-            <scope>test</scope>
-        </dependency>
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         <!-- WebSocket -->
         <dependency>
@@ -166,7 +129,6 @@
     <version>7.2.5</version>
 </dependency>
 
-<<<<<<< HEAD
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>
@@ -197,10 +159,6 @@
             <version>7.2.5</version>
         </dependency>
 
-=======
-
-
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     </dependencies>
 
     <build>
@@ -209,7 +167,6 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
-<<<<<<< HEAD
 
            <plugin>
     <groupId>org.apache.maven.plugins</groupId>
@@ -226,60 +183,6 @@
         </annotationProcessorPaths>
     </configuration>
 </plugin>
-=======
-            <plugin>
-                <groupId>org.jetbrains.kotlin</groupId>
-                <artifactId>kotlin-maven-plugin</artifactId>
-                <version>${kotlin.version}</version>
-                <executions>
-                    <execution>
-                        <id>compile</id>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>compile</goal>
-                        </goals>
-                    </execution>
-                    <execution>
-                        <id>test-compile</id>
-                        <phase>test-compile</phase>
-                        <goals>
-                            <goal>test-compile</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <jvmTarget>1.8</jvmTarget>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>default-compile</id>
-                        <phase>none</phase>
-                    </execution>
-                    <execution>
-                        <id>default-testCompile</id>
-                        <phase>none</phase>
-                    </execution>
-                    <execution>
-                        <id>compile</id>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>compile</goal>
-                        </goals>
-                    </execution>
-                    <execution>
-                        <id>testCompile</id>
-                        <phase>test-compile</phase>
-                        <goals>
-                            <goal>testCompile</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         </plugins>
     </build>
 

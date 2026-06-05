@@ -3,15 +3,7 @@ package com.hrms.hrm.payroll.model;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-<<<<<<< HEAD
 import jakarta.persistence.*;
-=======
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -48,7 +40,6 @@ public class Document {
 
     private LocalDateTime uploadedAt;
 
-<<<<<<< HEAD
     @Column(name = "document_type")
     private String documentType;
 
@@ -65,6 +56,4 @@ public class Document {
         }
     }
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

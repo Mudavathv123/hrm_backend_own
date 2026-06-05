@@ -19,11 +19,7 @@ public class EmployeeRequestDto {
     private String designation;
     private String email;
     private String phone;
-<<<<<<< HEAD
     private String gender;
-=======
-    private Double salary;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     private String address;
     private LocalDate joiningDate;
     private LocalDate dateOfBirth;

@@ -2,24 +2,17 @@ package com.hrms.hrm.error;
 
 import com.hrms.hrm.config.ApiResponse;
 
-<<<<<<< HEAD
 import lombok.extern.slf4j.Slf4j;
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-<<<<<<< HEAD
 import java.util.Map;
 
 @RestControllerAdvice
 @Slf4j
-=======
-@RestControllerAdvice
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 public class GlobalExceptionHandler {
 
         @ExceptionHandler(EmployeeAlreadyExistException.class)
@@ -207,7 +200,6 @@ public class GlobalExceptionHandler {
                                 .body(ApiResponse.error(ex.getMessage()));
         }
 
-<<<<<<< HEAD
 
         @ExceptionHandler(IllegalArgumentException.class)
         public ResponseEntity<ApiResponse<?>> handleIllegalArgument(IllegalArgumentException ex) {
@@ -222,14 +214,11 @@ public class GlobalExceptionHandler {
         }
 
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         @ExceptionHandler(Exception.class)
         public ResponseEntity<ApiResponse<?>> handleAllExceptions(Exception ex) {
 
                 ex.printStackTrace();
 
-<<<<<<< HEAD
 //                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
 //                        .body(ApiResponse.error("Something went wrong. Please try again."));
 
@@ -245,10 +234,4 @@ public class GlobalExceptionHandler {
         }
 
 
-=======
-                return ResponseEntity
-                                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                                .body(ApiResponse.error("Something went wrong. Please try again."));
-        }
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

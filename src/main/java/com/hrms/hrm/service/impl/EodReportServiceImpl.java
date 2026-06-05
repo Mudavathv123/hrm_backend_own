@@ -21,7 +21,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-<<<<<<< HEAD
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Sort;
@@ -32,12 +31,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
-=======
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -82,7 +75,6 @@ public class EodReportServiceImpl implements EodReportService {
         if (attachments != null && !attachments.isEmpty()) {
 
             for (MultipartFile file : attachments) {
-<<<<<<< HEAD
 
                 String contentType = file.getContentType();
 
@@ -102,10 +94,6 @@ public class EodReportServiceImpl implements EodReportService {
 
                 try {
                     String fileUrl = fileStorageService.uploadFile(file, "eod");
-=======
-                try {
-                    String fileUrl = fileStorageService.uploadFile(file);
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                     FileAttachment attachment = FileAttachment.builder()
                             .fileName(file.getOriginalFilename())
@@ -163,7 +151,6 @@ public class EodReportServiceImpl implements EodReportService {
         if (attachments != null && !attachments.isEmpty()) {
 
             for (MultipartFile file : attachments) {
-<<<<<<< HEAD
 
                 String contentType = file.getContentType();
 
@@ -183,10 +170,6 @@ public class EodReportServiceImpl implements EodReportService {
 
                 try {
                     String fileUrl = fileStorageService.uploadFile(file, "eod");
-=======
-                try {
-                    String fileUrl = fileStorageService.uploadFile(file);
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                     FileAttachment attachment = FileAttachment.builder()
                             .fileName(file.getOriginalFilename())
@@ -213,11 +196,7 @@ public class EodReportServiceImpl implements EodReportService {
                 .findById(UUID.fromString(report.getEmployeeId()))
                 .orElseThrow();
 
-<<<<<<< HEAD
         sendAdminNotification(emp, report.getDate(), "EOD Report Updated" );
-=======
-        sendAdminNotification(emp, report.getDate(), "EOD Report Updated");
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         return DtoMapper.toDto(updated, fileStorageService);
     }
@@ -307,10 +286,7 @@ public class EodReportServiceImpl implements EodReportService {
                             .senderId(emp.getId())
                             .receiverId(admin.getEmployee().getId())
                             .targetRole("ROLE_ADMIN")
-<<<<<<< HEAD
                             .clickAction("/eod-report")
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                             .build());
         });
     }
@@ -334,7 +310,6 @@ public class EodReportServiceImpl implements EodReportService {
                         .senderId(null)
                         .receiverId(emp.getId())
                         .targetRole(employeeUser.getRole().name())
-<<<<<<< HEAD
                         .clickAction("/eod-report")
                         .build());
     }
@@ -357,9 +332,4 @@ public class EodReportServiceImpl implements EodReportService {
                 .body(resource);
     }
 
-=======
-                        .build());
-    }
-
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

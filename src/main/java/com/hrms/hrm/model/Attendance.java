@@ -68,12 +68,9 @@ public class Attendance {
 
     private Boolean lateLogin;
 
-<<<<<<< HEAD
     @Builder.Default
     private Boolean late = false;
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     private Double latitude;
     private Double longitude;
     private String locationName;
@@ -83,7 +80,6 @@ public class Attendance {
         PRESENT,
         ABSENT,
         HALF_DAY,
-<<<<<<< HEAD
         ONLINE,
         ON_LEAVE,
         WEEKEND,
@@ -94,13 +90,6 @@ public class Attendance {
         UNPAID,
         HALF_DAY_AFTERNOON,
         HALF_DAY_MORNING
-=======
-        LATE,
-        ONLINE,
-        ON_LEAVE,
-        WEEKEND,
-        HOLIDAY
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     public enum WorkMode {

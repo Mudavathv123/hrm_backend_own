@@ -1,15 +1,7 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
-<<<<<<< HEAD
 import com.hrms.hrm.dto.*;
-=======
-import com.hrms.hrm.dto.AttendanceResponseDto;
-import com.hrms.hrm.dto.MonthlySummaryDto;
-import com.hrms.hrm.dto.WeeklyAdminResponseDto;
-import com.hrms.hrm.dto.WeeklySummaryDto;
-import com.hrms.hrm.dto.WeeklyTimelineDto;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.service.AttendanceService;
 import lombok.RequiredArgsConstructor;
 
@@ -42,7 +34,6 @@ public class AttendanceController {
                                 "check in successful"));
         }
 
-<<<<<<< HEAD
         @PutMapping("/update")
         @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
         public ResponseEntity<AttendanceResponseDto> updateAttendance(
@@ -70,16 +61,6 @@ public class AttendanceController {
         }
 
         @GetMapping("/today/{employeeId:[0-9a-fA-F-]{36}}")
-=======
-        @PostMapping("/check-out/{employeeId}")
-        public ResponseEntity<ApiResponse<AttendanceResponseDto>> checkOut(
-                        @PathVariable("employeeId") UUID employeeId) {
-                return ResponseEntity.ok(
-                                ApiResponse.success(attendanceService.checkOut(employeeId), "check out successful"));
-        }
-
-        @GetMapping("/today/{employeeId}")
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         public ResponseEntity<ApiResponse<AttendanceResponseDto>> getTodayAttendanceByEmployee(
                         @PathVariable("employeeId") UUID employeeId) {
                 return ResponseEntity.ok(ApiResponse.success(attendanceService.getTodayAttendanceByEmployee(employeeId),
@@ -264,7 +245,6 @@ public class AttendanceController {
                                 "All weekly timelines");
         }
 
-<<<<<<< HEAD
         @GetMapping("/today/all-employees")
         public ResponseEntity<List<EmployeeTodayDto>> getAllEmployeesToday() {
                 return ResponseEntity.ok(attendanceService.getAllEmployeesTodayStatus());
@@ -295,6 +275,4 @@ public class AttendanceController {
         }
 
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

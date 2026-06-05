@@ -1,13 +1,7 @@
 package com.hrms.hrm.controller;
 
 import com.hrms.hrm.config.ApiResponse;
-<<<<<<< HEAD
 import com.hrms.hrm.dto.*;
-=======
-import com.hrms.hrm.dto.LeaveActionRequestDto;
-import com.hrms.hrm.dto.LeaveRequestDto;
-import com.hrms.hrm.dto.LeaveResponseDto;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.service.LeaveService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -38,7 +32,6 @@ public class LeaveController {
                 ApiResponse.success(leaveService.actOnLeave(leaveId, request), "Leave updated successfully"));
     }
 
-<<<<<<< HEAD
     @PutMapping("/{leaveId}")
     public ResponseEntity<ApiResponse<LeaveResponseDto>> updateLeave(
             @PathVariable UUID leaveId,
@@ -75,8 +68,6 @@ public class LeaveController {
         return ResponseEntity.ok("Leave Rejected Successfully");
     }
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @GetMapping("/employee/{employeeId}")
     public ResponseEntity<ApiResponse<List<LeaveResponseDto>>> getLeavesForEmployee(@PathVariable UUID employeeId) {
         return ResponseEntity.ok(
@@ -94,7 +85,6 @@ public class LeaveController {
         return ResponseEntity.ok(
                 ApiResponse.success(leaveService.getAllLeaves(), "All leaves fetched successfully"));
     }
-<<<<<<< HEAD
 
     @GetMapping("/balance/{employeeId}")
     public ResponseEntity<ApiResponse<LeaveBalanceDto>> getLeaveBalance(
@@ -136,6 +126,4 @@ public class LeaveController {
     ) {
         return leaveService.applyLeaveByHR(request, hrEmployeeId);
     }
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

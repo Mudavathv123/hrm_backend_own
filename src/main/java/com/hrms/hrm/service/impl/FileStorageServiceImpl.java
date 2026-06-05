@@ -1,10 +1,7 @@
 package com.hrms.hrm.service.impl;
 
 import java.io.IOException;
-<<<<<<< HEAD
 import java.io.InputStream;
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -19,10 +16,7 @@ import com.hrms.hrm.service.FileStorageService;
 import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
-<<<<<<< HEAD
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 @Service
@@ -32,13 +26,8 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Value("${file.upload.dir}")
     private String uploadDir;
 
-<<<<<<< HEAD
 //     @Value("${aws.use-s3:false}")
 //     private boolean useS3;
-=======
-    // @Value("${aws.use-s3:false}")
-    // private boolean useS3;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
     private final boolean useS3 = true;
 
@@ -48,17 +37,13 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Value("${aws.s3.bucket:}")
     private String bucketName;
 
-<<<<<<< HEAD
     @Value("${aws.cloudfront.domain:}")
     private String cloudFrontDomain;
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
 
     @Override
-<<<<<<< HEAD
     public String uploadFile(MultipartFile file, String folder) {
 
         try {
@@ -80,20 +65,6 @@ public class FileStorageServiceImpl implements FileStorageService {
             }
 
 //            return uploadToS3(file, fileName, folder);
-=======
-    public String uploadFile(MultipartFile file) {
-
-        try {
-            String fileName = System.currentTimeMillis() + "_" + file.getOriginalFilename();
-
-            // if (useS3) {
-            // return uploadToS3(file, fileName);
-            // } else {
-            // return uploadToLocal(file, fileName);
-            // }
-
-            return uploadToS3(file, fileName);
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         } catch (Exception e) {
             log.error("File upload failed", e);
@@ -112,15 +83,9 @@ public class FileStorageServiceImpl implements FileStorageService {
         return fileName;
     }
 
-<<<<<<< HEAD
     private String uploadToS3(MultipartFile file, String fileName, String folder) throws IOException {
 
         String key = folder +"/" + fileName;
-=======
-    private String uploadToS3(MultipartFile file, String fileName) throws IOException {
-
-        String key = "tasks/" + fileName;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         PutObjectRequest request = PutObjectRequest.builder()
                 .bucket(bucketName)
@@ -136,7 +101,6 @@ public class FileStorageServiceImpl implements FileStorageService {
     @Override
     public String generatePresinedUrl(String storedValue) {
 
-<<<<<<< HEAD
         if (storedValue == null || storedValue.isBlank()) {
             return null;
         }
@@ -160,25 +124,10 @@ public class FileStorageServiceImpl implements FileStorageService {
     }
 
 
-=======
-        // if (useS3) {
-        // // For public bucket:
-        // return "https://" + bucketName + ".s3.amazonaws.com/" + storedValue;
-
-        // // For private bucket → implement presigned URL here later
-        // } else {
-        // return baseUrl + "/api/files/" + storedValue;
-        // }
-
-        return "https://" + bucketName + ".s3.amazonaws.com/" + storedValue;
-    }
-
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @Override
     public void deleteFile(String storedValue) {
 
         try {
-<<<<<<< HEAD
             String key;
 
             if (storedValue.startsWith("http")) {
@@ -193,22 +142,10 @@ public class FileStorageServiceImpl implements FileStorageService {
 
             log.info("Deleted file from S3: {}", key);
 
-=======
-            // if (useS3) {
-            // s3Client.deleteObject(builder ->
-            // builder.bucket(bucketName).key(storedValue));
-            // } else {
-            // Path filePath = Paths.get(uploadDir).resolve(storedValue).normalize();
-            // Files.deleteIfExists(filePath);
-            // }
-
-            s3Client.deleteObject(builder -> builder.bucket(bucketName).key(storedValue));
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         } catch (Exception e) {
             log.error("Failed to delete file {}", storedValue, e);
         }
     }
-<<<<<<< HEAD
 
 
     @Override
@@ -221,6 +158,4 @@ public class FileStorageServiceImpl implements FileStorageService {
 
         return s3Client.getObject(request);
     }
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

@@ -24,11 +24,8 @@ public interface HolidayRepository extends JpaRepository<Holiday, UUID> {
             @Param("start") LocalDate start,
             @Param("end") LocalDate end);
 
-<<<<<<< HEAD
     @Query("SELECT COUNT(h) FROM Holiday h WHERE h.date BETWEEN :start AND :end")
     int countHolidaysBetween(LocalDate start, LocalDate end);
 
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

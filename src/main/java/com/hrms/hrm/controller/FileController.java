@@ -4,16 +4,11 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-<<<<<<< HEAD
 import java.io.InputStream;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
-=======
-
-import org.springframework.beans.factory.annotation.Value;
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.http.HttpHeaders;
@@ -24,7 +19,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-<<<<<<< HEAD
 import com.hrms.hrm.model.FileAttachment;
 import com.hrms.hrm.repository.FileAttachmentRepository;
 import com.hrms.hrm.service.FileStorageService;
@@ -34,16 +28,11 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/files")
 @RequiredArgsConstructor
-=======
-@RestController
-@RequestMapping("/api/files")
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 public class FileController {
 
     @Value("${file.upload.dir}")
     private String uploadDir;
 
-<<<<<<< HEAD
     private final FileAttachmentRepository fileAttachmentRepository;
     private final FileStorageService fileStorageService;
 
@@ -67,8 +56,6 @@ public class FileController {
                 .body(resource);
     }
 
-=======
->>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @GetMapping("/{fileName:.+}")
     public ResponseEntity<Resource> downloadFile(@PathVariable("fileName") String fileName
 ) throws IOException {

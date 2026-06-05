@@ -191,6 +191,12 @@ public class LeaveEmailService {
                             <!-- FOOTER -->
                             <div style="background:#f1f3f6;padding:20px;text-align:center;font-size:12px;color:#777">
 
+                                <img src="cid:companyLogo"
+                                     width="120"
+                                     style="margin-bottom:12px"/>
+
+                                <br>
+
                                 This is an automated email from
                                 <b>Raynx Systems HRMS</b>.
 
