@@ -6,8 +6,11 @@ import com.hrms.hrm.dto.EodResponseDto;
 import java.util.List;
 import java.util.UUID;
 
+<<<<<<< HEAD
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import org.springframework.web.multipart.MultipartFile;
 
 public interface EodReportService {
@@ -24,6 +27,9 @@ public interface EodReportService {
 
     EodResponseDto updateStatus(UUID id, String status);
 
+<<<<<<< HEAD
     ResponseEntity<Resource> downloadAttachment(UUID attachmentId);
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

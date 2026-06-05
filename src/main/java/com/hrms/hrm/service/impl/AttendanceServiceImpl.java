@@ -1,7 +1,18 @@
 package com.hrms.hrm.service.impl;
 
+<<<<<<< HEAD
 import com.hrms.hrm.dto.*;
 
+=======
+import com.hrms.hrm.dto.AttendanceResponseDto;
+import com.hrms.hrm.dto.MonthlySummaryDto;
+import com.hrms.hrm.dto.NotificationRequestDto;
+import com.hrms.hrm.dto.WeeklyAdminResponseDto;
+
+import com.hrms.hrm.dto.WeeklyEmployeeSummaryDto;
+import com.hrms.hrm.dto.WeeklySummaryDto;
+import com.hrms.hrm.dto.WeeklyTimelineDto;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.error.AlreadyCheckedInException;
 import com.hrms.hrm.error.AlreadyCheckedOutException;
 import com.hrms.hrm.error.EmployeeResignedException;
@@ -10,7 +21,14 @@ import com.hrms.hrm.error.InvalidLocationException;
 import com.hrms.hrm.error.LocationPermissionException;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.error.UserNotFoundException;
+<<<<<<< HEAD
 import com.hrms.hrm.model.*;
+=======
+import com.hrms.hrm.model.AllowedLocation;
+import com.hrms.hrm.model.Attendance;
+import com.hrms.hrm.model.Employee;
+import com.hrms.hrm.model.User;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.repository.AllowedLocationRepository;
 import com.hrms.hrm.repository.AttendanceBreakRepository;
 import com.hrms.hrm.repository.AttendanceRepository;
@@ -18,7 +36,10 @@ import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.HolidayRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.repository.WfhPolicyRepository;
+<<<<<<< HEAD
 import com.hrms.hrm.service.AuditLogService;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.service.AttendanceService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.util.DtoMapper;
@@ -26,14 +47,20 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.data.domain.Page;
+<<<<<<< HEAD
 import org.springframework.data.domain.PageImpl;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+<<<<<<< HEAD
 import org.springframework.transaction.annotation.Transactional;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
 import java.time.*;
 import java.util.*;
@@ -52,10 +79,15 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final WfhPolicyRepository wfhPolicyRepository;
     private final HolidayRepository holidayRepository;
     private final AllowedLocationRepository allowedLocationRepository;
+<<<<<<< HEAD
     private final AuditLogService auditLogService;
 
     private static final LocalTime OFFICE_START_TIME = LocalTime.of(9, 30);
     private static final int LATE_BUFFER_MINUTES = 5;
+=======
+
+    private static final LocalTime OFFICE_START_TIME = LocalTime.of(9, 30);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
     private boolean validateLocation(Double lat, Double lon) {
         List<AllowedLocation> allowedLocations = allowedLocationRepository.findAll();
@@ -108,11 +140,14 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .findFirstByEmployeeIdAndDate(employeeId, today)
                 .orElse(null);
 
+<<<<<<< HEAD
         if (attendance != null &&
                 attendance.getStatus() == Attendance.AttendanceStatus.ON_LEAVE) {
             throw new IllegalStateException("Cannot check in on approved leave");
         }
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         if (attendance == null) {
             attendance = new Attendance();
             attendance.setEmployee(employee);
@@ -144,13 +179,19 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         attendance.setCheckInTime(Instant.now());
         attendance.setStatus(Attendance.AttendanceStatus.ONLINE);
+<<<<<<< HEAD
         attendance.setLate(isLate(attendance));
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         attendance.setLatitude(latitude);
         attendance.setLongitude(longitude);
         attendance.setLocationName(locationName);
 
         attendanceRepository.save(attendance);
+<<<<<<< HEAD
         auditLogService.log("CHECK_IN", "ATTENDANCE", buildAttendanceAuditDetails("checked in", attendance));
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         return DtoMapper.toDto(attendance);
     }
@@ -158,7 +199,11 @@ public class AttendanceServiceImpl implements AttendanceService {
     // ================= CHECK OUT =================
 
     @Override
+<<<<<<< HEAD
     public AttendanceResponseDto checkOut(UUID employeeId, Double latitude, Double longitude, String locationName) {
+=======
+    public AttendanceResponseDto checkOut(UUID employeeId) {
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         Attendance attendance = getTodayAttendance(employeeId);
 
@@ -176,7 +221,10 @@ public class AttendanceServiceImpl implements AttendanceService {
         calculateFinalAttendance(attendance);
 
         attendanceRepository.save(attendance);
+<<<<<<< HEAD
         auditLogService.log("CHECK_OUT", "ATTENDANCE", buildAttendanceAuditDetails("checked out", attendance, latitude, longitude, locationName));
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         sendNotification(attendance.getEmployee(), "Check-Out Recorded");
 
         return DtoMapper.toDto(attendance);
@@ -208,8 +256,11 @@ public class AttendanceServiceImpl implements AttendanceService {
         } else {
             attendance.setStatus(Attendance.AttendanceStatus.PRESENT);
         }
+<<<<<<< HEAD
 
         attendance.setLate(isLate(attendance));
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     private String format(long minutes) {
@@ -221,16 +272,23 @@ public class AttendanceServiceImpl implements AttendanceService {
         if (attendance.getCheckInTime() == null)
             return false;
 
+<<<<<<< HEAD
         if (attendance.getWorkMode() == Attendance.WorkMode.WFH)
             return false;
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         LocalTime checkInLocalTime = attendance.getCheckInTime()
                 .atZone(ZoneId.systemDefault())
                 .toLocalTime();
 
+<<<<<<< HEAD
         LocalTime allowedTime = OFFICE_START_TIME.plusMinutes(LATE_BUFFER_MINUTES);
 
         return checkInLocalTime.isAfter(allowedTime);
+=======
+        return checkInLocalTime.isAfter(OFFICE_START_TIME);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     // ================= HELPERS =================
@@ -251,7 +309,10 @@ public class AttendanceServiceImpl implements AttendanceService {
                             .message("Employee " + emp.getFirstName() + " " + emp.getLastName())
                             .senderId(emp.getId())
                             .targetRole("ROLE_ADMIN")
+<<<<<<< HEAD
                             .clickAction("/attendance")
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                             .build());
         } catch (Exception e) {
             log.error("Notification failed", e);
@@ -329,6 +390,7 @@ public class AttendanceServiceImpl implements AttendanceService {
             throw new IllegalArgumentException("Future month not allowed");
         }
 
+<<<<<<< HEAD
         List<Attendance> records = attendanceRepository.findByEmployee_IdAndDateBetween(
                 employeeId, start, end);
 
@@ -400,6 +462,20 @@ public class AttendanceServiceImpl implements AttendanceService {
         return new PageImpl<>(paged,
                 PageRequest.of(page, size),
                 fullMonth.size());
+=======
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(Sort.Direction.DESC, "date"));
+
+        Page<Attendance> attendancePage = attendanceRepository.findByEmployee_IdAndDateBetween(
+                employeeId,
+                start,
+                end,
+                pageable);
+
+        return attendancePage.map(DtoMapper::toDto);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     @Override
@@ -432,6 +508,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     public MonthlySummaryDto getAllMonthlyAttendance(int year, int month) {
 
+<<<<<<< HEAD
         List<Employee> employees = employeeRepository.findAllByIsActiveTrue();
 
         MonthlySummaryDto overall = MonthlySummaryDto.builder()
@@ -445,6 +522,11 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .workingDays(0)
                 .payableDays(0.0)
                 .build();
+=======
+        List<Employee> employees = employeeRepository.findAll();
+
+        MonthlySummaryDto overall = new MonthlySummaryDto(0, 0, 0, 0, 0);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         for (Employee emp : employees) {
             MonthlySummaryDto summary = calculateMonthlySummary(emp.getId(), year, month);
@@ -460,7 +542,11 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         LocalDate today = LocalDate.now();
 
+<<<<<<< HEAD
         List<Employee> employees = employeeRepository.findAllByIsActiveTrue()
+=======
+        List<Employee> employees = employeeRepository.findAll()
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 .stream()
                 .filter(emp -> isEmployeeEligible(emp, LocalDate.now()))
                 .toList();
@@ -530,7 +616,11 @@ public class AttendanceServiceImpl implements AttendanceService {
             throw new IllegalArgumentException("Invalid date format. Use YYYY-MM-DD");
         }
 
+<<<<<<< HEAD
         List<Employee> employees = employeeRepository.findAllByIsActiveTrue()
+=======
+        List<Employee> employees = employeeRepository.findAll()
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 .stream()
                 .filter(emp -> isEmployeeEligible(emp, parsedDate))
                 .toList();
@@ -677,7 +767,11 @@ public class AttendanceServiceImpl implements AttendanceService {
                     .build();
         }
 
+<<<<<<< HEAD
         List<Employee> employees = employeeRepository.findAllByIsActiveTrue()
+=======
+        List<Employee> employees = employeeRepository.findAll()
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 .stream()
                 .filter(emp -> isEmployeeEligible(emp, weekStart))
                 .toList();
@@ -724,7 +818,11 @@ public class AttendanceServiceImpl implements AttendanceService {
             employees = employeeId != null
                     ? List.of(employeeRepository.findById(employeeId)
                             .orElseThrow(() -> new ResourceNotFoundException("Employee not found")))
+<<<<<<< HEAD
                     : employeeRepository.findAllByIsActiveTrue();
+=======
+                    : employeeRepository.findAll();
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         }
 
         List<WeeklyTimelineDto> result = new ArrayList<>();
@@ -751,8 +849,18 @@ public class AttendanceServiceImpl implements AttendanceService {
 
                 String status;
 
+<<<<<<< HEAD
                 if (a != null && a.getStatus() != null) {
                     status = a.getStatus().name();
+=======
+                if (a != null) {
+
+                    status = a.getStatus() != null
+                            ? a.getStatus().name()
+                            : (a.getCheckInTime() != null
+                                    ? Attendance.AttendanceStatus.ONLINE.name()
+                                    : Attendance.AttendanceStatus.ABSENT.name());
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 } else if (isHoliday) {
                     status = Attendance.AttendanceStatus.HOLIDAY.name();
                 } else if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
@@ -788,7 +896,11 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Override
     public WeeklyAdminResponseDto getAllWeeklySummary(LocalDate weekStart) {
 
+<<<<<<< HEAD
         List<Employee> employees = employeeRepository.findAllByIsActiveTrue();
+=======
+        List<Employee> employees = employeeRepository.findAll();
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         WeeklySummaryDto overall = new WeeklySummaryDto();
         List<WeeklyEmployeeSummaryDto> list = new ArrayList<>();
 
@@ -832,7 +944,11 @@ public class AttendanceServiceImpl implements AttendanceService {
                     .stream().map(this::mapToTimelineDto).toList();
         }
 
+<<<<<<< HEAD
         return employeeRepository.findAllByIsActiveTrue().stream()
+=======
+        return employeeRepository.findAll().stream()
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 .flatMap(emp -> attendanceRepository.findWeeklyAttendance(emp.getId(), weekStart, end).stream())
                 .map(this::mapToTimelineDto)
                 .toList();
@@ -859,6 +975,7 @@ public class AttendanceServiceImpl implements AttendanceService {
                 weekStart.plusDays(6));
     }
 
+<<<<<<< HEAD
 
     @Override
     public AttendanceResponseDto forceCheckout(UUID employeeId) {
@@ -889,6 +1006,8 @@ public class AttendanceServiceImpl implements AttendanceService {
         return DtoMapper.toDto(attendance);
     }
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @Override
     public void autoCheckoutEndOfDay() {
         LocalDate today = LocalDate.now();
@@ -896,8 +1015,18 @@ public class AttendanceServiceImpl implements AttendanceService {
         // Get all check-ins without checkout
         List<Attendance> records = attendanceRepository.findByDateAndCheckedInWithoutCheckout(today);
 
+<<<<<<< HEAD
         for (Attendance attendance : records) {
             attendance.setCheckOutTime(Instant.now());
+=======
+        Instant autoCheckoutTime = LocalDateTime
+                .of(today, LocalTime.of(23, 59))
+                .atZone(ZoneId.systemDefault())
+                .toInstant();
+
+        for (Attendance attendance : records) {
+            attendance.setCheckOutTime(autoCheckoutTime);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
             Employee emp = attendance.getEmployee();
 
@@ -907,8 +1036,12 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             calculateFinalAttendance(attendance);
 
+<<<<<<< HEAD
             if (attendance.getStatus() == null
                     || attendance.getStatus() == Attendance.AttendanceStatus.ONLINE) {
+=======
+            if (attendance.getStatus() == null) {
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 long workedMinutes = attendance.getTotalMinutes() != null ? attendance.getTotalMinutes() : 0;
                 attendance.setStatus(workedMinutes < 240
                         ? Attendance.AttendanceStatus.HALF_DAY
@@ -916,12 +1049,16 @@ public class AttendanceServiceImpl implements AttendanceService {
             }
 
             attendanceRepository.save(attendance);
+<<<<<<< HEAD
             auditLogService.log("AUTO_CHECK_OUT", "ATTENDANCE", buildAttendanceAuditDetails("was auto checked out", attendance));
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         }
 
         log.info("Auto checkout completed for {} records at end of day", records.size());
     }
 
+<<<<<<< HEAD
     @Override
     public void notifyPendingCheckoutEmployees() {
 
@@ -979,12 +1116,15 @@ public class AttendanceServiceImpl implements AttendanceService {
 
     }
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     private WeeklySummaryDto calculateWeeklySummary(UUID employeeId, LocalDate start, LocalDate end) {
 
         Employee emp = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         if (!isEmployeeEligible(emp, start)) {
+<<<<<<< HEAD
             return WeeklySummaryDto.builder()
                     .present(0)
                     .absent(0)
@@ -1028,10 +1168,38 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             if (isHoliday) {
                 holidays++;
+=======
+            return new WeeklySummaryDto(0, 0, 0, 0, 0);
+        }
+
+        List<Attendance> records = attendanceRepository.findWeeklyAttendance(employeeId, start, end);
+
+        int present = 0, halfDay = 0, leave = 0, weekend = 0, holiday = 0;
+
+        Map<LocalDate, Attendance> map = records.stream().collect(Collectors.toMap(
+                Attendance::getDate,
+                a -> a,
+                (a1, a2) -> a1));
+        Set<LocalDate> holidayDates = holidayRepository.findHolidayDatesBetween(start, end);
+
+        for (int i = 0; i < 7; i++) {
+            LocalDate date = start.plusDays(i);
+            DayOfWeek day = date.getDayOfWeek();
+            boolean isHoliday = holidayDates.contains(date);
+
+            if (emp.getResignationDate() != null &&
+                    date.isAfter(emp.getResignationDate())) {
+                continue;
+            }
+
+            if (isHoliday) {
+                holiday++;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 continue;
             }
 
             if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
+<<<<<<< HEAD
                 weekends++;
                 continue;
             }
@@ -1092,18 +1260,65 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .workingDays(workingDays)
                 .payableDays(payableDays)
                 .build();
+=======
+                weekend++;
+                continue;
+            }
+
+            Attendance a = map.get(date);
+            if (a == null) {
+                leave++;
+            } else if (a.getCheckInTime() != null && a.getStatus() == null) {
+                a.setStatus(Attendance.AttendanceStatus.ONLINE);
+                present++;
+            } else {
+                switch (a.getStatus()) {
+                    case PRESENT:
+                        present++;
+                        break;
+                    case HALF_DAY:
+                        halfDay++;
+                        break;
+                    case ON_LEAVE:
+                        leave++;
+                        break;
+                    case ONLINE:
+                        present++;
+                        break;
+                    case LATE:
+                        present++;
+                        break;
+                    case HOLIDAY:
+                        holiday++;
+                        break;
+                }
+            }
+
+        }
+
+        return new WeeklySummaryDto(
+                present,
+                halfDay,
+                leave,
+                weekend,
+                present + halfDay);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     private MonthlySummaryDto calculateMonthlySummary(UUID employeeId, int year, int month) {
 
         LocalDate start = LocalDate.of(year, month, 1);
         LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+<<<<<<< HEAD
         LocalDate today = LocalDate.now();
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         Employee emp = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
         if (!emp.getIsActive()) {
+<<<<<<< HEAD
             return MonthlySummaryDto.builder()
                     .present(0)
                     .absent(0)
@@ -1150,10 +1365,38 @@ public class AttendanceServiceImpl implements AttendanceService {
 
             if (isHoliday) {
                 holidays++;
+=======
+            return new MonthlySummaryDto(0, 0, 0, 0, 0);
+        }
+
+        List<Attendance> records = attendanceRepository.findWeeklyAttendance(employeeId, start, end);
+
+        int present = 0, halfDay = 0, leave = 0, weekend = 0, holiday = 0;
+
+        Map<LocalDate, Attendance> map = records.stream().collect(Collectors.toMap(
+                Attendance::getDate,
+                a -> a,
+                (a1, a2) -> a1));
+        Set<LocalDate> holidayDates = holidayRepository.findHolidayDatesBetween(start, end);
+
+        for (LocalDate date = start; !date.isAfter(end); date = date.plusDays(1)) {
+
+            DayOfWeek day = date.getDayOfWeek();
+            boolean isHoliday = holidayDates.contains(date);
+
+            if (emp.getResignationDate() != null &&
+                    date.isAfter(emp.getResignationDate())) {
+                continue;
+            }
+
+            if (isHoliday) {
+                holiday++;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 continue;
             }
 
             if (day == DayOfWeek.SATURDAY || day == DayOfWeek.SUNDAY) {
+<<<<<<< HEAD
                 weekends++;
                 continue;
             }
@@ -1214,6 +1457,50 @@ public class AttendanceServiceImpl implements AttendanceService {
                 .workingDays(workingDays)
                 .payableDays(payableDays)
                 .build();
+=======
+                weekend++;
+                continue;
+            }
+
+            Attendance a = map.get(date);
+            if (a == null) {
+                leave++;
+            } else if (a.getCheckInTime() != null && a.getStatus() == null) {
+
+                a.setStatus(Attendance.AttendanceStatus.ONLINE);
+                present++;
+            } else {
+                switch (a.getStatus()) {
+                    case PRESENT:
+                        present++;
+                        break;
+                    case HALF_DAY:
+                        halfDay++;
+                        break;
+                    case ON_LEAVE:
+                        leave++;
+                        break;
+                    case ONLINE:
+                        present++;
+                        break;
+                    case LATE:
+                        present++;
+                        break;
+                    case HOLIDAY:
+                        holiday++;
+                        break;
+                }
+            }
+
+        }
+
+        return new MonthlySummaryDto(
+                present,
+                halfDay,
+                leave,
+                weekend,
+                present + halfDay);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     private User getLoggedInUser() {
@@ -1253,9 +1540,13 @@ public class AttendanceServiceImpl implements AttendanceService {
                 a.getDate(),
                 checkIn,
                 checkOut,
+<<<<<<< HEAD
                 a.getStatus() != null
                         ? a.getStatus().name()
                         : Attendance.AttendanceStatus.ABSENT.name(),
+=======
+                a.getStatus().name(),
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 a.getTotalMinutes() != null ? a.getTotalMinutes().intValue() : 0,
                 a.getOvertimeMinutes() != null ? a.getOvertimeMinutes().intValue() : 0,
                 isLate(a),
@@ -1274,6 +1565,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         return true;
     }
 
+<<<<<<< HEAD
     private String buildAttendanceAuditDetails(String action, Attendance attendance) {
         return buildAttendanceAuditDetails(
                 action,
@@ -1612,4 +1904,6 @@ public class AttendanceServiceImpl implements AttendanceService {
 
         sendNotification(employee, "Monthly Attendance Added");
     }
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

@@ -21,13 +21,19 @@ public class EmployeeResponseDto {
     private String designation;
     private String email;
     private String phone;
+<<<<<<< HEAD
     private String gender;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     private String address;
     private String avatar;
     private LocalDate joiningDate;
     private LocalDate dateOfBirth;
+<<<<<<< HEAD
     private LocalDate resignationDate;
     private String resignationReason;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     private String departmentName;
     private Boolean isActive;
 }

@@ -22,7 +22,11 @@ public class Department {
     private UUID id;
     private String name;
 
+<<<<<<< HEAD
     @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+=======
+    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL)
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @JsonManagedReference
     private List<Employee> employees;
 

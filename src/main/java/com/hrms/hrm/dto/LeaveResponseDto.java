@@ -21,12 +21,19 @@ public class LeaveResponseDto {
     private LocalDate startDate;
     private LocalDate endDate;
     private String leaveType;
+<<<<<<< HEAD
     private double  days;
+=======
+    private int days;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     private String status;
     private String reason;
     private String managerComment;
     private LocalDate appliedOn;
     private LocalDate actionOn;
+<<<<<<< HEAD
     private String actionByName;
     private String halfDayType;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

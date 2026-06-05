@@ -1,18 +1,26 @@
 package com.hrms.hrm.payroll.service.impl;
 
+<<<<<<< HEAD
 import java.io.File;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Objects;
+<<<<<<< HEAD
 import java.util.Optional;
 import java.util.UUID;
 
 import com.hrms.hrm.repository.*;
 import com.hrms.hrm.service.FileStorageService;
 import com.hrms.hrm.util.FileUtils;
+=======
+import java.util.UUID;
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -27,7 +35,10 @@ import com.hrms.hrm.model.Leave;
 import com.hrms.hrm.model.User;
 import com.hrms.hrm.payroll.config.MonthlyPayslipPdfGenerator;
 import com.hrms.hrm.payroll.dto.DashboardStats;
+<<<<<<< HEAD
 import com.hrms.hrm.payroll.dto.DeductionSummaryDTO;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.payroll.dto.PayrollDashboardResponse;
 import com.hrms.hrm.payroll.dto.PayrollHistoryResponseDto;
 import com.hrms.hrm.payroll.dto.PieChartDTO;
@@ -43,11 +54,21 @@ import com.hrms.hrm.payroll.repository.PayrollRepository;
 import com.hrms.hrm.payroll.repository.PayslipRepository;
 import com.hrms.hrm.payroll.repository.SalaryStructureRepository;
 import com.hrms.hrm.payroll.service.PayrollService;
+<<<<<<< HEAD
+=======
+import com.hrms.hrm.repository.AttendanceRepository;
+import com.hrms.hrm.repository.EmployeeRepository;
+import com.hrms.hrm.repository.LeaveRepository;
+import com.hrms.hrm.repository.UserRepository;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+<<<<<<< HEAD
 import org.springframework.web.multipart.MultipartFile;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
 @Service
 @RequiredArgsConstructor
@@ -64,11 +85,16 @@ public class PayrollServiceImpl implements PayrollService {
         private final MonthlyPayslipPdfGenerator payslipPdfGenerator;
         private final EmployeeRepository employeeRepository;
         private final UserRepository userRepository;
+<<<<<<< HEAD
         private final EmailService emailService;
         private final FileStorageService fileStorageService;
         private final HolidayRepository holidayRepository;
 
         // private static final int WORKING_DAYS = 22;
+=======
+
+        private static final int WORKING_DAYS = 22;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         @Override
         public Payroll generatePayroll(UUID employeeId, int month, int year) {
@@ -92,12 +118,21 @@ public class PayrollServiceImpl implements PayrollService {
 
                 int presentDays = attendanceRepository.countPresentDays(employeeId, month, year);
 
+<<<<<<< HEAD
                 int paidLeaveDays = leaveRepository.sumLeaveDaysByTypes(
                         employeeId,
                         List.of(Leave.LeaveType.PAID, Leave.LeaveType.SICK,Leave.LeaveType.CASUAL),
                         Leave.LeaveStatus.APPROVED,
                         monthStart,
                         monthEnd);
+=======
+                int paidLeaveDays = leaveRepository.sumLeaveDays(
+                                employeeId,
+                                Leave.LeaveType.PAID,
+                                Leave.LeaveStatus.APPROVED,
+                                monthStart,
+                                monthEnd);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 int unpaidLeaveDays = leaveRepository.sumLeaveDays(
                                 employeeId,
@@ -106,16 +141,21 @@ public class PayrollServiceImpl implements PayrollService {
                                 monthStart,
                                 monthEnd);
 
+<<<<<<< HEAD
                 int weekendDays = calculateWeekendDays(monthStart, monthEnd);
 
                 int holidayDays = holidayRepository.countHolidaysBetween(monthStart, monthEnd);
 
                 int paidDays = presentDays + paidLeaveDays + weekendDays + holidayDays;
+=======
+                int paidDays = presentDays + paidLeaveDays;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 if (paidDays <= 0) {
                         throw new PayrollException("Payroll cannot be generated when Paid Days is 0");
                 }
 
+<<<<<<< HEAD
                 // int totalWorkingDaysInMonth = WORKING_DAYS;
 
                 // int totalWorkingDaysInMonth = monthStart.lengthOfMonth();
@@ -127,6 +167,11 @@ public class PayrollServiceImpl implements PayrollService {
                 }
 
                 int lopDays = totalWorkingDaysInMonth - paidDays;
+=======
+                int totalWorkingDaysInMonth = monthStart.lengthOfMonth();
+
+                int lopDays = Math.max(0, totalWorkingDaysInMonth - paidDays);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 if (lopDays < 0) {
                         lopDays = 0;
@@ -134,6 +179,11 @@ public class PayrollServiceImpl implements PayrollService {
 
                 /* ================= SALARY ================= */
 
+<<<<<<< HEAD
+=======
+                /* ================= SALARY ================= */
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 // 1. Monthly gross
                 BigDecimal monthlyGross = salary.getBasic()
                                 .add(salary.getHra())
@@ -143,6 +193,7 @@ public class PayrollServiceImpl implements PayrollService {
                 BigDecimal perDaySalary = monthlyGross
                                 .divide(BigDecimal.valueOf(totalWorkingDaysInMonth), 4, RoundingMode.HALF_UP);
 
+<<<<<<< HEAD
                 // 9. LOP amount (for display only)
                 BigDecimal lopAmount = perDaySalary
                                 .multiply(BigDecimal.valueOf(lopDays))
@@ -151,6 +202,11 @@ public class PayrollServiceImpl implements PayrollService {
                 // 3. Earned gross (based on paid days)
                 BigDecimal earnedGross = monthlyGross
                                 .subtract(lopAmount)
+=======
+                // 3. Earned gross (based on paid days)
+                BigDecimal earnedGross = perDaySalary
+                                .multiply(BigDecimal.valueOf(paidDays))
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                                 .setScale(2, RoundingMode.HALF_UP);
 
                 // 4. Earned BASIC for PF
@@ -163,6 +219,7 @@ public class PayrollServiceImpl implements PayrollService {
 
                 // 5. PF
                 BigDecimal pf = BigDecimal.ZERO;
+<<<<<<< HEAD
 
                 BigDecimal taxPercent = salary.getTaxPercent().max(BigDecimal.ZERO);
                 BigDecimal pfPercent = salary.getPfPercent().max(BigDecimal.ZERO);
@@ -170,12 +227,21 @@ public class PayrollServiceImpl implements PayrollService {
                 if (salary.getPfPercent().compareTo(BigDecimal.ZERO) > 0) {
                         pf = earnedBasic
                                         .multiply(pfPercent)
+=======
+                if (salary.getPfPercent().compareTo(BigDecimal.ZERO) > 0) {
+                        pf = earnedBasic
+                                        .multiply(salary.getPfPercent())
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                                         .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
                 }
 
                 // 6. Tax
                 BigDecimal tax = earnedGross
+<<<<<<< HEAD
                                 .multiply(taxPercent)
+=======
+                                .multiply(salary.getTaxPercent())
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                                 .divide(BigDecimal.valueOf(100), 2, RoundingMode.HALF_UP);
 
                 // 7. Total deductions (NO LOP HERE)
@@ -186,6 +252,12 @@ public class PayrollServiceImpl implements PayrollService {
                                 .subtract(totalDeductions)
                                 .setScale(2, RoundingMode.HALF_UP);
 
+<<<<<<< HEAD
+=======
+                // 9. LOP amount (for display only)
+                BigDecimal lopAmount = monthlyGross.subtract(earnedGross);
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 /* ================= PAYROLL ENTITY ================= */
 
                 Payroll payroll = new Payroll();
@@ -195,9 +267,14 @@ public class PayrollServiceImpl implements PayrollService {
                 payroll.setPayPeriodStart(monthStart);
                 payroll.setPayPeriodEnd(monthEnd);
 
+<<<<<<< HEAD
                 payroll.setTotalWorkingDays(totalWorkingDaysInMonth);
                 payroll.setWorkingDays(paidDays);
                 payroll.setLopDays(lopDays);
+=======
+                payroll.setTotalWorkingDays(WORKING_DAYS);
+                payroll.setWorkingDays(presentDays + paidLeaveDays);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 payroll.setPresentDays(presentDays);
                 payroll.setPaidLeaveDays(paidLeaveDays);
                 payroll.setUnpaidLeaveDays(unpaidLeaveDays);
@@ -248,6 +325,7 @@ public class PayrollServiceImpl implements PayrollService {
                 List<PayrollDeduction> deductions = payrollDeductionRepository.findByPayrollId(payroll.getId());
 
                 try {
+<<<<<<< HEAD
 
                         BigDecimal basicYtd = payrollRepository.getBasicYTD(employeeId, year, month);
                         BigDecimal hraYtd = payrollRepository.getHraYTD(employeeId, year, month);
@@ -278,6 +356,17 @@ public class PayrollServiceImpl implements PayrollService {
                 } catch (Exception e) {
                         log.error("Payslip generation failed for employee {} month {} year {}",
                                 employeeId, month, year, e);
+=======
+                        String pdfPath = payslipPdfGenerator.generatePayslip(
+                                        payroll, salary, deductions);
+
+                        PaySlip slip = new PaySlip();
+                        slip.setPayroll(payroll);
+                        slip.setPdfUrl(pdfPath);
+                        payslipRepository.save(slip);
+
+                } catch (Exception e) {
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                         throw new PayslipGenerationException("Payslip PDF generation failed", e);
                 }
 
@@ -305,6 +394,7 @@ public class PayrollServiceImpl implements PayrollService {
                                                         "Employee not found with id: " + payroll.getEmployeeId()));
 
                         return PayrollHistoryResponseDto.builder()
+<<<<<<< HEAD
                                 .payrollId(payroll.getId())
                                 .employeeId(payroll.getEmployeeId())
                                 .month(payroll.getMonth())
@@ -327,6 +417,16 @@ public class PayrollServiceImpl implements PayrollService {
                                 .department(employee.getDepartment().getName())
                                 .designation(employee.getDesignation())
                                 .build();
+=======
+                                        .payroll(payroll)
+                                        .firstName(employee.getFirstName())
+                                        .lastName(employee.getLastName())
+                                        .email(employee.getEmail())
+                                        .employeeCode(employee.getEmployeeId())
+                                        .department(employee.getDepartment().getName())
+                                        .designation(employee.getDesignation())
+                                        .build();
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 });
         }
 
@@ -478,6 +578,7 @@ public class PayrollServiceImpl implements PayrollService {
 
         }
 
+<<<<<<< HEAD
 
         @Override
         public void deletePayroll(UUID payrollId) {
@@ -576,4 +677,6 @@ public class PayrollServiceImpl implements PayrollService {
                 return weekends;
         }
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

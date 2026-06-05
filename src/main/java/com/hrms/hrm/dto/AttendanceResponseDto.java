@@ -26,6 +26,9 @@ public class AttendanceResponseDto {
     private String lastName;
     private String employeeCode;
     private String workMode;
+<<<<<<< HEAD
     private Boolean late;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
 }

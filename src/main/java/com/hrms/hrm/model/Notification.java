@@ -57,19 +57,28 @@ public class Notification {
     @Column(name = "created_date", nullable = false, updatable = false)
     private LocalDateTime createdDate;
 
+<<<<<<< HEAD
     private String clickAction;
 
     public enum NotificationType {
         TASK,
         CHAT,
+=======
+    public enum NotificationType {
+        TASK,
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         EOD,
         LEAVE,
         ATTENDANCE,
         INFO,
         WARNING,
+<<<<<<< HEAD
         ALERT,
         BIRTHDAY,
         ANNOUNCEMENT
+=======
+        ALERT
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }
 
     public enum TargetRole {

@@ -32,6 +32,7 @@ public class WfhPolicyController {
         return ResponseEntity.ok("WFH enabled for employee");
     }
 
+<<<<<<< HEAD
     // Disable WFH for SPECIFIC employee
     @PostMapping("/disable/{employeeId}")
     public ResponseEntity<?> disableEmployeeWFH(@PathVariable UUID employeeId) {
@@ -46,6 +47,8 @@ public class WfhPolicyController {
         return ResponseEntity.ok(status);
     }
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     // Disable ALL WFH
     @PostMapping("/disable")
     public ResponseEntity<?> disableWFH() {

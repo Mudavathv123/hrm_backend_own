@@ -1,6 +1,7 @@
 package com.hrms.hrm.controller;
 
 import java.util.List;
+<<<<<<< HEAD
 import java.util.UUID;
 
 import org.springframework.data.domain.Sort;
@@ -10,6 +11,18 @@ import org.springframework.web.bind.annotation.*;
 
 import com.hrms.hrm.error.HolidayAlreadyExistsException;
 import com.hrms.hrm.error.ResourceNotFoundException;
+=======
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.hrms.hrm.error.HolidayAlreadyExistsException;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.model.Holiday;
 import com.hrms.hrm.repository.HolidayRepository;
 
@@ -25,6 +38,7 @@ public class HolidayController {
 
     @PostMapping
     public ResponseEntity<Holiday> addHoliday(@RequestBody Holiday holiday) {
+<<<<<<< HEAD
         if (holidayRepository.existsByDate(holiday.getDate())) {
             throw new HolidayAlreadyExistsException("Holiday already exists for this date");
         }
@@ -72,3 +86,19 @@ public class HolidayController {
         return ResponseEntity.ok("Holiday deleted successfully");
     }
 }
+=======
+
+        if (holidayRepository.existsByDate(holiday.getDate())) {
+            throw new HolidayAlreadyExistsException("Holiday already exists for this date");
+        }
+
+        return ResponseEntity.ok(
+                holidayRepository.save(holiday));
+    }
+
+    @GetMapping
+    public List<Holiday> getAllHolidays() {
+        return holidayRepository.findAll();
+    }
+}
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817

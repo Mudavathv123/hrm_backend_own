@@ -1,9 +1,15 @@
 package com.hrms.hrm.service;
 
+<<<<<<< HEAD
 import com.hrms.hrm.dto.*;
 import com.hrms.hrm.model.TaskComment;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
+=======
+import com.hrms.hrm.dto.TaskRequestDto;
+import com.hrms.hrm.dto.TaskResponseDto;
+import com.hrms.hrm.dto.TaskStatusUpdateDto;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
 import java.util.List;
 import java.util.UUID;
@@ -22,6 +28,7 @@ public interface TaskService {
 
     void deleteTask(UUID taskId);
 
+<<<<<<< HEAD
     ResponseEntity<Resource> downloadAttachment(UUID attachmentId);
 
     List<TaskCommentResponseDto> getTaskComments(UUID taskId);
@@ -34,4 +41,6 @@ public interface TaskService {
 
     ReactionDto addReaction(UUID commentId, ReactionRequestDto request);
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

@@ -25,7 +25,10 @@ public class TaskResponseDto {
     private String employeeCode;
     private String assignedToEmployeeName;
     private LocalDate startDate;
+<<<<<<< HEAD
     private String projectName;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
      private List<FileAttachmentDto> attachments;
 

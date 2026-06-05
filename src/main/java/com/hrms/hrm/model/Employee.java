@@ -40,7 +40,11 @@ public class Employee {
 
     private String designation;
 
+<<<<<<< HEAD
     private String gender;
+=======
+    private Double salary;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
     private LocalDate joiningDate;
 
@@ -78,10 +82,15 @@ public class Employee {
     private List<Notification> sentNotifications;
 
     @OneToOne(mappedBy = "employee", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+<<<<<<< HEAD
     @JsonManagedReference
     private EmployeeBankDetails bankDetails;
 
     @ManyToMany(mappedBy = "assignedEmployees")
     @JsonIgnore
     private java.util.List<Project> assignedProjects;
+=======
+    private EmployeeBankDetails bankDetails;
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

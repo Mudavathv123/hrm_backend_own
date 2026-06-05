@@ -1,6 +1,9 @@
 package com.hrms.hrm.service.impl;
 
+<<<<<<< HEAD
 import com.hrms.hrm.dto.BirthdayDto;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.dto.EmployeeRequestDto;
 import com.hrms.hrm.dto.EmployeeResponseDto;
 import com.hrms.hrm.dto.NotificationRequestDto;
@@ -8,7 +11,10 @@ import com.hrms.hrm.error.EmployeeAlreadyExistException;
 import com.hrms.hrm.error.FileUploadException;
 import com.hrms.hrm.error.InactiveEmployeeException;
 import com.hrms.hrm.error.ResourceNotFoundException;
+<<<<<<< HEAD
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.model.Department;
 import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.User;
@@ -17,11 +23,17 @@ import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.EmployeeService;
 import com.hrms.hrm.service.NotificationService;
+<<<<<<< HEAD
 import com.hrms.hrm.service.AuditLogService;
 import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+=======
+import com.hrms.hrm.util.DtoMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
@@ -33,8 +45,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+<<<<<<< HEAD
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import java.util.List;
 import java.util.UUID;
 
@@ -49,17 +64,22 @@ import javax.imageio.ImageIO;
 @Slf4j
 public class EmployeeServiceImpl implements EmployeeService {
 
+<<<<<<< HEAD
     @Autowired(required = false)
     private S3Client s3Client;
 
     @Value("${aws.use-s3:}")
     private boolean useS3;
+=======
+    private final S3Client s3Client;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
     private final EmployeeRepository employeeRepository;
     private final NotificationService notificationService;
     private final DepartmentRepository departmentRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
+<<<<<<< HEAD
     private final AuditLogService auditLogService;
 
 
@@ -74,6 +94,16 @@ public class EmployeeServiceImpl implements EmployeeService {
 
 
         return employeeRepository.findAllByIsActiveTrue().stream()
+=======
+
+    @Value("${aws.s3.bucket}")
+    private String bucketName;
+
+    @Override
+    public List<EmployeeResponseDto> getAllEmployees() {
+        return employeeRepository.findAll().stream()
+                .filter(Employee::getIsActive)
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 .map(DtoMapper::toDto)
                 .toList();
     }
@@ -121,7 +151,10 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         userRepository.save(user);
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         try {
             notificationService.sendNotification(
                     NotificationRequestDto.builder()
@@ -133,15 +166,21 @@ public class EmployeeServiceImpl implements EmployeeService {
                             .senderId(null)
                             .receiverId(null)
                             .targetRole("ROLE_ADMIN")
+<<<<<<< HEAD
                             .clickAction("/employees")
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                             .build());
             log.info("Notification sent for new employee: {}", employee.getEmail());
         } catch (Exception e) {
             log.error("Failed to send notification for new employee {}: {}", employee.getEmail(), e.getMessage(), e);
         }
 
+<<<<<<< HEAD
         auditLogService.log("CREATE", "EMPLOYEES", "Added new employee: " + employee.getFirstName() + " " + employee.getLastName() + " (Code: " + employee.getEmployeeId() + ")");
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         return DtoMapper.toDto(employee);
     }
 
@@ -175,8 +214,13 @@ public class EmployeeServiceImpl implements EmployeeService {
             employee.setPhone(request.getPhone());
         if (request.getDesignation() != null)
             employee.setDesignation(request.getDesignation());
+<<<<<<< HEAD
         if (request.getGender() != null)
             employee.setGender(request.getGender());
+=======
+        if (request.getSalary() != null)
+            employee.setSalary(request.getSalary());
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         if (request.getJoiningDate() != null)
             employee.setJoiningDate(request.getJoiningDate());
         if (request.getDateOfBirth() != null)
@@ -224,7 +268,10 @@ public class EmployeeServiceImpl implements EmployeeService {
                             .senderId(null)
                             .receiverId(null)
                             .targetRole("ROLE_ADMIN")
+<<<<<<< HEAD
                             .clickAction("/employees")
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                             .build());
             log.info("Notification sent for updated employee: {}", employee.getEmail());
         } catch (Exception e) {
@@ -232,8 +279,11 @@ public class EmployeeServiceImpl implements EmployeeService {
                     e);
         }
 
+<<<<<<< HEAD
         auditLogService.log("UPDATE", "EMPLOYEES", "Updated employee details for: " + employee.getFirstName() + " " + employee.getLastName() + " (Code: " + employee.getEmployeeId() + ")");
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         return DtoMapper.toDto(employee);
     }
 
@@ -273,14 +323,20 @@ public class EmployeeServiceImpl implements EmployeeService {
                             .senderId(null)
                             .receiverId(null)
                             .targetRole("ROLE_ADMIN")
+<<<<<<< HEAD
                             .clickAction("/employees")
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                             .build());
         } catch (Exception e) {
             log.error("Notification failed for employee deactivation {}", employee.getEmail(), e);
         }
 
+<<<<<<< HEAD
         auditLogService.log("DELETE", "EMPLOYEES", "Deactivated employee: " + employee.getFirstName() + " " + employee.getLastName() + " (Code: " + employee.getEmployeeId() + ")");
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         return null;
     }
 
@@ -302,12 +358,18 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeResponseDto uploadAvatar(String employeeId, MultipartFile file) {
 
         Employee employee = employeeRepository.findById(UUID.fromString(employeeId))
+<<<<<<< HEAD
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id " + employeeId));
+=======
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Employee not found with id " + employeeId));
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         if (!employee.getIsActive()) {
             throw new InactiveEmployeeException("Inactive employee cannot update avatar");
         }
 
+<<<<<<< HEAD
         validateImage(file);
 
         String oldKey = null;
@@ -327,6 +389,38 @@ public class EmployeeServiceImpl implements EmployeeService {
             if (originalImage == null) {
                 throw new FileUploadException("Invalid image file");
             }
+=======
+        if (file == null || file.isEmpty()) {
+            throw new FileUploadException("Uploaded file is empty");
+        }
+
+        final String oldKey;
+
+        if (employee.getAvatar() != null && !employee.getAvatar().isBlank()) {
+            oldKey = employee.getAvatar()
+                    .replace("https://d1ujpx8cjlbvx.cloudfront.net/", "");
+        } else {
+            oldKey = null;
+        }
+
+        try {
+            String extension = "";
+            String originalName = file.getOriginalFilename();
+            if (originalName != null && originalName.contains(".")) {
+                extension = originalName.substring(originalName.lastIndexOf("."));
+            }
+
+            String key = "avatars/" + employeeId + "-" + System.currentTimeMillis() + ".jpg";
+
+            PutObjectRequest putObjectRequest = PutObjectRequest.builder()
+                    .bucket(bucketName)
+                    .key(key)
+                    .contentType("image/jpeg")
+                    .cacheControl("public, max-age=31536000, immutable")
+                    .build();
+
+            BufferedImage originalImage = ImageIO.read(file.getInputStream());
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
             BufferedImage resizedImage = new BufferedImage(400, 400, BufferedImage.TYPE_INT_RGB);
             Graphics2D g = resizedImage.createGraphics();
@@ -337,6 +431,7 @@ public class EmployeeServiceImpl implements EmployeeService {
             ByteArrayOutputStream os = new ByteArrayOutputStream();
             ImageIO.write(resizedImage, "jpg", os);
 
+<<<<<<< HEAD
             PutObjectRequest putRequest = PutObjectRequest.builder()
                     .bucket(bucketName)
                     .key(key)
@@ -374,10 +469,31 @@ public class EmployeeServiceImpl implements EmployeeService {
         } catch (Exception e) {
             log.error("Avatar upload failed for employee {}", employee.getEmail(), e);
             throw new FileUploadException("Failed to upload avatar", e);
+=======
+            byte[] imageBytes = os.toByteArray();
+
+            s3Client.putObject(
+                    putObjectRequest,
+                    RequestBody.fromBytes(imageBytes));
+
+            String cloudFrontUrl = "https://d1ujpx8cjlbvx.cloudfront.net/" + key;
+            employee.setAvatar(cloudFrontUrl);
+            employeeRepository.save(employee);
+
+            if (oldKey != null && !oldKey.isBlank()) {
+                s3Client.deleteObject(builder -> builder.bucket(bucketName).key(oldKey).build());
+            }
+
+            return DtoMapper.toDto(employee);
+
+        } catch (Exception e) {
+            throw new FileUploadException("Failed to upload avatar to S3", e);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         }
     }
 
     @Override
+<<<<<<< HEAD
     public EmployeeResponseDto deleteAvatar(String employeeId) {
         Employee employee = employeeRepository.findById(UUID.fromString(employeeId))
                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found with id " + employeeId));
@@ -408,6 +524,8 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     public List<EmployeeResponseDto> getActiveEmployees() {
         return employeeRepository.findAllByIsActiveTrue()
                 .stream()
@@ -425,6 +543,7 @@ public class EmployeeServiceImpl implements EmployeeService {
                 .toList();
     }
 
+<<<<<<< HEAD
     @Override
     public List<EmployeeResponseDto> getBirthdaysByMonth(Integer month) {
 
@@ -536,4 +655,6 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         return filename.substring(filename.lastIndexOf("."));
     }
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

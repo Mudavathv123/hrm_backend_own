@@ -1,6 +1,9 @@
 package com.hrms.hrm.repository;
 
+<<<<<<< HEAD
 import com.hrms.hrm.model.Holiday;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.model.Leave;
 import com.hrms.hrm.model.Leave.LeaveStatus;
 import com.hrms.hrm.model.Leave.LeaveType;
@@ -18,6 +21,7 @@ import java.util.UUID;
 @Repository
 public interface LeaveRepository extends JpaRepository<Leave, UUID> {
 
+<<<<<<< HEAD
   // JOIN FETCH employee so all leave rows + their employees load in one query
   @Query("SELECT l FROM Leave l JOIN FETCH l.employee WHERE l.employee.id = :employeeId " +
          "ORDER BY l.appliedOn DESC")
@@ -29,6 +33,11 @@ public interface LeaveRepository extends JpaRepository<Leave, UUID> {
          "ORDER BY l.appliedOn DESC")
   List<Leave> findByStatus(@Param("status") Leave.LeaveStatus status,
                            org.springframework.data.domain.Sort sort);
+=======
+  List<Leave> findByEmployeeId(UUID employeeId, org.springframework.data.domain.Sort sort);
+
+  List<Leave> findByStatus(Leave.LeaveStatus status, org.springframework.data.domain.Sort sort);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
   List<Leave> findByEmployeeIdAndStatus(UUID employeeId, LeaveStatus status);
 
@@ -64,6 +73,7 @@ public interface LeaveRepository extends JpaRepository<Leave, UUID> {
       LocalDate startDate,
       LocalDate endDate);
 
+<<<<<<< HEAD
   @Query("""
 SELECT COALESCE(SUM(l.days),0)
 FROM Leave l
@@ -121,4 +131,6 @@ AND l.endDate >= :startDate
                                                        @Param("leaveId") UUID leaveId);
 
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }

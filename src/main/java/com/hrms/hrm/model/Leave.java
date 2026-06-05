@@ -6,7 +6,10 @@
     import lombok.Data;
     import lombok.NoArgsConstructor;
 
+<<<<<<< HEAD
     import java.time.DayOfWeek;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     import java.time.LocalDate;
     import java.util.UUID;
 
@@ -52,6 +55,7 @@
         private LocalDate actionOn;
 
         @Column(nullable = false)
+<<<<<<< HEAD
         private double  days;
 
         @Column(name = "is_half_day")
@@ -72,6 +76,9 @@
             MORNING,
             AFTERNOON
         }
+=======
+        private int days;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         public enum LeaveType {
             SICK,
@@ -91,6 +98,7 @@
             CANCELLED
         }
 
+<<<<<<< HEAD
         private int calculateWorkingDays(LocalDate start, LocalDate end) {
 
             int count = 0;
@@ -115,4 +123,13 @@
 //                this.days = calculateWorkingDays(startDate, endDate);
 //            }
 //        }
+=======
+        @PrePersist
+        @PreUpdate
+        public void calculateDays() {
+            if(startDate != null && endDate !=null) {
+                this.days = (int) (endDate.toEpochDay() - startDate.toEpochDay() + 1);
+            }
+        }
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     }

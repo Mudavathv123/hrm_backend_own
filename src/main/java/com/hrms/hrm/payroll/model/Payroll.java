@@ -82,9 +82,12 @@ public class Payroll {
     @Column(name = "net_salary", precision = 12, scale = 2)
     private BigDecimal netSalary;
 
+<<<<<<< HEAD
     @Column(name = "lop_days", nullable = false)
     private int lopDays;
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     /* ===== Statutory & Bank Snapshot ===== */
 
     @Column(name = "pf_number")
@@ -112,7 +115,11 @@ public class Payroll {
 
     private LocalDateTime approvedAt;
 
+<<<<<<< HEAD
     @ManyToOne(fetch = FetchType.LAZY)
+=======
+    @ManyToOne
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @JoinColumn(name = "approved_by")
     private User approvedBy;
 

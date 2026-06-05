@@ -1,6 +1,9 @@
 package com.hrms.hrm.payroll.model;
 
+<<<<<<< HEAD
 import com.fasterxml.jackson.annotation.JsonBackReference;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.model.Employee;
 
 import jakarta.persistence.*;
@@ -28,6 +31,7 @@ public class EmployeeBankDetails {
     private String branch;
 
     @Column(unique = true)
+<<<<<<< HEAD
     private String uan;
 
     @Column(unique = true)
@@ -39,5 +43,13 @@ public class EmployeeBankDetails {
     @OneToOne
     @JoinColumn(name = "employee_id", nullable = false)
     @JsonBackReference
+=======
+    private String uan;  
+
+    @Column(unique = true)
+    private String pan;  
+    @OneToOne
+    @JoinColumn(name = "employee_id", nullable = false)
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     private Employee employee;
 }

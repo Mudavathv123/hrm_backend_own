@@ -8,7 +8,10 @@ import com.hrms.hrm.payroll.model.Payroll;
 import com.hrms.hrm.payroll.model.PayrollDeduction;
 import com.hrms.hrm.payroll.model.SalaryStructure;
 import com.hrms.hrm.repository.EmployeeRepository;
+<<<<<<< HEAD
 import com.hrms.hrm.service.FileStorageService;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.itextpdf.io.image.ImageData;
 import com.itextpdf.io.image.ImageDataFactory;
 import com.itextpdf.kernel.colors.ColorConstants;
@@ -16,6 +19,7 @@ import com.itextpdf.kernel.events.Event;
 import com.itextpdf.kernel.events.IEventHandler;
 import com.itextpdf.kernel.events.PdfDocumentEvent;
 import com.itextpdf.kernel.font.PdfFontFactory;
+<<<<<<< HEAD
 import com.itextpdf.kernel.geom.Rectangle;
 import com.itextpdf.kernel.pdf.*;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
@@ -25,6 +29,13 @@ import com.itextpdf.layout.Canvas;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.borders.Border;
 import com.itextpdf.layout.borders.SolidBorder;
+=======
+import com.itextpdf.kernel.pdf.*;
+import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
+import com.itextpdf.kernel.pdf.canvas.draw.SolidLine;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.borders.Border;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.itextpdf.layout.element.*;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
@@ -49,18 +60,25 @@ public class MonthlyPayslipPdfGenerator {
 
         private final EmployeeRepository employeeRepository;
 
+<<<<<<< HEAD
         private final FileStorageService fileStorageService;
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         private final NumberFormat currency = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
 
         // ================= MAIN METHOD =================
         public String generatePayslip(
                         Payroll payroll,
                         SalaryStructure salary,
+<<<<<<< HEAD
                         List<PayrollDeduction> deductions,
                         BigDecimal basicYtd,
                         BigDecimal hraYtd,
                         BigDecimal allowanceYtd) throws Exception {
+=======
+                        List<PayrollDeduction> deductions) throws Exception {
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 String fileName = "payslip_" + payroll.getEmployeeId() + "_"
                                 + payroll.getMonth() + "_" + payroll.getYear() + ".pdf";
@@ -68,6 +86,7 @@ public class MonthlyPayslipPdfGenerator {
                 Path path = Paths.get("uploads/payslips", fileName);
                 Files.createDirectories(path.getParent());
 
+<<<<<<< HEAD
                 Employee emp = employeeRepository.findById(payroll.getEmployeeId())
                                 .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
 
@@ -102,12 +121,16 @@ public class MonthlyPayslipPdfGenerator {
 
                 PdfWriter writer = new PdfWriter(path.toString(), writerProperties);
 
+=======
+                PdfWriter writer = new PdfWriter(path.toString());
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 PdfDocument pdf = new PdfDocument(writer);
                 Document document = new Document(pdf);
                 document.setMargins(25, 25, 35, 25);
 
                 pdf.addEventHandler(PdfDocumentEvent.END_PAGE, new FooterHandler());
 
+<<<<<<< HEAD
                 Image logo = loadLogo();
 
                 URL logoUrl = getClass().getClassLoader()
@@ -136,6 +159,17 @@ public class MonthlyPayslipPdfGenerator {
                         hraYtd,
                         allowanceYtd
                 );
+=======
+                Employee emp = employeeRepository.findById(payroll.getEmployeeId())
+                                .orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
+
+                Image logo = loadLogo();
+
+                addHeader(document, logo);
+                addPaySummary(document, emp, payroll);
+                addBankSection(document, emp);
+                addSalarySection(document, payroll, salary, deductions);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 document.close();
                 return path.toString();
@@ -192,6 +226,7 @@ public class MonthlyPayslipPdfGenerator {
 
                 document.add(new LineSeparator(new SolidLine()));
                 document.add(new Paragraph("\n"));
+<<<<<<< HEAD
                 document.add(
                         new Paragraph("Generated on : " +
                                 java.time.LocalDateTime.now()
@@ -203,6 +238,12 @@ public class MonthlyPayslipPdfGenerator {
 
         // ================= PAY SUMMARY =================
         private void addPaySummary(Document document, Employee emp, Payroll payroll, String payslipId) {
+=======
+        }
+
+        // ================= PAY SUMMARY =================
+        private void addPaySummary(Document document, Employee emp, Payroll payroll) {
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 document.add(new Paragraph("PAY SUMMARY")
                                 .setBold()
@@ -215,6 +256,7 @@ public class MonthlyPayslipPdfGenerator {
                 table.addCell(info("Employee ID", emp.getEmployeeId()));
 
                 table.addCell(info("Designation", emp.getDesignation()));
+<<<<<<< HEAD
                 String monthName = java.time.Month
                         .of(payroll.getMonth())
                         .getDisplayName(
@@ -222,15 +264,23 @@ public class MonthlyPayslipPdfGenerator {
                                 java.util.Locale.ENGLISH);
 
                 table.addCell(info("Pay Period", monthName + " " + payroll.getYear()));
+=======
+                table.addCell(info("Pay Period", payroll.getMonth() + " " + payroll.getYear()));
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 table.addCell(info("Date of Joining",
                                 emp.getJoiningDate().format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))));
                 table.addCell(info("Paid Days", String.valueOf(payroll.getPaidDays())));
 
                 table.addCell(info("UAN", payroll.getUanNumber() == null ? "-" : payroll.getUanNumber()));
+<<<<<<< HEAD
                 table.addCell(info("LOP Days",
                         String.valueOf(payroll.getLopDays())));
                 table.addCell(info("Payslip ID", payslipId));
+=======
+                // table.addCell(info("LOP Days",
+                // String.valueOf(payroll.getUnpaidLeaveDays())));
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 document.add(table);
                 document.add(space());
@@ -263,10 +313,14 @@ public class MonthlyPayslipPdfGenerator {
                         Document document,
                         Payroll payroll,
                         SalaryStructure salary,
+<<<<<<< HEAD
                         List<PayrollDeduction> deductions,
                         BigDecimal basicYtd,
                         BigDecimal hraYtd,
                         BigDecimal allowanceYtd) {
+=======
+                        List<PayrollDeduction> deductions) {
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 Table table = new Table(new float[] { 30, 15, 15, 25, 15 });
                 table.setWidth(UnitValue.createPercentValue(100));
@@ -281,6 +335,7 @@ public class MonthlyPayslipPdfGenerator {
                 BigDecimal totalDeductions = BigDecimal.ZERO;
 
                 totalEarnings = addEarningRow(table, "Basic",
+<<<<<<< HEAD
                         payroll.getBasicSalary(), basicYtd, totalEarnings);
 
                 totalEarnings = addEarningRow(table, "House Rent Allowance",
@@ -302,6 +357,29 @@ public class MonthlyPayslipPdfGenerator {
                                 table.addCell(value(formatDeductionType(d.getDeductionType(), payroll)));
                                 table.addCell(value(currency.format(d.getAmount())));
                         }
+=======
+                                payroll.getBasicSalary(), payroll.getBasicSalary(), totalEarnings);
+
+                totalEarnings = addEarningRow(table, "House Rent Allowance",
+                                payroll.getHra(), payroll.getHra(), totalEarnings);
+
+                totalEarnings = addEarningRow(table, "Fixed Allowance",
+                                payroll.getAllowance(), payroll.getAllowance(), totalEarnings);
+
+                for (PayrollDeduction d : deductions) {
+
+                        totalDeductions = totalDeductions.add(d.getAmount());
+
+                        if ("LOSS_OF_PAY".equals(d.getDeductionType())) {
+                                continue;
+                        }
+
+                        table.addCell(value(""));
+                        table.addCell(value(""));
+                        table.addCell(value(""));
+                        table.addCell(value(d.getDeductionType()));
+                        table.addCell(value(currency.format(d.getAmount())));
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 }
 
                 table.addCell(totalCell("Gross Earnings"));
@@ -316,6 +394,7 @@ public class MonthlyPayslipPdfGenerator {
 
                 BigDecimal netPay = payroll.getNetSalary();
 
+<<<<<<< HEAD
                 Div netBox = new Div()
                         .setBorder(new SolidBorder(1))
                         .setPadding(10)
@@ -329,6 +408,13 @@ public class MonthlyPayslipPdfGenerator {
                         .setFontSize(14));
 
                 document.add(netBox);
+=======
+                document.add(new Paragraph("Total Net Payable : " +
+                                currency.format(netPay))
+                                .setBold()
+                                .setFontSize(11)
+                                .setTextAlignment(TextAlignment.RIGHT));
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 document.add(new Paragraph("(" +
                                 amountInWords(netPay) + ")")
@@ -339,6 +425,7 @@ public class MonthlyPayslipPdfGenerator {
 
         }
 
+<<<<<<< HEAD
         private String formatDeductionType(String type, Payroll payroll) {
                 if (type == null)
                         return "-";
@@ -350,6 +437,8 @@ public class MonthlyPayslipPdfGenerator {
                 return type.replace("_", " ");
         }
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         // ================= HELPERS =================
         private Image loadLogo() throws Exception {
                 URL url = getClass().getClassLoader()
@@ -418,6 +507,7 @@ public class MonthlyPayslipPdfGenerator {
 
         // ================= FOOTER =================
         static class FooterHandler implements IEventHandler {
+<<<<<<< HEAD
 
                 @Override
                 public void handleEvent(Event event) {
@@ -449,11 +539,25 @@ public class MonthlyPayslipPdfGenerator {
 
                                 canvas.endText();
 
+=======
+                @Override
+                public void handleEvent(Event event) {
+                        PdfDocumentEvent e = (PdfDocumentEvent) event;
+                        PdfCanvas canvas = new PdfCanvas(e.getPage());
+                        try {
+                                canvas.beginText();
+                                canvas.setFontAndSize(PdfFontFactory.createFont(), 9);
+                                canvas.moveText(520, 20);
+                                canvas.showText("Page " +
+                                                e.getDocument().getPageNumber(e.getPage()));
+                                canvas.endText();
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                         } catch (Exception ignored) {
                         }
                 }
         }
 
+<<<<<<< HEAD
 
         static class WatermarkHandler implements IEventHandler {
 
@@ -498,6 +602,8 @@ public class MonthlyPayslipPdfGenerator {
                 }
         }
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         private void addNoteAndDeclaration(Document document) {
 
                 document.add(space());
@@ -514,6 +620,7 @@ public class MonthlyPayslipPdfGenerator {
 
                 document.add(space());
 
+<<<<<<< HEAD
 //                // Prepared / Checked / Authorised
 //                Table signTable = new Table(new float[] { 33, 33, 34 });
 //                signTable.setWidth(UnitValue.createPercentValue(100));
@@ -524,6 +631,18 @@ public class MonthlyPayslipPdfGenerator {
 //
 //                document.add(signTable);
 //                document.add(space());
+=======
+                // Prepared / Checked / Authorised
+                Table signTable = new Table(new float[] { 33, 33, 34 });
+                signTable.setWidth(UnitValue.createPercentValue(100));
+
+                signTable.addCell(signatureCell("Prepared By:"));
+                signTable.addCell(signatureCell("Checked By:"));
+                signTable.addCell(signatureCell("Authorised By:"));
+
+                document.add(signTable);
+                document.add(space());
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 // Declaration
                 document.add(new Paragraph("Declaration By the Receiver")
@@ -555,6 +674,7 @@ public class MonthlyPayslipPdfGenerator {
                 document.add(empSign);
         }
 
+<<<<<<< HEAD
 //        private Cell signatureCell(String text) {
 //                return new Cell()
 //                                .add(new Paragraph(text).setFontSize(9))
@@ -569,3 +689,16 @@ public class MonthlyPayslipPdfGenerator {
 
 }
 
+=======
+        private Cell signatureCell(String text) {
+                return new Cell()
+                                .add(new Paragraph(text).setFontSize(9))
+                                .setMinHeight(40)
+                                .setBorderTop(new com.itextpdf.layout.borders.SolidBorder(0.5f))
+                                .setBorderLeft(Border.NO_BORDER)
+                                .setBorderRight(Border.NO_BORDER)
+                                .setBorderBottom(Border.NO_BORDER);
+        }
+
+}
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817

@@ -7,10 +7,14 @@ import com.hrms.hrm.model.Employee;
 import com.hrms.hrm.model.Notification;
 import com.hrms.hrm.repository.EmployeeRepository;
 import com.hrms.hrm.repository.NotificationRepository;
+<<<<<<< HEAD
 import com.hrms.hrm.repository.UserRepository;
 import com.hrms.hrm.service.FcmService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.model.User;
+=======
+import com.hrms.hrm.service.NotificationService;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -30,8 +34,11 @@ public class NotificationServiceImpl implements NotificationService {
     private final EmployeeRepository employeeRepository;
     private final NotificationRepository notificationRepository;
     private final SimpMessagingTemplate messagingTemplate;
+<<<<<<< HEAD
     private final FcmService fcmService;
     private final UserRepository userRepository;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
     @Override
     @Transactional
@@ -56,8 +63,12 @@ public class NotificationServiceImpl implements NotificationService {
             notificationType = Notification.NotificationType.valueOf(req.getType().toUpperCase());
         } catch (IllegalArgumentException e) {
             log.warn("Invalid notification type: {}", req.getType());
+<<<<<<< HEAD
             throw new IllegalArgumentException("Invalid notification type. Must be one of: " +
                     java.util.Arrays.toString(Notification.NotificationType.values()));
+=======
+            throw new IllegalArgumentException("Invalid notification type. Must be one of: INFO, WARNING, ALERT");
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         }
 
         Notification.TargetRole targetRole = null;
@@ -69,6 +80,10 @@ public class NotificationServiceImpl implements NotificationService {
                 throw new IllegalArgumentException(
                         "Invalid target role. Allowed roles: " +
                                 java.util.Arrays.toString(Notification.TargetRole.values()));
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             }
         }
 
@@ -84,7 +99,10 @@ public class NotificationServiceImpl implements NotificationService {
                 .receiver(receiver)
                 .targetRole(targetRole)
                 .createdDate(now)
+<<<<<<< HEAD
                 .clickAction(req.getClickAction())
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 .build();
 
         Notification saved = notificationRepository.save(n);
@@ -93,6 +111,10 @@ public class NotificationServiceImpl implements NotificationService {
 
         try {
             if (receiver != null) {
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 String receiverEmail = receiver.getEmail();
                 if (receiverEmail != null && !receiverEmail.isEmpty()) {
                     messagingTemplate.convertAndSendToUser(
@@ -101,6 +123,7 @@ public class NotificationServiceImpl implements NotificationService {
                             dto);
                     log.debug("Notification sent via WebSocket to user: {}", receiverEmail);
                 }
+<<<<<<< HEAD
 
                 userRepository.findByEmployee(receiver).ifPresent(user -> {
                     if (user.getFcmToken() != null && !user.getFcmToken().isEmpty()) {
@@ -108,10 +131,15 @@ public class NotificationServiceImpl implements NotificationService {
                     }
                 });
             } else if (targetRole != null) {
+=======
+            } else if (targetRole != null) {
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                 messagingTemplate.convertAndSend(
                         "/topic/notifications/" + targetRole.name(),
                         dto);
                 log.debug("Notification sent via WebSocket to role: {}", targetRole.name());
+<<<<<<< HEAD
 
                 try {
                     User.Role roleEnum = User.Role.valueOf(targetRole.name());
@@ -130,6 +158,11 @@ public class NotificationServiceImpl implements NotificationService {
                 }
             }
         } catch (Exception ex) {
+=======
+            }
+        } catch (Exception ex) {
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             log.error(
                     "Failed to send WebSocket notification (ID: {}). Message will be available via REST endpoint. Error: {}",
                     saved.getId(), ex.getMessage(), ex);
@@ -140,6 +173,10 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public List<NotificationResponseDto> getUnreadNotifications(UUID employeeId) {
+<<<<<<< HEAD
+=======
+        // ISSUE FIXED: Validate employee ID
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         if (employeeId == null) {
             log.warn("Attempt to fetch unread notifications with null employeeId");
             return List.of();
@@ -154,6 +191,10 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public List<NotificationResponseDto> getNotificationsForUser(UUID employeeId) {
+<<<<<<< HEAD
+=======
+        // ISSUE FIXED: Validate employee ID
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         if (employeeId == null) {
             log.warn("Attempt to fetch notifications with null employeeId");
             throw new ResourceNotFoundException("Employee ID cannot be null");
@@ -175,6 +216,10 @@ public class NotificationServiceImpl implements NotificationService {
     @Override
     @Transactional
     public NotificationResponseDto markAsRead(UUID id) {
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         if (id == null) {
             log.warn("Attempt to mark notification as read with null ID");
             throw new ResourceNotFoundException("Notification ID cannot be null");
@@ -194,6 +239,7 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
+<<<<<<< HEAD
     @Transactional
     public void markAllAsRead(UUID employeeId) {
         if (employeeId == null) {
@@ -216,6 +262,10 @@ public class NotificationServiceImpl implements NotificationService {
 
     @Override
     public void deleteNotification(UUID id) {
+=======
+    public void deleteNotification(UUID id) {
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         if (id == null) {
             log.warn("Attempt to delete notification with null ID");
             throw new ResourceNotFoundException("Notification ID cannot be null");

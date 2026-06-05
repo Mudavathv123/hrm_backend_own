@@ -40,6 +40,10 @@ public class NotificationController {
                         .body(ApiResponse.error("Authentication required", 401));
             }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             String email = authentication.getName();
             if (email == null || email.isEmpty()) {
                 log.warn("Authentication principal has no email");
@@ -47,12 +51,20 @@ public class NotificationController {
                         .body(ApiResponse.error("Authentication email not found", 401));
             }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             Employee sender = employeeRepository.findByEmail(email);
             if (sender == null) {
                 log.warn("Sender employee not found for email: {}", email);
                 throw new ResourceNotFoundException("Sender not found for email: " + email);
             }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             req.setSenderId(sender.getId());
 
             NotificationResponseDto sent = notificationService.sendNotification(req);
@@ -79,6 +91,10 @@ public class NotificationController {
         try {
             log.info("Fetching notifications for authenticated user");
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             if (authentication == null) {
                 log.warn("User notifications request without authentication");
                 return ResponseEntity.status(401)
@@ -86,6 +102,10 @@ public class NotificationController {
             }
 
             String email = authentication.getName();
+<<<<<<< HEAD
+=======
+            
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
             if (email == null || email.isEmpty()) {
                 log.warn("Authentication principal has no email");
@@ -104,6 +124,10 @@ public class NotificationController {
 
             UUID employeeId = user.getEmployee().getId();
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             List<NotificationResponseDto> notifications = notificationService.getNotificationsForUser(employeeId);
             log.info("Retrieved {} notifications for user: {}", notifications.size(), email);
             
@@ -131,6 +155,10 @@ public class NotificationController {
             }
 
             String email = authentication.getName();
+<<<<<<< HEAD
+=======
+            
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
             if (email == null || email.isEmpty()) {
                 log.warn("Authentication principal has no email");
@@ -159,6 +187,7 @@ public class NotificationController {
         }
     }
 
+<<<<<<< HEAD
     @GetMapping("/unread-count")
     public ResponseEntity<ApiResponse<Long>> getUnreadCount(Authentication authentication) {
         try {
@@ -187,6 +216,12 @@ public class NotificationController {
     @PatchMapping("/{notificationId}/read")
     public ResponseEntity<ApiResponse<NotificationResponseDto>> markAsRead(@PathVariable UUID notificationId) {
         try {
+=======
+    @PatchMapping("/{notificationId}/read")
+    public ResponseEntity<ApiResponse<NotificationResponseDto>> markAsRead(@PathVariable UUID notificationId) {
+        try {
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             if (notificationId == null) {
                 log.warn("Mark as read request with null notification ID");
                 return ResponseEntity.status(400)
@@ -209,6 +244,7 @@ public class NotificationController {
         }
     }
 
+<<<<<<< HEAD
     @PatchMapping("/read-all")
     public ResponseEntity<ApiResponse<String>> markAllAsRead(Authentication authentication) {
         try {
@@ -237,6 +273,12 @@ public class NotificationController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<String>> delete(@PathVariable UUID id) {
         try {
+=======
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<String>> delete(@PathVariable UUID id) {
+        try {
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
             if (id == null) {
                 log.warn("Delete notification request with null ID");
                 return ResponseEntity.status(400)

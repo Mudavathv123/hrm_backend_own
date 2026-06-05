@@ -45,6 +45,7 @@ public class WfhPolicyServiceImpl implements WfhPolicyService {
     }
 
     @Override
+<<<<<<< HEAD
     public void disableEmployeeWFH(UUID employeeId) {
         wfhPolicyRepository.disableByEmployeeId(employeeId);
     }
@@ -56,6 +57,8 @@ public class WfhPolicyServiceImpl implements WfhPolicyService {
     }
 
     @Override
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     public void disableAllWFH() {
         wfhPolicyRepository.disableAll();
     }

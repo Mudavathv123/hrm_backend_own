@@ -37,10 +37,13 @@ public class FileAttachment {
     private UUID referenceId;
     private Instant uploadedAt;
 
+<<<<<<< HEAD
     @ManyToOne
     @JoinColumn(name = "comment_id")
     private TaskComment comment;
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id")
     private Task task;

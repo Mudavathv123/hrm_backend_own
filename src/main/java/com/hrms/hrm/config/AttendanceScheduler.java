@@ -20,6 +20,7 @@ public class AttendanceScheduler {
     private final AttendanceServiceImpl attendanceService;
 
     // Run every day at 23:59
+<<<<<<< HEAD
 
     @Scheduled(cron = "0 0 20 * * ?", zone = "Asia/Kolkata")
     public void autoCheckoutDaily() {
@@ -33,3 +34,13 @@ public class AttendanceScheduler {
     }
 
 }
+=======
+    @Scheduled(cron = "0 59 23 * * ?")
+    public void autoCheckoutDaily() {
+        attendanceService.autoCheckoutEndOfDay();
+    }
+
+}
+
+    
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817

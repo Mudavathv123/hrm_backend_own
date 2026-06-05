@@ -1,9 +1,27 @@
 package com.hrms.hrm.service.impl;
 
+<<<<<<< HEAD
 import com.hrms.hrm.dto.*;
 import com.hrms.hrm.error.ResourceNotFoundException;
 import com.hrms.hrm.model.*;
 import com.hrms.hrm.repository.*;
+=======
+import com.hrms.hrm.dto.FileAttachmentDto;
+import com.hrms.hrm.dto.NotificationRequestDto;
+import com.hrms.hrm.dto.TaskRequestDto;
+import com.hrms.hrm.dto.TaskResponseDto;
+import com.hrms.hrm.dto.TaskStatusUpdateDto;
+import com.hrms.hrm.error.ResourceNotFoundException;
+import com.hrms.hrm.model.Employee;
+import com.hrms.hrm.model.FileAttachment;
+import com.hrms.hrm.model.Notification;
+import com.hrms.hrm.model.Task;
+import com.hrms.hrm.model.User;
+import com.hrms.hrm.repository.EmployeeRepository;
+import com.hrms.hrm.repository.FileAttachmentRepository;
+import com.hrms.hrm.repository.TaskRepository;
+import com.hrms.hrm.repository.UserRepository;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import com.hrms.hrm.service.FileStorageService;
 import com.hrms.hrm.service.NotificationService;
 import com.hrms.hrm.service.TaskService;
@@ -12,6 +30,7 @@ import com.hrms.hrm.util.DtoMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+<<<<<<< HEAD
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Sort;
@@ -25,14 +44,25 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.InputStream;
+=======
+import org.springframework.data.domain.Sort;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+<<<<<<< HEAD
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+=======
+import java.util.UUID;
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
 @Service
 @RequiredArgsConstructor
@@ -45,6 +75,7 @@ public class TaskServiceImpl implements TaskService {
         private final NotificationService notificationService;
         private final FileStorageService fileStorageService;
         private final FileAttachmentRepository fileAttachmentRepository;
+<<<<<<< HEAD
         private final TaskCommentRepository taskCommentRepository;
         private final SimpMessagingTemplate messagingTemplate;
 
@@ -54,6 +85,8 @@ public class TaskServiceImpl implements TaskService {
         private static final Pattern UNSAFE_HREF_PATTERN = Pattern.compile("(?i)href\\s*=\\s*(\"|')\\s*(javascript|data):[^\"']*(\"|')");
         private static final Set<String> ALLOWED_COMMENT_FORMATS = Set.of("PLAIN_TEXT", "MARKDOWN", "HTML");
         private final CommentReactionRepository commentReactionRepository;
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
         private Optional<Employee> getLoggedInEmployee() {
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -98,7 +131,10 @@ public class TaskServiceImpl implements TaskService {
                                 .status(Task.TaskStatus.TODO)
                                 .assignedTo(assignedEmployee)
                                 .employeeName(assignedEmployee.getFirstName() + " " + assignedEmployee.getLastName())
+<<<<<<< HEAD
                                 .projectName(request.getProjectName())
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                                 .build();
 
                 Task savedTask = taskRepository.save(task);
@@ -106,6 +142,7 @@ public class TaskServiceImpl implements TaskService {
                 // Handle file attachments
                 if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
                         for (MultipartFile file : request.getAttachments()) {
+<<<<<<< HEAD
 
                                 String contentType = file.getContentType();
 
@@ -126,6 +163,10 @@ public class TaskServiceImpl implements TaskService {
 
                                 try {
                                         String fileUrl = fileStorageService.uploadFile(file, "tasks");
+=======
+                                try {
+                                        String fileUrl = fileStorageService.uploadFile(file);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                                         FileAttachment attachment = FileAttachment.builder()
                                                         .fileName(file.getOriginalFilename())
@@ -155,7 +196,10 @@ public class TaskServiceImpl implements TaskService {
                                                 .senderId(senderId)
                                                 .receiverId(assignedEmployee.getId())
                                                 .targetRole("ROLE_EMPLOYEE")
+<<<<<<< HEAD
                                                 .clickAction("/tasks")
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                                                 .build());
 
                 log.info("Task created by {} and assigned to {}", senderName, assignedEmployee.getId());
@@ -215,6 +259,7 @@ public class TaskServiceImpl implements TaskService {
                         task.setEmployeeName(employee.getFirstName() + " " + employee.getLastName());
                 }
 
+<<<<<<< HEAD
                 if (request.getProjectName() != null) {
                         task.setProjectName(request.getProjectName());
                 }
@@ -225,6 +270,13 @@ public class TaskServiceImpl implements TaskService {
                                 
                                 try {
                                         String fileUrl = fileStorageService.uploadFile(file, "tasks");
+=======
+                // Add new attachments if provided
+                if (request.getAttachments() != null && !request.getAttachments().isEmpty()) {
+                        for (MultipartFile file : request.getAttachments()) {
+                                try {
+                                        String fileUrl = fileStorageService.uploadFile(file);
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                                         FileAttachment attachment = FileAttachment.builder()
                                                         .fileName(file.getOriginalFilename())
@@ -253,10 +305,16 @@ public class TaskServiceImpl implements TaskService {
                                                 .date(LocalDate.now())
                                                 .message("Your task '" + updated.getTitle()
                                                                 + "' has been updated by " + senderName)
+<<<<<<< HEAD
                                                 .senderId(senderId)
                                                 .receiverId(updated.getAssignedTo().getId())
                                                 .targetRole("ROLE_EMPLOYEE")
                                                 .clickAction("/tasks")
+=======
+                                                .senderId(senderId) // NULL if ADMIN
+                                                .receiverId(updated.getAssignedTo().getId())
+                                                .targetRole("ROLE_EMPLOYEE")
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
                                                 .build());
 
                 log.info("Task updated by {} - TaskID: {}", senderName, updated.getId());
@@ -264,6 +322,7 @@ public class TaskServiceImpl implements TaskService {
                 return DtoMapper.toDto(updated, fileStorageService);
         }
 
+<<<<<<< HEAD
 
 //        @Override
 //        public TaskResponseDto updateTaskStatus(UUID taskId, TaskStatusUpdateDto request) {
@@ -370,10 +429,13 @@ public class TaskServiceImpl implements TaskService {
 //        }
 
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         @Override
         public TaskResponseDto updateTaskStatus(UUID taskId, TaskStatusUpdateDto request) {
 
                 Task task = taskRepository.findById(taskId)
+<<<<<<< HEAD
                         .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
 
                 String email = SecurityContextHolder.getContext().getAuthentication().getName();
@@ -517,10 +579,80 @@ public class TaskServiceImpl implements TaskService {
                 }
 
                 log.info("Task discussion updated by {}", user.getRole());
+=======
+                                .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + taskId));
+
+                // Update task status
+                task.setStatus(Task.TaskStatus.valueOf(request.getStatus().toUpperCase()));
+                Task updated = taskRepository.save(task);
+
+                // Logged-in user
+                String email = SecurityContextHolder.getContext()
+                                .getAuthentication()
+                                .getName();
+
+                User user = userRepository.findByEmail(email)
+                                .orElseThrow(() -> new ResourceNotFoundException("Logged-in user not found"));
+
+                Optional<Employee> senderOpt = getLoggedInEmployee();
+
+                String senderName;
+                final UUID senderId;
+
+                if (senderOpt.isPresent()) {
+                        senderName = senderOpt.get().getFirstName();
+                        senderId = senderOpt.get().getId();
+                } else {
+                        senderName = "Admin";
+                        senderId = null;
+                }
+
+                if (user.getRole() == User.Role.ROLE_EMPLOYEE) {
+
+                        List<User> admins = userRepository.findByRole(User.Role.ROLE_ADMIN);
+
+                        admins.forEach(admin -> notificationService.sendNotification(
+                                        NotificationRequestDto.builder()
+                                                        .type(String.valueOf(Notification.NotificationType.TASK))
+                                                        .title("Task Status Updated")
+                                                        .date(LocalDate.now())
+                                                        .message("Task '" + task.getTitle()
+                                                                        + "' updated to " + updated.getStatus()
+                                                                        + " by " + senderName)
+                                                        .senderId(senderId)
+                                                        .receiverId(
+                                                                        admin.getEmployee() != null
+                                                                                        ? admin.getEmployee().getId()
+                                                                                        : null)
+                                                        .targetRole("ROLE_ADMIN")
+                                                        .build()));
+
+                } else {
+
+                        Employee employee = task.getAssignedTo();
+
+                        notificationService.sendNotification(
+                                        NotificationRequestDto.builder()
+                                                        .type(String.valueOf(Notification.NotificationType.TASK))
+                                                        .title("Task Status Updated")
+                                                        .date(LocalDate.now())
+                                                        .message("Your task '" + task.getTitle()
+                                                                        + "' updated to " + updated.getStatus()
+                                                                        + " by " + senderName)
+                                                        .senderId(senderId) // null for ADMIN
+                                                        .receiverId(employee.getId())
+                                                        .targetRole("ROLE_EMPLOYEE")
+                                                        .build());
+                }
+
+                log.info("Task status updated by {} - TaskID: {}, Status: {}",
+                                senderName, task.getId(), updated.getStatus());
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 
                 return DtoMapper.toDto(updated, fileStorageService);
         }
 
+<<<<<<< HEAD
 
 
         public List<TaskCommentResponseDto> getTaskComments(UUID taskId) {
@@ -674,6 +806,8 @@ public class TaskServiceImpl implements TaskService {
         }
 
 
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
         @Override
         public void deleteTask(UUID taskId) {
                 Task task = taskRepository.findById(taskId)
@@ -700,6 +834,7 @@ public class TaskServiceImpl implements TaskService {
                                 .map(task -> DtoMapper.toDto(task, fileStorageService))
                                 .toList();
         }
+<<<<<<< HEAD
 
 
         @Override
@@ -864,4 +999,6 @@ public class TaskServiceImpl implements TaskService {
 
                 return dto;
         }
+=======
+>>>>>>> 83beca042724ecfa7cdcd39ad918f9e08c5d9817
 }
